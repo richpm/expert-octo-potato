@@ -22,6 +22,13 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 | D-016 | 2026-12-09 | Accessibility consequence of D-015 (colour unchanged): Chalk on #0066ED = 4.46:1, Glacier 4.25:1, Carbon 3.49:1 — below AA 4.5:1 for small text. Rule: DONKOR Blue carries only large text (≥24px, or ≥18.66px bold), surfaces, focus rings and non-text UI. Applied: primary-button hover → Graphite; text selection → Carbon; colour swatches show captions on Chalk. Enforced by an automated check. | Adopted (technical) | WCAG 2.2 AA (Tech Brief §20) |
 | D-017 | 2026-12-09 | **Phase 01 — Foundation approved** (incl. D-015/D-016 colour update). Phase 02 begins only after the private GitHub repository connection is confirmed (founder instruction). | **Approved** | Founder |
 | D-018 | 2026-12-09 | Version control connected to private GitHub repository `richpm/expert-octo-potato` (branch `main`). Push verified by fetching back and comparing trees. Git tags could not be pushed from this session (refused by the session's git proxy); local tags `phase-01` / `phase-01-approved` mark the checkpoints and commit IDs are recorded here: Phase 01 checkpoint `9457be2`, approved `9d5f3c4`. | Done | Founder |
+| D-019 | 2026-12-09 | Phase 02 authorised. Assembly uses the approved jacket rotation as a TEMPORARY garment-only presentation; permanent direction remains independently rotating miniature realistic human models wearing DONKOR garments. No models or garments generated. | Approved | Founder |
+| D-020 | 2026-12-09 | Assembly: 8 entries (jacket + 7 labelled placeholder figures). Hover/focus selects (figure rises, neighbours step back and dim, labelled backdrop slot for material imagery); touch: tap selects, second tap opens; vertical scroll drives the lineup sideways on desktop, swipe on mobile; pause control; reduced motion = paused, no pinning. Placeholders do not rotate (no assets). | Adopted — review | Creative Brief §09 / Claude |
+| D-021 | 2026-12-09 | Proportional catalogue: real-world proportions at one shared physical scale (not relative area); real aspect ratio always preserved; min/max limits scale whole frames; tiles stand on a shared floor line with uneven spacing. Demonstration measurements documented in docs/demonstration-values.md. | Approved direction · execution for review | Founder |
+| D-022 | 2026-12-09 | Jacket poster frame: frame 1 extracted losslessly (PNG master, lossless WebP served — pixel-identical). Required for video posters (Tech Brief §21); not the rotation frame-sequence extraction, which still awaits confirmation. | Adopted (technical) — confirm | Tech Brief §21 |
+| D-023 | 2026-12-09 | Homepage: temporary modular composition (7 modules, Tech Brief §07) configured in src/content/homepage.ts; opening artwork and installation are labelled placeholder slots. Typography uses the brief's approved example compositions. | Temporary · for review | Founder / Claude |
+| D-024 | 2026-12-09 | Header gains a direct "Shop" link beside Index (direct shopping access). | **Proposal** | Claude |
+| D-025 | 2026-12-09 | Playback budget: max 2 videos play at once; videos load only when playback is requested (preload none + poster). | Adopted (technical) | Tech Brief §21 |
 | D-014 | 2026-12-09 | Motion starting values: feedback 200ms, panel 450ms, editorial 800ms; non-overshooting curves only; Lenis lerp 0.085. Reduced motion → native scroll, 0ms transitions, no pinned horizontal sequences. | Adopted — tunable | Tech Brief §04, §20 |
 
 ## Open questions for the founder
@@ -34,5 +41,6 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 6. Jacket rotation pacing is uneven (quarter-turns ≈ 94/60/67/79 frames). For drag rotation, select frames by measured angle (no pixel changes)? Requires approval in Phase 03.
 7. ~~Private GitHub repository~~ — connected (D-018).
 8. Robyn Lynch × Kepler Interactive reference URL.
-9. Assembly: jacket entry as labelled placeholder figure, or "garment only" rotation?
-10. Proportional catalogue: which dimension stays true to scale, and the cap for extreme shapes?
+9. ~~Assembly jacket entry~~ — resolved by D-019.
+10. ~~Proportional catalogue rule~~ — resolved by D-021.
+11. Official product name for jacket-001 (currently the brief's description "Charcoal-grey distressed jacket").

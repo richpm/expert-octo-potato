@@ -98,6 +98,9 @@ export function SiteHeader() {
         </span>
 
         <div className={styles.actions}>
+          <Link href="/shop" className={styles.shop} aria-current={pathname === "/shop" ? "page" : undefined}>
+            Shop
+          </Link>
           <button
             ref={toggleRef}
             type="button"

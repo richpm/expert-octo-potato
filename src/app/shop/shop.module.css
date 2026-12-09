@@ -1,0 +1,61 @@
+.page {
+  padding: calc(var(--header-height) + var(--space-7)) var(--gutter) var(--space-9);
+  /* Same physical scale as the catalogue, for the scale bar. */
+  --cm: clamp(1.25px, 0.3vw, 4px);
+}
+
+.head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-bottom: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .head {
+    grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);
+    align-items: end;
+  }
+}
+
+.title {
+  font-size: var(--fs-monument);
+  line-height: var(--lh-tight);
+}
+
+.legend {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.explain {
+  font-size: var(--fs-lead);
+  max-width: 26ch;
+}
+
+.explain :global(.t-editorial) {
+  font-size: 1.15em;
+}
+
+.scale {
+  margin: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+.scaleBar {
+  display: block;
+  width: calc(10 * var(--cm));
+  height: 8px;
+  border: var(--rule-width) solid var(--c-carbon);
+  border-top: 0;
+}
+
+.notice {
+  color: var(--c-graphite);
+}
+
+.catalogue {
+  min-height: 50vh;
+}

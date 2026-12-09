@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "node scripts/phase01-checks.mjs"
+    "test:e2e": "node scripts/phase01-checks.mjs && node scripts/phase02-checks.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

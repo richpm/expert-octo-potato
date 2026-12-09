@@ -26,14 +26,20 @@ type Props = {
   /** Accessible name for the sequence region. */
   label: string;
   className?: string;
+  /** Set false to always use the native swipe row (no pinning). */
+  pin?: boolean;
+  /** Extra class for the track element. */
+  trackClassName?: string;
+  /** Content kept inside the pinned area, above the track (e.g. controls). */
+  header?: ReactNode;
 };
 
-export function HorizontalSequence({ children, label, className }: Props) {
+export function HorizontalSequence({ children, label, className, pin = true, trackClassName, header }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const { reducedMotion, scrollTo } = useMotion();
   const wide = useMediaQuery("(min-width: 768px)");
-  const pinned = wide && !reducedMotion;
+  const pinned = pin && wide && !reducedMotion;
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -85,7 +91,13 @@ export function HorizontalSequence({ children, label, className }: Props) {
         .filter(Boolean)
         .join(" ")}
     >
-      <div ref={trackRef} className={styles.track} data-cursor={pinned ? undefined : "drag"}>
+      {header}
+      <div
+        ref={trackRef}
+        className={[styles.track, trackClassName].filter(Boolean).join(" ")}
+        data-cursor={pinned ? undefined : "drag"}
+        data-sequence-track
+      >
         {children}
       </div>
     </section>

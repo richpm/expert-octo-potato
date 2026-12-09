@@ -43,7 +43,7 @@ scripts/           automated checks
 | Phase | Scope | Status |
 |---|---|---|
 | 01 | Foundation | Approved (D-017) |
-| 02 | The DONKOR World | Not started |
+| 02 | The DONKOR World | Complete — awaiting founder approval |
 | 03 | Product Experience | Not started |
 | 04 | Design Studies & Commerce | Not started |
 | 05 | Refinement | Not started |

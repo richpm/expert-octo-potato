@@ -1,0 +1,176 @@
+.root {
+  --figure-h: min(46vh, 30rem);
+  --figure-ratio: 0.42; /* placeholder miniature figure: slim, upright */
+  position: relative;
+}
+
+.preview {
+  --figure-h: min(32vh, 20rem);
+}
+
+@media (max-width: 767px) {
+  .root {
+    --figure-h: min(52vh, 24rem);
+  }
+  .preview {
+    --figure-h: min(36vh, 17rem);
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-inline: var(--gutter);
+  margin-bottom: var(--space-4);
+}
+
+.status {
+  color: var(--c-graphite);
+  min-height: 1.4em;
+}
+
+.pause {
+  min-height: var(--touch-target);
+  padding-inline: var(--space-4);
+  border: var(--rule-width) solid var(--c-carbon);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.pause[aria-pressed="true"] {
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+}
+
+/* ---- Lineup ---------------------------------------------------------- */
+.track {
+  align-items: flex-end;
+  gap: clamp(1.5rem, 4vw, 5rem);
+  padding-top: var(--space-6);
+}
+
+.station {
+  position: relative;
+}
+
+.figureLink {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  color: inherit;
+  text-decoration: none;
+  /* Response to the selection: weighted, no bounce. */
+  transform: translateX(calc(var(--offset, 0) * 14px));
+  transition:
+    transform var(--dur-editorial) var(--ease-weighted),
+    opacity var(--dur-panel) var(--ease-weighted);
+}
+
+.root[data-has-selection] .figureLink:not([data-selected]) {
+  opacity: 0.42;
+}
+
+.figure {
+  position: relative;
+  z-index: 1;
+  display: block;
+  height: var(--figure-h);
+  transform-origin: 50% 100%;
+  transition: transform var(--dur-editorial) var(--ease-weighted);
+}
+
+.figure[data-kind="placeholder"] {
+  width: calc(var(--figure-h) * var(--figure-ratio));
+}
+
+.figure[data-kind="video"] {
+  aspect-ratio: 910 / 512;
+}
+
+.figureLink[data-selected] .figure {
+  transform: translateY(-2.5%) scale(1.04);
+}
+
+.figurePlaceholder,
+.figureMedia {
+  height: 100%;
+}
+
+.figurePlaceholder {
+  border-style: dashed;
+}
+
+/* Compact placeholder figure (preview): silhouette only; the plinth names it. */
+.figureShape {
+  display: block;
+  height: 100%;
+  border: var(--rule-width) dashed var(--c-graphite);
+  background-color: var(--c-placeholder-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 9px,
+    color-mix(in srgb, var(--c-carbon) 10%, transparent) 9px 10px
+  );
+}
+
+/* Backdrop: where real material imagery will appear behind the selection. */
+.backdrop {
+  position: absolute;
+  z-index: 0;
+  inset: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 5.5rem;
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity var(--dur-panel) var(--ease-weighted),
+    transform var(--dur-editorial) var(--ease-weighted);
+  pointer-events: none;
+}
+
+.backdropPanel {
+  height: 100%;
+  border: 0;
+  align-items: flex-start !important; /* label at the top, clear of the figure */
+}
+
+.figureLink[data-selected] .backdrop {
+  opacity: 1;
+  transform: none;
+}
+
+.plinth {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  width: 100%;
+  min-width: 8rem;
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--rule-width) solid var(--c-carbon);
+}
+
+.plinthName {
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+
+.plinthNote {
+  color: var(--c-graphite);
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.figureLink:focus-visible {
+  outline-offset: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figureLink,
+  .figureLink[data-selected] .figure {
+    transform: none;
+  }
+}

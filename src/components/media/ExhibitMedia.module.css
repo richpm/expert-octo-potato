@@ -1,0 +1,39 @@
+.media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* never crops the approved asset */
+}
+
+.status {
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-2);
+  padding: 2px 6px;
+  background: var(--c-chalk);
+  color: var(--c-carbon);
+  pointer-events: none;
+}
+
+/* Silhouette placeholder: hatched block with a dashed edge, no text. The
+   caption outside the shape identifies it. */
+.shape {
+  height: 100%;
+  border: var(--rule-width) dashed var(--c-graphite);
+  background-color: var(--c-placeholder-bg);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 9px,
+    color-mix(in srgb, var(--c-carbon) 10%, transparent) 9px 10px
+  );
+}
+
+.panel {
+  height: 100%;
+}

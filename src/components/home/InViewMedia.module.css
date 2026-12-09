@@ -1,0 +1,20 @@
+.wrap {
+  position: relative;
+}
+
+.toggle {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding-inline: var(--space-3);
+  background: var(--c-chalk);
+  color: var(--c-carbon);
+  border: var(--rule-width) solid var(--c-carbon);
+}
+
+.toggle[aria-pressed="true"] {
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+}

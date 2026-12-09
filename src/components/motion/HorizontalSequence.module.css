@@ -15,7 +15,9 @@
   height: 100svh;
   overflow: hidden;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: var(--header-height); /* clear the fixed site header */
 }
 
 .pinned .track {
