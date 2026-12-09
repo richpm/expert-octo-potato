@@ -1,0 +1,203 @@
+/*
+ * Floating purchase panel. Sharp edges, minimal type, controlled motion.
+ * z-index sits under the header and directory (--z-sticky).
+ */
+.panel {
+  position: fixed;
+  z-index: var(--z-sticky);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--c-chalk);
+  color: var(--c-carbon);
+  border-top: 1px solid var(--c-carbon);
+  padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+}
+
+/* Steps aside while the footer is on screen (never covers footer navigation). */
+.panel {
+  transition:
+    translate var(--dur-panel) var(--ease-weighted),
+    opacity var(--dur-panel) var(--ease-weighted),
+    visibility 0s linear 0s;
+}
+
+.panel[data-stepped-aside="true"] {
+  translate: 0 1.5rem;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate var(--dur-panel) var(--ease-weighted),
+    opacity var(--dur-panel) var(--ease-weighted),
+    visibility 0s linear var(--dur-panel);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ident {
+  min-width: 0;
+}
+
+.name {
+  font-size: var(--fs-small);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.price {
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.toggle {
+  flex: none;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+  font-size: var(--fs-small);
+}
+
+/* Mobile: details expand upward. */
+.details {
+  display: grid;
+  gap: var(--space-3);
+  overflow: hidden;
+  max-height: 0;
+  visibility: hidden;
+  transition:
+    max-height var(--dur-panel) var(--ease-weighted),
+    visibility 0s linear var(--dur-panel);
+}
+
+.panel[data-expanded="true"] .details {
+  max-height: 70dvh;
+  overflow-y: auto;
+  visibility: visible;
+  padding-top: var(--space-4);
+  transition: max-height var(--dur-panel) var(--ease-weighted);
+}
+
+.availability {
+  font-size: var(--fs-small);
+}
+
+.sizes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sizeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.size {
+  position: relative;
+}
+
+.size input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.size span {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--c-graphite);
+  font-size: var(--fs-small);
+  transition: background-color var(--dur-feedback) var(--ease-weighted), color var(--dur-feedback) var(--ease-weighted);
+}
+
+.size input:checked + span {
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+  border-color: var(--c-carbon);
+}
+
+.size input:focus-visible + span {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.guide {
+  justify-self: start;
+  min-height: var(--touch-target);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.add {
+  min-height: 3rem;
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+  font-size: var(--fs-small);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color var(--dur-feedback) var(--ease-weighted);
+}
+
+.add:hover:not(:disabled) {
+  background: var(--c-graphite);
+}
+
+.add:disabled {
+  background: var(--c-industrial-silver);
+  color: var(--c-carbon);
+  cursor: not-allowed;
+}
+
+.message:empty {
+  display: none;
+}
+
+.message {
+  font-size: var(--fs-small);
+}
+
+/* Desktop: compact independent panel, always open. */
+@media (min-width: 1024px) {
+  .panel {
+    left: auto;
+    right: var(--gutter);
+    bottom: var(--gutter);
+    width: var(--purchase-panel-width);
+    border: 1px solid var(--c-carbon);
+    padding: var(--space-4);
+  }
+
+  .toggle {
+    display: none;
+  }
+
+  .name {
+    white-space: normal;
+  }
+
+  .details,
+  .panel[data-expanded="true"] .details {
+    max-height: none;
+    visibility: visible;
+    overflow: visible;
+    padding-top: var(--space-4);
+    transition: none;
+  }
+}

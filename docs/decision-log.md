@@ -29,18 +29,34 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 | D-023 | 2026-12-09 | Homepage: temporary modular composition (7 modules, Tech Brief §07) configured in src/content/homepage.ts; opening artwork and installation are labelled placeholder slots. Typography uses the brief's approved example compositions. | Temporary · for review | Founder / Claude |
 | D-024 | 2026-12-09 | Header gains a direct "Shop" link beside Index (direct shopping access). | **Proposal** | Claude |
 | D-025 | 2026-12-09 | Playback budget: max 2 videos play at once; videos load only when playback is requested (preload none + poster). | Adopted (technical) | Tech Brief §21 |
+| D-026 | 2026-12-09 | Phase 02 approved. Phases 03–05 authorised to run consecutively without per-phase approval; GitHub checkpoint after each phase; stop only for a genuine technical blocker or major unresolved creative decision. | Approved | Founder |
+| D-027 | 2026-12-09 | Header "Shop" link kept (closes D-024). | Approved | Founder |
+| D-028 | 2026-12-09 | Jacket poster still (frame 1) approved as loading image (closes D-022). | Approved | Founder |
+| D-029 | 2026-12-09 | Frame extraction for interactive rotation approved: 90–120 frames chosen by rotation angle, duplicates excluded. | Approved | Founder |
+| D-030 | 2026-12-09 | A-01 approach: test a matching CSS background gradient plus subtle edge blending, without modifying or concealing the garment. | Approved for testing | Founder |
+| D-031 | 2026-12-09 | Jacket keeps the descriptive name "Charcoal-grey distressed jacket" as a temporary placeholder; official name to follow. | Approved | Founder |
+| D-032 | 2026-12-09 | Assembly, proportional catalogue and homepage compositions retained for the complete-website review. | Approved | Founder |
+| D-033 | 2026-12-09 | Rotation frame sequence: 238 unique frames found (duplicates removed); angles estimated from visual anchors (front 1, profile ≈95, back ≈155, profile ≈221) with motion-proportional spacing; 120 frames at 3° targets (max error 1.13°). Served as WebP q92 at 910×512 (PSNR ≥ 43.9 dB) plus 640×360 mobile set; pixels, framing and proportions unchanged. Reproducible from the read-only master via `scripts/assets/extract-rotation-frames.py`. | Adopted (technical) | D-029 |
+| D-034 | 2026-12-09 | Rotation viewer: auto-rotation replays the source video's own frame timeline, so the approved (uneven) speed is preserved; drag with exponential settle (no bounce); slider + Pause/Play as keyboard/touch alternatives; paused off-screen and for reduced motion; "angles estimated" stated in the interface. | Adopted — review | Tech Brief §11 |
+| D-035 | 2026-12-09 | A-01 result: an elliptical radial gradient fitted to the measured background field (all frames, garment excluded; mean fit error 0.96 RGB levels) surrounds the frame; 14 % left/right edge feather only (garment never within 20.7 % of either side); top/bottom untouched. Measured seams in Chromium: top 1.1, bottom 0.9, left 0.5, right 0.4 RGB levels (mean). Video/frames unmodified. Real-device check (Safari/iOS colour pipeline) still required. | **Test — for founder review** | D-030 |
+| D-036 | 2026-12-09 | Product World architecture (all 8 products): 01 The Artwork (Living Artwork: product environment, rotation, oversized type placed outside the frame so it never conceals the garment) → 02 Under the Surface (Glacier) → 03 Construction & Form (Chalk) → 04 Product Information; background cross-fades between sections; section index in the reserved right column. | Adopted — review | Tech Brief §10 |
+| D-037 | 2026-12-09 | Material Lens built and demonstrated on a labelled neutral calibration target (not a textile); Material Typography uses a labelled placeholder hatch fill with five behaviour presets labelled as artistic interpretation, none assigned to the jacket; Deconstructed shows five generic slot types only, explicitly "nothing here describes this garment's construction". | Adopted (placeholders) | Tech Brief §12–§14 |
+| D-038 | 2026-12-09 | Purchase panel: desktop fixed compact panel in a column the page reserves (never over imagery or content); mobile bottom bar expanding upward, safe-area aware; steps aside at the footer; below header/directory in z-order. Jacket shows a labelled demonstration size run (XS–XL); price remains "to be confirmed" (no invented price); placeholders not purchasable. | Adopted — review | Tech Brief §15 |
+| D-039 | 2026-12-09 | Phase 03 — Product Experience complete; pushed to GitHub. Proceeding to Phase 04 under D-026. | Done | — |
 | D-014 | 2026-12-09 | Motion starting values: feedback 200ms, panel 450ms, editorial 800ms; non-overshooting curves only; Lenis lerp 0.085. Reduced motion → native scroll, 0ms transitions, no pinned horizontal sequences. | Adopted — tunable | Tech Brief §04, §20 |
 
 ## Open questions for the founder
 
 1. ~~D-007 DONKOR Blue~~ — resolved by D-015 (#0066ED).
-2. **D-008** Jacket background approach — (1) CSS gradient matching the video's falloff, (2) plus left/right edge feather, or (3) supply a flat-background / alpha version.
+2. ~~D-008 Jacket background approach~~ — gradient + side feather tested (D-030/D-035); review on real devices.
 3. Logo motion file — approved for use (where?) or reference only? It briefly obscures letters ("D–NKOR"), which conflicts with "recognizable and undistorted".
 4. Vector logo master (SVG/AI/PDF).
 5. Jacket accuracy — source filename indicates a generated video; confirm back distressing, hem belt tab and zip details match the physical garment.
-6. Jacket rotation pacing is uneven (quarter-turns ≈ 94/60/67/79 frames). For drag rotation, select frames by measured angle (no pixel changes)? Requires approval in Phase 03.
+6. ~~Rotation pacing~~ — frames selected by estimated angle (D-029/D-033).
 7. ~~Private GitHub repository~~ — connected (D-018).
 8. Robyn Lynch × Kepler Interactive reference URL.
 9. ~~Assembly jacket entry~~ — resolved by D-019.
 10. ~~Proportional catalogue rule~~ — resolved by D-021.
-11. Official product name for jacket-001 (currently the brief's description "Charcoal-grey distressed jacket").
+11. Official product name for jacket-001 — to be supplied (D-031).
+12. Jacket price (or authorisation for a labelled demonstration price) — the bag and checkout show "to be confirmed" until supplied.
+13. Material behaviour preset for the jacket (weight / stretch / rigid / layered / distressed) — none assigned.

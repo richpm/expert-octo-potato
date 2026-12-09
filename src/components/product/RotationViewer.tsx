@@ -1,0 +1,332 @@
+"use client";
+
+/**
+ * Interactive rotation (Technical Brief §11, D-029).
+ *
+ * - Frames: angle-selected sequence from the approved video (never generated).
+ *   Progressive loading — every 8th frame first, then 4th, 2nd, all — so the
+ *   rotation is usable early; a missing frame is drawn as the nearest loaded.
+ * - Auto-rotation follows the source video's own timeline (manifest.timeline),
+ *   so it keeps the approved rotation speed profile. Paused off-screen,
+ *   when the tab is hidden, and by default for reduced motion.
+ * - Drag rotates with a weighted, exponentially settling inertia (no bounce).
+ *   Keyboard and touch alternative: a native range input (arrows = 1 step,
+ *   Home/End, PageUp/PageDown) plus a Pause/Play control.
+ * - Angles are estimates; the interface says so.
+ */
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { gsap } from "gsap";
+import type { ProductEnvironment, RotationManifest } from "@/lib/products/types";
+import { useMotion } from "@/lib/motion/MotionProvider";
+import styles from "./RotationViewer.module.css";
+
+type Props = {
+  manifest: RotationManifest;
+  alt: string;
+  environment: ProductEnvironment;
+  /** Visible label for status, e.g. "Temporary asset". */
+  statusLabel?: string;
+  className?: string;
+};
+
+const ORDER_STRIDES = [8, 4, 2, 1];
+const INERTIA_TAU_MS = 260; // exponential settle — weighted, never overshoots
+const MIN_VELOCITY = 0.004; // deg/ms
+
+const pad = (i: number) => String(i).padStart(3, "0");
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+export function RotationViewer({ manifest, alt, environment, statusLabel, className }: Props) {
+  const { reducedMotion } = useMotion();
+  const n = manifest.frames.length;
+  const step = manifest.stepDeg;
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const imagesRef = useRef<(HTMLImageElement | null)[]>([]);
+  const sizeRef = useRef<"lg" | "sm">("lg");
+  const angleRef = useRef(0); // continuous degrees
+  const velocityRef = useRef(0); // deg/ms
+  const playheadRef = useRef(0); // seconds on the source timeline
+  const drawnRef = useRef(-1);
+  const dragRef = useRef<{ id: number; x: number; t: number } | null>(null);
+  const visibleRef = useRef(true);
+
+  const [index, setIndex] = useState(0);
+  const [loaded, setLoaded] = useState(0);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const userPausedRef = useRef(false);
+  const playingRef = useRef(false);
+  playingRef.current = playing;
+
+  const src = useCallback(
+    (i: number, size: "lg" | "sm") => manifest.path.replace("{size}", size).replace("{index}", pad(i)),
+    [manifest.path],
+  );
+
+  const loadOrder = useMemo(() => {
+    const seen = new Set<number>();
+    const order: number[] = [];
+    for (const s of ORDER_STRIDES) for (let i = 0; i < n; i += s) {
+        if (seen.has(i)) continue;
+        seen.add(i);
+        order.push(i);
+      }
+    return order;
+  }, [n]);
+
+  /** Draw the requested frame, or the nearest loaded one. */
+  const draw = useCallback(
+    (i: number) => {
+      const imgs = imagesRef.current;
+      let pick = -1;
+      for (let d = 0; d <= n / 2 && pick < 0; d++) {
+        if (imgs[mod(i + d, n)]) pick = mod(i + d, n);
+        else if (imgs[mod(i - d, n)]) pick = mod(i - d, n);
+      }
+      if (pick < 0 || pick === drawnRef.current) return;
+      const c = canvasRef.current;
+      const ctx = c?.getContext("2d");
+      const img = imgs[pick];
+      if (!c || !ctx || !img) return;
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      drawnRef.current = pick;
+      setCanvasReady(true);
+    },
+    [n],
+  );
+
+  const indexFromAngle = useCallback((a: number) => mod(Math.round(a / step), n), [n, step]);
+
+  const setAngle = useCallback(
+    (a: number) => {
+      angleRef.current = a;
+      const i = indexFromAngle(a);
+      draw(i);
+      setIndex((prev) => (prev === i ? prev : i));
+    },
+    [draw, indexFromAngle],
+  );
+
+  /* ---------- progressive loading ---------- */
+  useEffect(() => {
+    const stage = stageRef.current;
+    const c = canvasRef.current;
+    if (!stage || !c) return;
+    const size = stage.clientWidth * (window.devicePixelRatio || 1) > manifest.sizes.sm[0] * 1.1 ? "lg" : "sm";
+    sizeRef.current = size;
+    const [w, h] = manifest.sizes[size];
+    c.width = w;
+    c.height = h;
+    imagesRef.current = new Array(n).fill(null);
+    drawnRef.current = -1;
+
+    let cancelled = false;
+    let cursor = 0;
+    let count = 0;
+    const worker = async () => {
+      while (!cancelled && cursor < loadOrder.length) {
+        const i = loadOrder[cursor++];
+        const img = new Image();
+        img.decoding = "async";
+        img.src = src(i, size);
+        try {
+          await img.decode();
+        } catch {
+          continue;
+        }
+        if (cancelled) return;
+        imagesRef.current[i] = img;
+        count += 1;
+        setLoaded(count);
+        // Redraw if this frame improves on what is shown.
+        const want = indexFromAngle(angleRef.current);
+        if (i === want || drawnRef.current < 0) {
+          drawnRef.current = -1;
+          draw(want);
+        }
+      }
+    };
+    const workers = Array.from({ length: 4 }, worker);
+    void Promise.all(workers);
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manifest, n, loadOrder, src]);
+
+  /* ---------- autoplay default ---------- */
+  useEffect(() => {
+    if (!userPausedRef.current) setPlaying(!reducedMotion);
+  }, [reducedMotion]);
+
+  /* ---------- visibility ---------- */
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => (visibleRef.current = e.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  /** Align the playhead with the current angle so resuming is continuous. */
+  const syncPlayhead = useCallback(() => {
+    const i = indexFromAngle(angleRef.current);
+    const sf = manifest.timeline.indexOf(i);
+    if (sf >= 0) playheadRef.current = sf / manifest.fps;
+  }, [indexFromAngle, manifest]);
+
+  /* ---------- one clock: GSAP ticker ---------- */
+  useEffect(() => {
+    const tick = (_t: number, dtRaw: number) => {
+      const dt = Math.min(dtRaw, 64);
+      if (dragRef.current) return;
+      const v = velocityRef.current;
+      if (Math.abs(v) > MIN_VELOCITY) {
+        velocityRef.current = v * Math.exp(-dt / INERTIA_TAU_MS);
+        setAngle(angleRef.current + v * dt);
+        return;
+      }
+      if (velocityRef.current !== 0) {
+        velocityRef.current = 0;
+        syncPlayhead();
+      }
+      if (!playingRef.current || !visibleRef.current || document.hidden) return;
+      const total = manifest.sourceFrames / manifest.fps;
+      playheadRef.current = (playheadRef.current + dt / 1000) % total;
+      const sf = Math.floor(playheadRef.current * manifest.fps) % manifest.sourceFrames;
+      const i = manifest.timeline[sf];
+      const turns = Math.round((angleRef.current - manifest.frames[i].deg) / 360);
+      setAngle(manifest.frames[i].deg + turns * 360);
+    };
+    gsap.ticker.add(tick);
+    return () => gsap.ticker.remove(tick);
+  }, [manifest, setAngle, syncPlayhead]);
+
+  /* ---------- drag ---------- */
+  const degPerPx = () => 300 / Math.max(1, stageRef.current?.clientWidth ?? 600);
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    dragRef.current = { id: e.pointerId, x: e.clientX, t: performance.now() };
+    velocityRef.current = 0;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    if (playingRef.current) {
+      userPausedRef.current = true;
+      setPlaying(false);
+    }
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    const now = performance.now();
+    const deltaDeg = (e.clientX - d.x) * degPerPx();
+    const dt = Math.max(1, now - d.t);
+    // Smoothed release velocity.
+    velocityRef.current = velocityRef.current * 0.6 + (deltaDeg / dt) * 0.4;
+    d.x = e.clientX;
+    d.t = now;
+    setAngle(angleRef.current + deltaDeg);
+  };
+  const onPointerUp = (e: React.PointerEvent) => {
+    const d = dragRef.current;
+    if (!d || d.id !== e.pointerId) return;
+    if (performance.now() - d.t > 80) velocityRef.current = 0; // held still: no fling
+    if (reducedMotion) velocityRef.current = 0;
+    dragRef.current = null;
+  };
+
+  const togglePlay = () => {
+    syncPlayhead();
+    userPausedRef.current = playing;
+    setPlaying(!playing);
+  };
+
+  const onSlider = (e: React.ChangeEvent<HTMLInputElement>) => {
+    velocityRef.current = 0;
+    if (playing) {
+      userPausedRef.current = true;
+      setPlaying(false);
+    }
+    setAngle(Number(e.target.value));
+  };
+
+  const shown = manifest.frames[index];
+  const first = src(0, "lg");
+  const firstSm = src(0, "sm");
+  const feather = environment.feather ?? 0;
+
+  return (
+    <div
+      className={[styles.viewer, className].filter(Boolean).join(" ")}
+      style={
+        {
+          "--env-base": environment.base,
+          "--env-field": environment.field ?? "none",
+          "--feather": `${feather * 100}%`,
+          "--frame-aspect": `${manifest.sizes.lg[0]} / ${manifest.sizes.lg[1]}`,
+        } as React.CSSProperties
+      }
+      data-rotation-viewer
+      data-index={index}
+      data-loaded={loaded}
+      data-playing={playing ? "true" : "false"}
+    >
+      <div className={styles.frame}>
+      <div className={styles.field} aria-hidden="true" />
+      <div
+        ref={stageRef}
+        className={styles.stage}
+        role="img"
+        aria-label={`${alt} Showing approximately ${Math.round(shown.estDeg)}°.`}
+        data-surface="media"
+        data-cursor="rotate"
+        data-cursor-label="Drag"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
+      >
+        {/* Frame 0 — the approved loading image (D-028); LCP element. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className={styles.poster}
+          src={first}
+          srcSet={`${firstSm} ${manifest.sizes.sm[0]}w, ${first} ${manifest.sizes.lg[0]}w`}
+          sizes="(min-width: 768px) 70vw, 100vw"
+          alt="" width={manifest.sizes.lg[0]} height={manifest.sizes.lg[1]} fetchPriority="high" />
+        <canvas ref={canvasRef} className={styles.canvas} data-ready={canvasReady ? "true" : "false"} />
+      </div>
+      </div>
+
+      <div className={styles.controls}>
+        <button type="button" className={styles.play} onClick={togglePlay} aria-pressed={!playing}>
+          {playing ? "Pause rotation" : "Play rotation"}
+        </button>
+        <label className={styles.range}>
+          <span className="t-annotation">Rotate</span>
+          <input
+            type="range"
+            min={0}
+            max={(n - 1) * step}
+            step={step}
+            value={index * step}
+            onChange={onSlider}
+            aria-valuetext={`Approximately ${Math.round(shown.estDeg)} degrees (estimated)`}
+            data-native-cursor
+          />
+        </label>
+        <p className={`${styles.readout} t-annotation`} aria-hidden="true">
+          {String(Math.round(shown.estDeg)).padStart(3, "0")}° est.
+        </p>
+      </div>
+      <p className={`${styles.note} t-annotation`}>
+        {statusLabel ? `${statusLabel} · ` : ""}
+        {n} frames from the approved video · angles estimated
+        {loaded < n ? ` · loading ${loaded}/${n}` : ""}
+      </p>
+    </div>
+  );
+}

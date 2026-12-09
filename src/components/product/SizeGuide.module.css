@@ -1,0 +1,44 @@
+.guide {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.flag {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px dashed var(--c-graphite);
+  background: var(--c-placeholder-bg);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  text-align: left;
+  padding-bottom: var(--space-2);
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--c-industrial-silver);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  font-weight: 500;
+}
+
+.table tbody th {
+  font-weight: 400;
+}

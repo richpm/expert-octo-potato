@@ -1,0 +1,296 @@
+/*
+ * Product World layout.
+ * Background colour lives on .world and cross-fades between sections
+ * (WorldSections). At ≥1024px every section reserves the purchase panel's
+ * column on the right so the panel never covers essential imagery.
+ */
+.world {
+  --panel-reserve: 0px;
+  position: relative;
+  padding-bottom: calc(var(--purchase-bar-height) + env(safe-area-inset-bottom));
+  color: var(--c-carbon);
+}
+
+@media (min-width: 1024px) {
+  .world {
+    --panel-reserve: calc(var(--purchase-panel-width) + var(--gutter));
+    padding-bottom: 0;
+  }
+}
+
+.section {
+  position: relative;
+  padding: var(--space-8) calc(var(--gutter) + var(--panel-reserve)) var(--space-8) var(--gutter);
+  outline: none;
+}
+
+.kicker {
+  margin-bottom: var(--space-4);
+}
+
+.sectionTitle {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
+  font-weight: var(--display-wght);
+  font-size: var(--fs-h2);
+  line-height: 0.95;
+  text-transform: uppercase;
+  margin-bottom: var(--space-7);
+}
+
+.sectionTitle :global(.t-editorial) {
+  text-transform: none;
+  font-weight: 400;
+  font-variation-settings: normal;
+}
+
+/* ---------- 01 The Artwork ---------- */
+.artwork {
+  /* The environment field extends past the frame; clip it to the section. */
+  overflow: clip;
+  min-height: 100svh;
+  padding-top: calc(var(--header-height) + var(--space-5));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Typography never overlaps the frame, so it can never conceal the garment. */
+.artLead {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(2.25rem, 0.75rem + 5.6vw, 6.5rem);
+  line-height: 1;
+}
+
+.artMain {
+  position: relative;
+  z-index: 1;
+  margin-top: var(--space-6);
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
+  font-weight: var(--display-wght);
+  font-size: clamp(2.25rem, 0.25rem + 9.6vw, 13rem);
+  line-height: 0.86;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1024px) {
+  .artMain {
+    /* Panel column is reserved; the band may run the full content width. */
+    font-size: clamp(2.25rem, -0.5rem + 8.4vw, 13rem);
+  }
+}
+
+.exhibit {
+  position: relative;
+  z-index: 0;
+  justify-self: center;
+  width: min(100%, calc((100svh - var(--header-height) - 17rem) * 910 / 512));
+  min-width: min(100%, 20rem);
+  margin-block: var(--space-4);
+}
+
+.tags {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  color: var(--c-graphite);
+}
+
+/* ---------- 02 Under the Surface ---------- */
+.labGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7);
+}
+
+@media (min-width: 768px) {
+  .labGrid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    align-items: end;
+  }
+  .notesCol {
+    padding-bottom: var(--space-8);
+  }
+}
+
+.note {
+  max-width: 34rem;
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+  margin-bottom: var(--space-6);
+}
+
+.specList,
+.facts {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.specList > div,
+.facts > div {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--c-industrial-silver);
+}
+
+.specList dd,
+.facts dd {
+  margin: 0;
+}
+
+.typeBlock {
+  margin-top: var(--space-9);
+}
+
+/* ---------- 03 Construction & Form ---------- */
+.designNotes {
+  max-width: 48rem;
+  margin-bottom: var(--space-8);
+}
+
+.fitGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .fitGrid {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    align-items: end;
+  }
+}
+
+/* ---------- 04 Product Information ---------- */
+.information {
+  border-top: 1px solid var(--c-industrial-silver);
+}
+
+.infoTitle {
+  font-family: var(--font-functional);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  margin-bottom: var(--space-6);
+}
+
+.facts {
+  max-width: 56rem;
+}
+
+@media (min-width: 768px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+}
+
+.back {
+  display: flex;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+.back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- Section index ---------- */
+.index {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .index {
+    display: block;
+    /* Lives in the column reserved for the purchase panel — never over content. */
+    position: fixed;
+    z-index: var(--z-raised);
+    right: var(--gutter);
+    top: calc(var(--header-height) + var(--space-6));
+    width: var(--purchase-panel-width);
+    transition: opacity var(--dur-panel) var(--ease-weighted), visibility 0s linear var(--dur-panel);
+  }
+
+  .world[data-past-end="true"] .index {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .index ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2px;
+  }
+
+  .index a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 28px;
+    font-family: var(--font-technical);
+    font-size: var(--fs-annotation);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-graphite);
+  }
+
+  .indexNum {
+    display: inline-block;
+    width: 3ch;
+  }
+
+  .indexLabel {
+    opacity: 0;
+    translate: -0.25rem 0;
+    transition:
+      opacity var(--dur-feedback) var(--ease-weighted),
+      translate var(--dur-feedback) var(--ease-weighted);
+  }
+
+  .index a[aria-current] {
+    color: var(--c-carbon);
+  }
+
+  .index a[aria-current]::before {
+    content: "";
+    width: 1.25rem;
+    height: 1px;
+    background: currentColor;
+    order: -1;
+  }
+
+  .index a[aria-current] .indexLabel,
+  .index a:hover .indexLabel,
+  .index a:focus-visible .indexLabel {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

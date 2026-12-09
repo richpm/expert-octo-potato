@@ -81,6 +81,48 @@ export type PlaceholderMedia = {
 
 export type Media = VideoMedia | ImageSequenceMedia | ModelMedia | PlaceholderMedia;
 
+/**
+ * Interactive rotation built from an angle-selected frame sequence
+ * (scripts/assets/extract-rotation-frames.py → src/content/rotation/*.json).
+ */
+export type RotationManifest = {
+  source: string;
+  sourceFrames: number;
+  uniqueFrames: number;
+  stepDeg: number;
+  anglesAreEstimates: boolean;
+  sizes: { lg: [number, number]; sm: [number, number] };
+  /** e.g. /media/x/rotation/{size}/{index}.webp — index is 3-digit. */
+  path: string;
+  fps: number;
+  /** For each source-video frame, the sequence index that represents it. */
+  timeline: number[];
+  frames: { deg: number; frame: number; estDeg: number }[];
+};
+
+/**
+ * Product environment (Amendment A-01). The frame's own background is never
+ * altered; the page reproduces it around the frame.
+ */
+export type ProductEnvironment = {
+  /** Flat colour beyond the fitted field (outermost measured tone). */
+  base: string;
+  /**
+   * CSS gradient reproducing the measured background field, sized to the
+   * frame (applied to a layer 2× frame width, 3× frame height, centred).
+   */
+  field?: string;
+  /** Horizontal edge feather, as a fraction of frame width (sides only). */
+  feather?: number;
+};
+
+export type ProductWorld = {
+  rotation?: { manifest: RotationManifest; status: MediaStatus; alt: string };
+  environment: ProductEnvironment;
+  /** Demonstration size run, shown labelled as such. Null = not supplied. */
+  sizes: { labels: string[]; source: DataSource } | null;
+};
+
 export type Category =
   | "jacket"
   | "trench-coat"
@@ -108,4 +150,6 @@ export type Product = {
   media: Media;
   /** The Assembly figure. Permanent direction: miniature realistic human models. */
   figure: Media & { note: string };
+  /** Product World configuration (Phase 03). */
+  world: ProductWorld;
 };

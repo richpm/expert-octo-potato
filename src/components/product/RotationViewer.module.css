@@ -1,0 +1,107 @@
+/*
+ * Rotation viewer + product environment (Amendment A-01).
+ *
+ * .field reproduces the measured background field of the approved frames
+ * around the frame (2× width, 3× height, centred). Beyond it the section shows
+ * --env-base, the field's outermost tone, so there is no visible box.
+ * Only the stage's LEFT/RIGHT edges are feathered (--feather); the garment
+ * never enters those bands. Top/bottom are never feathered or covered.
+ */
+.viewer {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+/* Frame box: exact aspect of the approved frames. */
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--frame-aspect);
+}
+
+/* Field layer: 2W × 3H centred on the frame, so the gradient's percentages
+   (ellipse 25% × 33.333%) equal the fitted radii (W/2 × H). Not masked. */
+.field {
+  position: absolute;
+  inset: -100% -50%;
+  z-index: -1;
+  background: var(--env-field);
+  pointer-events: none;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
+}
+
+.poster,
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.canvas {
+  opacity: 0;
+}
+
+.canvas[data-ready="true"] {
+  opacity: 1;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3) var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.play {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid currentColor;
+  font-family: var(--font-functional);
+  font-size: var(--fs-small);
+  letter-spacing: 0.02em;
+  transition:
+    background-color var(--dur-feedback) var(--ease-weighted),
+    color var(--dur-feedback) var(--ease-weighted);
+}
+
+.play:hover {
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+}
+
+.range {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+}
+
+.range input {
+  width: min(16rem, 52vw);
+  accent-color: var(--c-carbon);
+}
+
+.readout {
+  min-width: 6ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin-top: var(--space-2);
+  text-align: center;
+  color: var(--c-graphite);
+}

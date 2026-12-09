@@ -9,7 +9,8 @@
  * dimensions for the category), documented in docs/demonstration-values.md.
  * Replace with actual measurements when supplied; set source: "actual".
  */
-import type { Product, VideoMedia } from "@/lib/products/types";
+import type { Product, ProductWorld, RotationManifest, VideoMedia } from "@/lib/products/types";
+import jacketManifest from "@/content/rotation/jacket-001.json";
 
 const jacketRotation: VideoMedia = {
   kind: "video",
@@ -23,6 +24,35 @@ const jacketRotation: VideoMedia = {
   // Mean edge tone of the video background (sampled, all frames).
   environment: "#BAD8F0",
   alt: "Charcoal-grey distressed jacket, rotating",
+};
+
+/**
+ * Jacket-001 Product World (Phase 03).
+ * Environment = Amendment A-01: an elliptical gradient fitted to the measured
+ * background field of the approved video (all frames, garment excluded).
+ * Fit error: mean < 1 RGB level; frame-edge seams 0.5–1.7 levels mean.
+ * Sides feathered 14% (garment never closer than 20.7% of frame width to
+ * either side). Top/bottom never feathered — the garment reaches them.
+ */
+const jacketWorld: ProductWorld = {
+  rotation: {
+    manifest: jacketManifest as RotationManifest,
+    status: "temporary",
+    alt: "Charcoal-grey distressed jacket. Interactive rotation built from the approved video.",
+  },
+  environment: {
+    base: "#B8D6EC",
+    field:
+      "radial-gradient(ellipse 25% 33.333% at 50% 50%, #C3DEF5 35%, #C0DEF7 47.8%, #C1DCF4 60.6%, #BFDCF3 73.3%, #BCDAF3 86.1%, #BBD8F1 98.9%, #B8D6EC 111.7%)",
+    feather: 0.14,
+  },
+  sizes: { labels: ["XS", "S", "M", "L", "XL"], source: "demonstration" },
+};
+
+/** Placeholder products share the architecture on a Glacier environment. */
+const placeholderWorld: ProductWorld = {
+  environment: { base: "#D9EDFF" },
+  sizes: null,
 };
 
 const placeholderFigure = (category: string) =>
@@ -46,6 +76,7 @@ export const products: Product[] = [
     availability: { state: "unknown" },
     media: jacketRotation,
     figure: { ...jacketRotation, note: "Temporary · garment-only rotation · not a final Assembly figure" },
+    world: jacketWorld,
   },
   {
     slug: "placeholder-02",
@@ -59,6 +90,7 @@ export const products: Product[] = [
     availability: { state: "available", source: "demonstration" },
     media: { kind: "placeholder", status: "placeholder", subject: "Trench coat" },
     figure: placeholderFigure("trench coat"),
+    world: placeholderWorld,
   },
   {
     slug: "placeholder-03",
@@ -72,6 +104,7 @@ export const products: Product[] = [
     availability: { state: "available", source: "demonstration" },
     media: { kind: "placeholder", status: "placeholder", subject: "Trousers" },
     figure: placeholderFigure("trousers"),
+    world: placeholderWorld,
   },
   {
     slug: "placeholder-04",
@@ -85,6 +118,7 @@ export const products: Product[] = [
     availability: { state: "available", source: "demonstration" },
     media: { kind: "placeholder", status: "placeholder", subject: "T-shirt" },
     figure: placeholderFigure("T-shirt"),
+    world: placeholderWorld,
   },
   {
     slug: "placeholder-05",
@@ -99,6 +133,7 @@ export const products: Product[] = [
     availability: { state: "sold-out", source: "demonstration" },
     media: { kind: "placeholder", status: "placeholder", subject: "Hoodie" },
     figure: placeholderFigure("hoodie"),
+    world: placeholderWorld,
   },
   {
     slug: "placeholder-06",
@@ -112,6 +147,7 @@ export const products: Product[] = [
     availability: { state: "available", source: "demonstration" },
     media: { kind: "placeholder", status: "placeholder", subject: "Hat" },
     figure: placeholderFigure("hat"),
+    world: placeholderWorld,
   },
   {
     slug: "placeholder-07",
@@ -125,6 +161,7 @@ export const products: Product[] = [
     availability: { state: "available", source: "demonstration" },
     media: { kind: "placeholder", status: "placeholder", subject: "Belt" },
     figure: placeholderFigure("belt"),
+    world: placeholderWorld,
   },
   {
     slug: "placeholder-08",
@@ -138,6 +175,7 @@ export const products: Product[] = [
     availability: { state: "available", source: "demonstration" },
     media: { kind: "placeholder", status: "placeholder", subject: "Physical object" },
     figure: placeholderFigure("object"),
+    world: placeholderWorld,
   },
 ];
 

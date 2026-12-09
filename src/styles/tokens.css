@@ -87,6 +87,8 @@
   --space-9: clamp(6rem, 4rem + 8vw, 12rem);
   --gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
   --header-height: clamp(3.5rem, 3rem + 1.5vw, 4.5rem);
+  --purchase-panel-width: 18.5rem;  /* floating purchase panel (≥1024px) */
+  --purchase-bar-height: 4.5rem;    /* collapsed mobile purchase bar */
   --content-max: 120rem;
   --touch-target: 44px;
 

@@ -22,7 +22,7 @@ npm run build && npm start      # production server on :3000
 npm run test:e2e                # Playwright checks (needs the server running)
 ```
 
-`test:e2e` writes screenshots to `review/phase-01/` (git-ignored).
+`test:e2e` writes screenshots to `review/phase-0N/` (git-ignored).
 
 ## Structure
 
@@ -32,10 +32,10 @@ docs/              briefs, amendments, decision log, asset manifest, phase repor
 public/media/      served copies / technical derivatives
 src/app/           routes (App Router)
 src/components/    brand, cursor, layout, motion, navigation, placeholder
-src/content/       structured content (navigation)
+src/content/       structured content (navigation, products, rotation manifests)
 src/lib/           tokens (JS mirror) and motion system
 src/styles/        tokens.css — design-token source of truth
-scripts/           automated checks
+scripts/           automated checks; scripts/assets/ reproducible asset derivatives
 ```
 
 ## Phase status
@@ -43,7 +43,7 @@ scripts/           automated checks
 | Phase | Scope | Status |
 |---|---|---|
 | 01 | Foundation | Approved (D-017) |
-| 02 | The DONKOR World | Complete — awaiting founder approval |
-| 03 | Product Experience | Not started |
+| 02 | The DONKOR World | Approved (D-026) |
+| 03 | Product Experience | Complete (D-039) — review at end |
 | 04 | Design Studies & Commerce | Not started |
 | 05 | Refinement | Not started |

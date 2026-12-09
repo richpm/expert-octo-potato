@@ -1,0 +1,139 @@
+.block {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.stage {
+  overflow: hidden;
+  padding-block: 0.08em;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.word {
+  position: relative;
+  display: grid;
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
+  font-weight: var(--display-wght);
+  font-size: clamp(3rem, 0.5rem + 13vw, 13rem);
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Layers share one grid cell so copies stack exactly. */
+.layer {
+  grid-area: 1 / 1;
+  display: block;
+}
+
+.layer[data-depth="1"] {
+  opacity: 0.7;
+}
+
+.layer[data-depth="2"] {
+  opacity: 0.45;
+}
+
+.glyph {
+  display: inline-block;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  will-change: transform;
+}
+
+.textured {
+  background-size: cover;
+  background-position: center;
+}
+
+/* Placeholder fill: hatching, identical to <Placeholder> — never a texture. */
+.placeholderFill {
+  background-color: var(--c-graphite);
+  background-image: repeating-linear-gradient(-45deg, var(--c-carbon) 0 3px, var(--c-graphite) 3px 6px);
+}
+
+.controls {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.presets > .t-annotation {
+  margin-right: var(--space-2);
+}
+
+.preset {
+  position: relative;
+  display: inline-flex;
+}
+
+.preset input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.preset span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--c-graphite);
+  font-size: var(--fs-small);
+  transition: background-color var(--dur-feedback) var(--ease-weighted), color var(--dur-feedback) var(--ease-weighted);
+}
+
+.preset input:checked + span {
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+  border-color: var(--c-carbon);
+}
+
+.preset input:focus-visible + span {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+.replay {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.replay:disabled {
+  opacity: 0.4;
+}
+
+.caption {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 44rem;
+}
+
+@media (forced-colors: active) {
+  .glyph {
+    color: CanvasText;
+    background: none;
+  }
+}

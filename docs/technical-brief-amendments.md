@@ -56,3 +56,23 @@ Candidate approaches (none approved):
 1. Surrounding environment uses a CSS gradient reproducing the video's measured falloff (video untouched).
 2. (1) plus a CSS edge feather on the left/right edges only, where no garment pixels ever appear (display-level, file untouched).
 3. Founder supplies a version with a perfectly flat background or an alpha channel.
+
+### Phase 03 test result (D-030 → D-035)
+
+Approach tested: (1) + (2). Nothing in the video or frames was altered.
+
+- **Field fit.** Per-pixel background field from all frames (garment pixels excluded), fitted with
+  an elliptical radial gradient (horizontal radius W/2, vertical radius H; 7 stops
+  `#C3DEF5 → #B8D6EC`). Mean fit error 0.96 RGB levels.
+- **Placement.** The gradient layer is 2× frame width × 3× frame height, centred on the frame;
+  beyond it the page shows `#B8D6EC`, the field's outer tone. So the environment continues the
+  video's own light falloff rather than a flat colour.
+- **Edge blending.** 14 % CSS mask feather on the left and right edges only. The garment never
+  comes closer than 20.7 % of the frame width to either side. Top and bottom are not feathered
+  (the sleeve cuff touches the bottom edge in frames 213–233).
+- **Measured seams** (Chromium, 1440×900, mean absolute RGB difference across each frame edge):
+  top 1.13 · bottom 0.87 · left 0.49 · right 0.35. Automated check: ≤ 2.5.
+- **Transition to Glacier.** The page background cross-fades from the environment tone to Glacier
+  Blue when *Under the Surface* enters (800 ms, weighted ease; instant for reduced motion).
+- **Remaining limitation.** Safari/iOS and wide-gamut displays may render the WebP frames and the
+  CSS colours through different colour pipelines. Verify on real devices before approval.
