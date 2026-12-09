@@ -1,0 +1,181 @@
+.page {
+  padding: calc(var(--header-height) + var(--space-7)) var(--gutter) var(--space-9);
+  background: var(--c-chalk);
+}
+
+.glacier {
+  background: var(--c-glacier-blue);
+}
+
+.crumbs ol {
+  list-style: none;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+}
+
+.crumbs li + li::before {
+  content: "/";
+  margin-right: var(--space-2);
+  color: var(--c-graphite);
+}
+
+.crumbs a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.pageTitle {
+  margin: var(--space-3) 0 var(--space-6);
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
+  font-weight: var(--display-wght);
+  font-size: var(--fs-h1);
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.pageTitle :global(.t-editorial) {
+  text-transform: none;
+  font-weight: 400;
+  font-variation-settings: normal;
+  letter-spacing: 0;
+}
+
+.intro {
+  max-width: 40rem;
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+  margin-bottom: var(--space-8);
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* ---------- Editorial grid ---------- */
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-7) var(--space-5);
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .entry {
+    grid-column: span var(--span);
+    margin-top: calc(var(--drop) * var(--space-8));
+  }
+}
+
+.article {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.meta {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.meta dd {
+  margin: 0;
+}
+
+.title {
+  font-weight: 500;
+}
+
+.description {
+  color: var(--c-graphite);
+  font-size: var(--fs-small);
+}
+
+/* ---------- Division index (Design Studies overview) ---------- */
+.divisions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--c-carbon);
+}
+
+.division {
+  border-bottom: 1px solid var(--c-carbon);
+}
+
+.divisionLink {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-6) 0;
+  text-decoration: none;
+  transition: padding-left var(--dur-panel) var(--ease-weighted);
+}
+
+@media (min-width: 1024px) {
+  .divisionLink {
+    grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 24rem);
+    align-items: baseline;
+    gap: var(--space-5);
+  }
+  .divisionLink:hover,
+  .divisionLink:focus-visible {
+    padding-left: var(--space-5);
+  }
+}
+
+.divisionLabel {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
+  font-weight: var(--display-wght);
+  font-size: var(--fs-h2);
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.divisionDesc {
+  color: var(--c-graphite);
+}
+
+/* ---------- Generic sections (Information, Archive groups) ---------- */
+.section {
+  padding-top: var(--space-7);
+  margin-top: var(--space-7);
+  border-top: 1px solid var(--c-industrial-silver);
+}
+
+.sectionTitle {
+  font-family: var(--font-functional);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  margin-bottom: var(--space-5);
+}
+
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-9);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--c-carbon);
+}
+
+.related a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}

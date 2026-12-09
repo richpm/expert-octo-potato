@@ -56,6 +56,7 @@ export default async function ProductPage({ params }: Params) {
     placeholder,
     temporaryName: !placeholder,
     price: priceLabel(p),
+    priceAmount: p.price ? p.price.amount : null,
     availability: availabilityLabel(p),
     sizes: p.world.sizes ? { labels: p.world.sizes.labels, demonstration: p.world.sizes.source === "demonstration" } : null,
     dimensions: measurementLabel(p),

@@ -23,6 +23,8 @@ export type PurchaseSummary = {
   placeholder: boolean;
   temporaryName: boolean;
   price: string;
+  /** Confirmed unit price in market currency, or null (to be confirmed). */
+  priceAmount: number | null;
   availability: string;
   sizes: { labels: string[]; demonstration: boolean } | null;
   dimensions: string;
@@ -50,7 +52,7 @@ export function PurchasePanel({ product, onAdd }: Props) {
       return;
     }
     const res = onAdd?.(size);
-    setMessage(res || "Bag is connected in Phase 04 — nothing was added.");
+    setMessage(res || "");
   };
 
   return (

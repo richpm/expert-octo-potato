@@ -1,15 +1,35 @@
 import type { Metadata } from "next";
-import { PageStub } from "@/components/layout/PageStub";
+import Link from "next/link";
+import { EditorialPage } from "@/components/editorial/EditorialPage";
+import { divisions } from "@/content/studies";
+import styles from "@/components/editorial/Editorial.module.css";
 
 export const metadata: Metadata = { title: "Design Studies" };
 
-export default function Page() {
+/** Design Studies — permanent destination for DONKOR's broader practice (Creative Brief §13). */
+export default function DesignStudiesPage() {
   return (
-    <PageStub
-      title="Design Studies"
+    <EditorialPage
       route="/design-studies"
-      phase="04"
-      scope="DONKOR's broader creative practice: In Development, Experiments and the Archive."
-    />
+      title="Design"
+      italic="Studies"
+      intro={
+        <p className="t-annotation">
+          Three divisions. All entries are placeholders until founder-approved work is supplied.
+        </p>
+      }
+    >
+      <ol className={styles.divisions} aria-label="Divisions">
+        {divisions.map((d, i) => (
+          <li key={d.id} className={styles.division}>
+            <Link href={d.href} className={styles.divisionLink} data-cursor="open">
+              <span className="t-annotation">{String(i + 1).padStart(2, "0")}</span>
+              <span className={styles.divisionLabel}>{d.label}</span>
+              <span className={styles.divisionDesc}>{d.description}</span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </EditorialPage>
   );
 }

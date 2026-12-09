@@ -45,5 +45,5 @@ scripts/           automated checks; scripts/assets/ reproducible asset derivati
 | 01 | Foundation | Approved (D-017) |
 | 02 | The DONKOR World | Approved (D-026) |
 | 03 | Product Experience | Complete (D-039) — review at end |
-| 04 | Design Studies & Commerce | Not started |
+| 04 | Design Studies & Commerce | Complete (D-044) — review at end |
 | 05 | Refinement | Not started |

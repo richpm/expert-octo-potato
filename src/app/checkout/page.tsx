@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import { PageStub } from "@/components/layout/PageStub";
+import { CheckoutFlow } from "@/components/checkout/CheckoutFlow";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout — prototype" };
 
-export default function Page() {
-  return (
-    <PageStub
-      title="Checkout"
-      route="/checkout"
-      phase="04"
-      scope="Simulated checkout. No real transactions and no payment information collected. Native scrolling only."
-    />
-  );
+/**
+ * Simulated checkout (Technical Brief §17). Native scroll (Lenis disabled on
+ * this route), no experimental motion, no payment details collected, no
+ * order placed.
+ */
+export default function CheckoutPage() {
+  return <CheckoutFlow />;
 }

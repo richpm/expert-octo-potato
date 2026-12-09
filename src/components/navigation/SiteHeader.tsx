@@ -18,6 +18,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { directory } from "@/content/navigation";
 import { useMotion } from "@/lib/motion/MotionProvider";
+import { bagUi, itemCount, useBag } from "@/lib/bag/store";
 import { Logo } from "@/components/brand/Logo";
 import { Placeholder } from "@/components/placeholder/Placeholder";
 import styles from "./SiteHeader.module.css";
@@ -30,6 +31,7 @@ export function SiteHeader() {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   const { lockScroll } = useMotion();
+  const count = itemCount(useBag());
 
   const close = useCallback((restoreFocus = true) => {
     setOpen(false);
@@ -118,15 +120,13 @@ export function SiteHeader() {
           <button
             type="button"
             className={styles.bag}
-            aria-disabled="true"
-            aria-describedby={`${panelId}-bag-note`}
-            onClick={(e) => e.preventDefault()}
+            aria-haspopup="dialog"
+            onClick={bagUi.open}
+            data-bag-button
           >
-            Bag <span className="t-annotation">(0)</span>
+            Bag <span className="t-annotation" data-bag-count>({count})</span>
+            <span className="visually-hidden"> {count === 1 ? "item" : "items"}</span>
           </button>
-          <span id={`${panelId}-bag-note`} className="visually-hidden">
-            Shopping bag is not yet available in this prototype. Planned for Phase 04.
-          </span>
         </div>
       </header>
 
@@ -166,15 +166,18 @@ export function SiteHeader() {
               <button
                 type="button"
                 className={styles.entryLink}
-                aria-disabled="true"
-                aria-describedby={`${panelId}-bag-note`}
+                aria-haspopup="dialog"
                 onFocus={() => setActiveId("bag")}
                 onMouseEnter={() => setActiveId("bag")}
-                onClick={(e) => e.preventDefault()}
+                onClick={() => {
+                  close(false);
+                  // After the directory has released scroll and inert.
+                  requestAnimationFrame(() => bagUi.open());
+                }}
               >
                 <span className={`${styles.entryIndex} t-annotation`}>07</span>
                 <span className={`${styles.entryLabel} t-display`}>Bag</span>
-                <span className={`${styles.entryAnnotation} t-editorial`}>(0)</span>
+                <span className={`${styles.entryAnnotation} t-editorial`}>({count})</span>
               </button>
             </li>
           </ul>
@@ -183,7 +186,7 @@ export function SiteHeader() {
         <aside className={styles.preview} aria-hidden="true">
           <Placeholder
             subject={activeId === "bag" ? "Bag" : `${active.label} — editorial preview`}
-            reason={activeId === "bag" ? "Shopping bag · Phase 04" : `Preview imagery not yet approved · ${active.preview}`}
+            reason={activeId === "bag" ? "Prototype shopping bag" : `Preview imagery not yet approved · ${active.preview}`}
             ratio="4 / 5"
             tone="glacier"
           />

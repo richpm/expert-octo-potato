@@ -1,0 +1,42 @@
+.phrases {
+  list-style: none;
+  margin: 0 0 var(--space-8);
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--fs-h2);
+  line-height: 1;
+}
+
+.phrases li:nth-child(even) {
+  padding-left: clamp(0rem, 8vw, 10rem);
+}
+
+.phrases :global(.t-display) {
+  font-size: inherit;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  max-width: 56rem;
+}
+
+.rows > div {
+  display: grid;
+  gap: var(--space-1);
+}
+
+@media (min-width: 768px) {
+  .rows > div {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+}
+
+.rows dd {
+  margin: 0;
+}

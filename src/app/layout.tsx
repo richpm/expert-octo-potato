@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { fontVariables } from "./fonts";
 import { MotionProvider } from "@/lib/motion/MotionProvider";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { BagPanel } from "@/components/bag/BagPanel";
+import { BagToast } from "@/components/bag/BagToast";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { Cursor } from "@/components/cursor/Cursor";
 import "./globals.css";
@@ -33,6 +35,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             {children}
           </main>
           <SiteFooter />
+          <BagPanel />
+          <BagToast />
           <Cursor />
         </MotionProvider>
       </body>
