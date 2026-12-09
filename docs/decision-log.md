@@ -21,6 +21,7 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 | D-015 | 2026-12-09 | **DONKOR Blue finalised as #0066ED** — authoritative primary brand colour, not provisional. Replaces #1649E8 in the creative brief, technical brief, CLAUDE.md and design tokens. Secondary colours unchanged. The jacket video's product environment colour (A-01) stays independent of the brand palette. No further colour exploration. | **Approved** | Founder |
 | D-016 | 2026-12-09 | Accessibility consequence of D-015 (colour unchanged): Chalk on #0066ED = 4.46:1, Glacier 4.25:1, Carbon 3.49:1 — below AA 4.5:1 for small text. Rule: DONKOR Blue carries only large text (≥24px, or ≥18.66px bold), surfaces, focus rings and non-text UI. Applied: primary-button hover → Graphite; text selection → Carbon; colour swatches show captions on Chalk. Enforced by an automated check. | Adopted (technical) | WCAG 2.2 AA (Tech Brief §20) |
 | D-017 | 2026-12-09 | **Phase 01 — Foundation approved** (incl. D-015/D-016 colour update). Phase 02 begins only after the private GitHub repository connection is confirmed (founder instruction). | **Approved** | Founder |
+| D-018 | 2026-12-09 | Version control connected to private GitHub repository `richpm/expert-octo-potato` (branch `main`). Push verified by fetching back and comparing trees. Git tags could not be pushed from this session (refused by the session's git proxy); local tags `phase-01` / `phase-01-approved` mark the checkpoints and commit IDs are recorded here: Phase 01 checkpoint `9457be2`, approved `9d5f3c4`. | Done | Founder |
 | D-014 | 2026-12-09 | Motion starting values: feedback 200ms, panel 450ms, editorial 800ms; non-overshooting curves only; Lenis lerp 0.085. Reduced motion → native scroll, 0ms transitions, no pinned horizontal sequences. | Adopted — tunable | Tech Brief §04, §20 |
 
 ## Open questions for the founder
@@ -31,7 +32,7 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 4. Vector logo master (SVG/AI/PDF).
 5. Jacket accuracy — source filename indicates a generated video; confirm back distressing, hem belt tab and zip details match the physical garment.
 6. Jacket rotation pacing is uneven (quarter-turns ≈ 94/60/67/79 frames). For drag rotation, select frames by measured angle (no pixel changes)? Requires approval in Phase 03.
-7. Private GitHub repository — created by founder; connection pending (GitHub account not connected to this Claude session; repository owner/name needed).
+7. ~~Private GitHub repository~~ — connected (D-018).
 8. Robyn Lynch × Kepler Interactive reference URL.
 9. Assembly: jacket entry as labelled placeholder figure, or "garment only" rotation?
 10. Proportional catalogue: which dimension stays true to scale, and the cap for extreme shapes?
