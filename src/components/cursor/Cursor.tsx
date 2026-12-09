@@ -9,7 +9,7 @@
  *   data-surface="blue"                             → solid Chalk  (no invert)
  *   data-surface="media"                            → outline + label, never
  *                                                     inverts product imagery
- * Inverting over DONKOR Blue / Glacier would introduce off-palette colours,
+ * Inverting over DONKOR Blue / Glacier would introduce off-palette colours (#0066ED inverts to #FF9912),
  * and inverting over product media would visibly recolour the garment.
  *
  * Contextual states: set data-cursor on any element.

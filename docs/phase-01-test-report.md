@@ -1,5 +1,7 @@
 # Phase 01 — Foundation: Test Report
 
+Updated after D-015 (DONKOR Blue #0066ED) and D-016 (small-text rule).
+
 Date: 2026-12-09 · Production build (`next build` + `next start`) · Chromium (Playwright)
 
 - `npm run typecheck`: pass
@@ -47,8 +49,9 @@ PASS  desktop: custom cursor enabled
 PASS  cursor hidden over text input, native text cursor shown — visible=false, cursor=text
 PASS  cursor surface rule (glacier/blue/media) — {"glacier":"glacier","blue":"blue","media":"media"}
 PASS  contextual cursor state (inspect)
+PASS  no small text in/on DONKOR Blue
 
-38/38 checks passed
+39/39 checks passed
 ```
 
 ## Not yet tested

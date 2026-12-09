@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Foundation review" };
  */
 
 const COLORS = [
-  { name: "DONKOR Blue", hex: "#1649E8", role: "Expression · working value, pending confirmation", surface: "blue", text: "chalk" },
+  { name: "DONKOR Blue", hex: "#0066ED", role: "Expression · final (D-015)", surface: "blue", text: "chalk" },
   { name: "Glacier Blue", hex: "#D9EDFF", role: "Stillness · environment", surface: "glacier", text: "carbon" },
   { name: "Chalk", hex: "#F1F0EA", role: "Primary surface", surface: "chalk", text: "carbon" },
   { name: "Carbon", hex: "#181818", role: "Primary text · inverse surface", surface: "carbon", text: "chalk" },
@@ -47,15 +47,11 @@ export default function FoundationPage() {
 
       {/* ---- Colour ------------------------------------------------------ */}
       <section className={styles.section} aria-labelledby="colour">
-        <h2 id="colour" className={`${styles.h2} t-annotation`}>01 · Colour — approved working palette</h2>
+        <h2 id="colour" className={`${styles.h2} t-annotation`}>01 · Colour — approved palette</h2>
         <ul role="list" className={styles.swatches}>
           {COLORS.map((c) => (
-            <li
-              key={c.name}
-              className={styles.swatch}
-              data-surface={c.surface}
-              style={{ background: c.hex, color: c.text === "chalk" ? "var(--c-chalk)" : "var(--c-carbon)" }}
-            >
+            <li key={c.name} className={styles.swatch}>
+              <span className={styles.chip} data-surface={c.surface} style={{ background: c.hex }} aria-hidden="true" />
               <span className={styles.swatchName}>{c.name}</span>
               <span className="t-annotation">{c.hex}</span>
               <span className={`${styles.swatchRole} t-annotation`}>{c.role}</span>
@@ -130,9 +126,9 @@ export default function FoundationPage() {
             <span className="t-annotation">Glacier · solid Carbon</span>
             <a href="#cursor">Interactive link</a>
           </div>
-          <div className={styles.zone} data-surface="blue" style={{ background: "var(--c-donkor-blue)", color: "var(--c-chalk)" }}>
-            <span className="t-annotation">DONKOR Blue · solid Chalk</span>
-            <a href="#cursor">Interactive link</a>
+          <div className={`${styles.zone} ${styles.zoneBlue}`} data-surface="blue">
+            <span>Blue · solid Chalk</span>
+            <a href="#cursor">Link</a>
           </div>
           <div className={styles.zone} data-surface="media" data-cursor="rotate">
             <Placeholder subject="Product media" reason="Outline cursor · never inverts imagery" ratio="auto" surface="media" className={styles.zoneMedia} />

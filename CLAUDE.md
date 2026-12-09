@@ -122,6 +122,8 @@ The customer is free to explore.
 ## Working notes for this codebase (technical, non-creative)
 
 - Stack: Next.js 15 (App Router) · React 19 · TypeScript · CSS Modules · GSAP + ScrollTrigger · Lenis.
+- Brand palette (authoritative): DONKOR Blue #0066ED (final, D-015) · Glacier Blue #D9EDFF · Chalk #F1F0EA · Carbon #181818 · Industrial Silver #B5B5B5 · Graphite #333333. The jacket video's product environment colour is product-specific and independent of this palette (A-01).
+- DONKOR Blue + small text: Chalk on #0066ED is 4.46:1 — use it only for large text (≥24px, or ≥18.66px bold), non-text UI and surfaces. Never put small functional text on, or in, DONKOR Blue.
 - Tokens: `src/styles/tokens.css` (CSS) mirrored in `src/lib/tokens.ts` (JS). Change both together.
 - Motion: one clock — GSAP ticker drives Lenis (`src/lib/motion/MotionProvider.tsx`). Lenis is off for reduced motion and on `/checkout`. Scrollable panels need `data-lenis-prevent`.
 - Cursor surfaces: set `data-surface` = `chalk | carbon | glacier | blue | media` on regions; contextual states via `data-cursor` (D-004).

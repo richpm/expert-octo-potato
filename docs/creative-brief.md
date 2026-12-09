@@ -2,7 +2,8 @@
 
 Master Creative Brief — Website Prototype / V.01
 
-> Recorded verbatim from the founder's brief (2026-12-09). Do not edit; record changes in `docs/decision-log.md`.
+> Recorded verbatim from the founder's brief (2026-12-09), except where amended by founder decision. Record changes in `docs/decision-log.md`.
+> Amended 2026-12-09 (D-015): DONKOR Blue finalised as #0066ED, replacing #1649E8.
 
 ---
 
@@ -193,8 +194,8 @@ Functional information must remain legible.
 
 ## 06. Color System
 
-DONKOR Blue — #1649E8
-Primary expressive brand color. Working digital value pending confirmation against the original brand assets.
+DONKOR Blue — #0066ED
+Primary expressive brand color. Finalised by the founder (D-015) — authoritative, not provisional.
 
 Glacier Blue — #D9EDFF
 Secondary environmental color. Communicates stillness, space and material clarity.

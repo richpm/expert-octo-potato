@@ -3,14 +3,13 @@
    Single source of truth for colour, typography, spacing, layering,
    motion and responsive behaviour. Mirrored for JS in src/lib/tokens.ts.
 
-   Colour values are the approved WORKING values (Technical Brief §03).
-   DONKOR Blue is pending confirmation against original brand assets — see
-   docs/decision-log.md D-007.
+   Colour values are the approved palette (Technical Brief §03).
+   DONKOR Blue #0066ED is FINAL and authoritative (founder decision D-015).
    ========================================================================== */
 
 :root {
   /* ---- Colour: approved palette ---------------------------------------- */
-  --c-donkor-blue: #1649e8;     /* Expression */
+  --c-donkor-blue: #0066ed;     /* Expression — final (D-015) */
   --c-glacier-blue: #d9edff;    /* Stillness */
   --c-chalk: #f1f0ea;
   --c-carbon: #181818;
@@ -19,7 +18,12 @@
 
   /* ---- Colour: semantic roles ------------------------------------------ */
   /* Contrast ratios (WCAG): carbon/chalk 15.55 · graphite/chalk 11.07 ·
-     blue/chalk 5.83 · blue/glacier 5.55 · carbon/glacier 14.80.
+     carbon/glacier 14.80 · blue/chalk 4.46 · blue/glacier 4.25 ·
+     blue/carbon 3.49.
+     DONKOR Blue is NOT small-text-safe against any palette colour (AA needs
+     4.5). Use it for large text (≥24px, or ≥18.66px bold; AA-large 3.0),
+     surfaces, focus rings and other non-text UI (3.0). Never set small
+     functional text in or on DONKOR Blue.
      Industrial Silver is NOT text-safe on Chalk/Glacier (≤1.8) — rules,
      borders and disabled states only. Silver on Carbon (8.66) is text-safe. */
   --c-surface: var(--c-chalk);

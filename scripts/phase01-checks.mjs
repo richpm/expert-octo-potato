@@ -170,6 +170,43 @@ pass("reduced motion: Lenis disabled", lenisReduced === false);
   await ctx.close();
 }
 
+// 9: small text never set in or on DONKOR Blue (#0066ED, D-016)
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const offenders = [];
+  for (const r of ["/", "/foundation", "/shop"]) {
+    await page.goto(BASE + r, { waitUntil: "networkidle" });
+    const found = await page.evaluate(() => {
+      const BLUE = "rgb(0, 102, 237)";
+      const bgOf = (el) => {
+        for (let e = el; e; e = e.parentElement) {
+          const b = getComputedStyle(e).backgroundColor;
+          if (b && b !== "rgba(0, 0, 0, 0)" && b !== "transparent") return b;
+        }
+        return "";
+      };
+      const out = [];
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walker.nextNode()) {
+        const t = walker.currentNode;
+        const el = t.parentElement;
+        if (!t.textContent.trim() || !el || el.closest('[aria-hidden="true"], [role="dialog"]')) continue;
+        const cs = getComputedStyle(el);
+        if (cs.visibility === "hidden" || cs.display === "none") continue;
+        const size = parseFloat(cs.fontSize);
+        const bold = parseInt(cs.fontWeight, 10) >= 700;
+        const large = size >= 24 || (bold && size >= 18.66);
+        if (!large && (cs.color === BLUE || bgOf(el) === BLUE)) out.push(`${t.textContent.trim().slice(0, 24)} (${size}px)`);
+      }
+      return out;
+    });
+    offenders.push(...found.map((f) => `${r}: ${f}`));
+  }
+  pass("no small text in/on DONKOR Blue", offenders.length === 0, offenders.slice(0, 6).join(" | "));
+  await ctx.close();
+}
+
 // 8: screenshots across widths
 for (const w of [375, 768, 1440, 1920]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: w < 768 ? 812 : 900 }, reducedMotion: "reduce" });

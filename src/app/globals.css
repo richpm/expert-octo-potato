@@ -65,8 +65,9 @@ body {
   overflow-x: clip;
 }
 
+/* Selected text is usually small, so it is not set on DONKOR Blue. */
 ::selection {
-  background: var(--c-donkor-blue);
+  background: var(--c-carbon);
   color: var(--c-chalk);
 }
 

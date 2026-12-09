@@ -55,10 +55,21 @@
 
 .swatch {
   display: grid;
-  align-content: end;
+  align-content: start;
   gap: var(--space-1);
-  min-height: 11rem;
-  padding: var(--space-4);
+  padding-bottom: var(--space-4);
+  background: var(--c-chalk);
+}
+
+.chip {
+  display: block;
+  height: 8rem;
+  margin-bottom: var(--space-3);
+  border-bottom: var(--rule-width) solid var(--c-carbon);
+}
+
+.swatch > :not(.chip) {
+  padding-inline: var(--space-4);
 }
 
 .swatchName {
@@ -237,6 +248,15 @@
 
 .zone[data-surface="media"] {
   padding: 0;
+}
+
+/* Text on DONKOR Blue must be large (≥24px) — see tokens.css. */
+.zoneBlue {
+  background: var(--c-donkor-blue);
+  color: var(--c-chalk);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.2;
 }
 
 .zoneInput {

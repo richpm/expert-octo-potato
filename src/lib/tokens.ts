@@ -4,7 +4,7 @@
  */
 
 export const colors = {
-  donkorBlue: "#1649E8",
+  donkorBlue: "#0066ED", // final — D-015
   glacierBlue: "#D9EDFF",
   chalk: "#F1F0EA",
   carbon: "#181818",

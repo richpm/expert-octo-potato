@@ -61,9 +61,10 @@
   color: var(--c-chalk);
 }
 
+/* Small label text: not on DONKOR Blue (4.46:1 < AA 4.5). */
 .primary:hover {
-  background: var(--c-donkor-blue);
-  border-color: var(--c-donkor-blue);
+  background: var(--c-graphite);
+  border-color: var(--c-graphite);
 }
 
 .secondary:hover {
