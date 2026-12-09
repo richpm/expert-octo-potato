@@ -1,0 +1,131 @@
+/* ==========================================================================
+   DONKOR — Design Tokens (Phase 01)
+   Single source of truth for colour, typography, spacing, layering,
+   motion and responsive behaviour. Mirrored for JS in src/lib/tokens.ts.
+
+   Colour values are the approved WORKING values (Technical Brief §03).
+   DONKOR Blue is pending confirmation against original brand assets — see
+   docs/decision-log.md D-007.
+   ========================================================================== */
+
+:root {
+  /* ---- Colour: approved palette ---------------------------------------- */
+  --c-donkor-blue: #1649e8;     /* Expression */
+  --c-glacier-blue: #d9edff;    /* Stillness */
+  --c-chalk: #f1f0ea;
+  --c-carbon: #181818;
+  --c-industrial-silver: #b5b5b5;
+  --c-graphite: #333333;
+
+  /* ---- Colour: semantic roles ------------------------------------------ */
+  /* Contrast ratios (WCAG): carbon/chalk 15.55 · graphite/chalk 11.07 ·
+     blue/chalk 5.83 · blue/glacier 5.55 · carbon/glacier 14.80.
+     Industrial Silver is NOT text-safe on Chalk/Glacier (≤1.8) — rules,
+     borders and disabled states only. Silver on Carbon (8.66) is text-safe. */
+  --c-surface: var(--c-chalk);
+  --c-surface-still: var(--c-glacier-blue);
+  --c-surface-inverse: var(--c-carbon);
+  --c-text: var(--c-carbon);
+  --c-text-secondary: var(--c-graphite);
+  --c-text-inverse: var(--c-chalk);
+  --c-text-inverse-secondary: var(--c-industrial-silver);
+  --c-rule: var(--c-industrial-silver);
+  --c-accent: var(--c-donkor-blue);
+  --c-focus: var(--c-donkor-blue);
+  --c-placeholder-bg: #e4e3dc;  /* derived tint of Chalk for placeholder blocks only */
+
+  /* ---- Typography: families ---------------------------------------------
+     SUBSTITUTES — not final. Approved direction (licensing pending):
+       display    → Monument Extended   (sub: Archivo, wdth 125)
+       editorial  → Editorial New Italic (sub: Instrument Serif Italic)
+       functional → Neue Montreal        (sub: Inter Tight)
+       technical  → monospace            (sub: JetBrains Mono)
+     See docs/decision-log.md D-003. Families are injected by next/font as
+     --font-*-face; swap files in src/app/fonts.ts when licences arrive. */
+  --font-display: var(--font-display-face), "Arial Black", system-ui, sans-serif;
+  --font-editorial: var(--font-editorial-face), "Times New Roman", serif;
+  --font-functional: var(--font-functional-face), "Helvetica Neue", Arial, sans-serif;
+  --font-technical: var(--font-technical-face), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* Display width/weight. Applied via font-variation-settings so the
+     substitute behaves like an extended face. */
+  --display-wdth: 125;
+  --display-wght: 800;
+
+  /* ---- Typography: scale (fluid) ---------------------------------------- */
+  /* Display sizes are capped on narrow screens so the longest single words
+     in use (e.g. EXPERIMENTAL ≈ 10em wide at wdth 125) never overflow a
+     375px viewport. */
+  --fs-annotation: 0.6875rem;                               /* 11px mono */
+  --fs-small: 0.8125rem;                                    /* 13px */
+  --fs-body: 1rem;                                          /* 16px */
+  --fs-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
+  --fs-h3: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --fs-h2: clamp(1.75rem, 0.5rem + 5vw, 4.5rem);
+  --fs-h1: clamp(1.75rem, 0.25rem + 8vw, 8rem);
+  --fs-monument: clamp(3rem, 0.5rem + 13vw, 16rem);          /* oversized */
+
+  --lh-tight: 0.86;
+  --lh-display: 0.92;
+  --lh-body: 1.5;
+  --tracking-display: -0.02em;
+  --tracking-annotation: 0.06em;
+
+  /* ---- Spacing (fluid, 4px base) ---------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: clamp(2.5rem, 2rem + 2vw, 4rem);
+  --space-8: clamp(4rem, 3rem + 4vw, 7rem);
+  --space-9: clamp(6rem, 4rem + 8vw, 12rem);
+  --gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
+  --header-height: clamp(3.5rem, 3rem + 1.5vw, 4.5rem);
+  --content-max: 120rem;
+  --touch-target: 44px;
+
+  /* ---- Layering --------------------------------------------------------- */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-header: 200;
+  --z-directory: 300;
+  --z-panel: 400;        /* purchase panel, bag (Phase 03/04) */
+  --z-dialog: 500;
+  --z-toast: 600;
+  --z-cursor: 1000;
+
+  /* ---- Motion ------------------------------------------------------------
+     Starting values (Technical Brief §04) — not final. No overshoot easings:
+     every curve stays within 0–1 (matte, no bounce). */
+  --dur-instant: 0ms;
+  --dur-feedback: 200ms;   /* 150–250 */
+  --dur-panel: 450ms;      /* 350–500 */
+  --dur-editorial: 800ms;  /* 600–1000 */
+  --ease-weighted: cubic-bezier(0.7, 0, 0.2, 1);  /* heavy start, long settle */
+  --ease-settle: cubic-bezier(0.16, 1, 0.3, 1);   /* arrival */
+  --ease-depart: cubic-bezier(0.55, 0, 0.75, 0);  /* exit */
+  --ease-linear: linear;
+
+  /* ---- Borders ---------------------------------------------------------- */
+  --radius: 0;            /* sharp edges throughout */
+  --rule-width: 1px;
+}
+
+/* Reduced motion: collapse durations. Components must still reach their
+   final state; only the travel is removed. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-feedback: 0ms;
+    --dur-panel: 0ms;
+    --dur-editorial: 0ms;
+  }
+}
+
+/* Responsive reference points (testing points, not rigid breakpoints):
+   375 · 390 · 768 · 1024 · 1440 · 1920.
+   CSS custom properties cannot be used inside @media, so the layout
+   thresholds below are the canonical values used across modules:
+     --bp-tablet: 768px  --bp-laptop: 1024px  --bp-desktop: 1440px */

@@ -1,0 +1,40 @@
+.footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  padding: var(--space-8) var(--gutter) var(--space-6);
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+}
+
+.statement {
+  font-size: var(--fs-h2);
+  max-width: 14ch;
+}
+
+.statement :global(.t-editorial) {
+  font-size: 1.08em;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--fs-small);
+}
+
+.list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  text-decoration: none;
+  border-bottom: var(--rule-width) solid transparent;
+}
+
+.list a:hover {
+  border-bottom-color: currentColor;
+}
+
+.notice {
+  color: var(--c-industrial-silver);
+}

@@ -1,0 +1,20 @@
+/* Frame = mark bounding box (1164 × 601) + 5px safe area each side,
+   i.e. a 1174 × 611 window centred on a 1254 × 1254 canvas. */
+.frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 1174 / 611;
+  overflow: hidden;
+  mix-blend-mode: multiply;
+}
+
+.image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(100% * 1254 / 1174);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+  user-select: none;
+}

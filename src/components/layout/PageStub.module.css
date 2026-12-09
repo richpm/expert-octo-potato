@@ -1,0 +1,29 @@
+.stub {
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100svh;
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+  padding: calc(var(--header-height) + var(--space-8)) var(--gutter) var(--space-8);
+}
+
+.title {
+  font-size: var(--fs-h1);
+  overflow-wrap: anywhere;
+}
+
+.scope {
+  max-width: 48ch;
+  color: var(--c-text-secondary);
+}
+
+.block {
+  margin-top: var(--space-6);
+}
+
+@media (max-width: 767px) {
+  .block {
+    aspect-ratio: 4 / 5 !important;
+  }
+}

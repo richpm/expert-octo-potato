@@ -1,0 +1,176 @@
+@import "../styles/tokens.css";
+@import "lenis/dist/lenis.css";
+
+/* ---- Reset ---------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body,
+h1, h2, h3, h4, p, figure, blockquote, dl, dd, ul, ol {
+  margin: 0;
+}
+
+ul[role="list"],
+ol[role="list"] {
+  list-style: none;
+  padding: 0;
+}
+
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---- Base ----------------------------------------------------------------- */
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--c-surface);
+  color: var(--c-text);
+  font-family: var(--font-functional);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--c-donkor-blue);
+  color: var(--c-chalk);
+}
+
+/* ---- Focus: always visible for keyboard users ------------------------------ */
+:focus-visible {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 3px;
+}
+
+[data-surface="blue"] :focus-visible,
+[data-surface="carbon"] :focus-visible {
+  outline-color: var(--c-chalk);
+}
+
+/* ---- Typography primitives ------------------------------------------------ */
+.t-display {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
+  font-weight: var(--display-wght);
+  line-height: var(--lh-display);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.t-editorial {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.t-functional {
+  font-family: var(--font-functional);
+}
+
+.t-annotation {
+  font-family: var(--font-technical);
+  font-size: var(--fs-annotation);
+  letter-spacing: var(--tracking-annotation);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+/* ---- Utilities ------------------------------------------------------------ */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: calc(var(--z-cursor) + 1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+  font-family: var(--font-technical);
+  font-size: var(--fs-small);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* ---- Custom cursor (desktop, fine pointer only) ---------------------------
+   The class is added by <Cursor/> only when the device supports hover and a
+   fine pointer, motion is allowed for it, and forced-colours is off.
+   Native cursors are preserved for text entry and selectable text. */
+html.has-custom-cursor,
+html.has-custom-cursor a,
+html.has-custom-cursor button,
+html.has-custom-cursor [role="button"],
+html.has-custom-cursor label {
+  cursor: none;
+}
+
+html.has-custom-cursor input,
+html.has-custom-cursor textarea,
+html.has-custom-cursor select,
+html.has-custom-cursor [contenteditable="true"],
+html.has-custom-cursor [data-native-cursor] {
+  cursor: auto;
+}
+
+html.has-custom-cursor input:is([type="text"], [type="email"], [type="search"], [type="tel"], [type="number"], [type="password"]),
+html.has-custom-cursor textarea {
+  cursor: text;
+}
+
+/* Lenis is disabled entirely when reduced motion is requested (see
+   MotionProvider). This keeps native smooth-scroll behaviour off too. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+}

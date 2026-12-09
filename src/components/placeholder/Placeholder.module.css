@@ -1,0 +1,43 @@
+.placeholder {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: var(--rule-width) dashed var(--c-graphite);
+  /* Diagonal hatching signals "not real artwork" at any size. */
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 11px,
+    color-mix(in srgb, currentColor 9%, transparent) 11px 12px
+  );
+}
+
+.chalk {
+  background-color: var(--c-placeholder-bg);
+  color: var(--c-carbon);
+}
+
+.glacier {
+  background-color: var(--c-glacier-blue);
+  color: var(--c-carbon);
+}
+
+.carbon {
+  background-color: var(--c-graphite);
+  color: var(--c-chalk);
+  border-color: var(--c-industrial-silver);
+}
+
+.caption {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+}
+
+.subject {
+  font-family: var(--font-functional);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}

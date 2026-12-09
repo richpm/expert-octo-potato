@@ -1,0 +1,130 @@
+# DONKOR — PROJECT INSTRUCTIONS
+
+## Project Identity
+
+DONKOR is an experimental luxury design house.
+
+Never describe DONKOR as streetwear.
+
+Core philosophy:
+
+* Experimental Design & Supply.
+* Against the Grain.
+* In Plain Sight.
+* Ordinary Things Out of Place.
+
+## Sources of Truth
+
+Read and respect:
+
+* Master Creative Brief — `docs/creative-brief.md`
+* Technical Development Brief — `docs/technical-brief.md` (+ `docs/technical-brief-amendments.md`)
+* Founder-approved assets — `docs/asset-manifest.md`
+* Recorded founder decisions — `docs/decision-log.md`
+
+The founder's latest explicit decision supersedes previous proposals.
+
+## Creative Authority
+
+The founder retains final creative authority.
+
+Do not independently change approved:
+
+* Typography.
+* Colors.
+* Logos.
+* Garment designs.
+* Visual compositions.
+* Motion direction.
+* Product presentation.
+* Navigation concepts.
+
+Suggest improvements before implementing changes outside the approved scope.
+
+Do not confuse creative exploration with final approval.
+
+## Asset Integrity
+
+Never regenerate, redesign, recolor or overwrite approved visual assets.
+
+Preserve original files.
+
+Technical derivatives must preserve the approved appearance.
+
+Never invent garment construction, materials, measurements, prices or inventory.
+
+Use clearly identified placeholders for missing information.
+
+Do not create unauthorized DONKOR logos or monograms.
+
+## Development Discipline
+
+Work on one approved phase at a time.
+
+Do not implement unrelated features.
+
+Do not rewrite working components unnecessarily.
+
+Keep code modular, documented and maintainable.
+
+Avoid unnecessary dependencies.
+
+Test changes before presenting them.
+
+Maintain a decision log and asset manifest.
+
+## Motion & Functionality
+
+Movement must feel weighted, precise and controlled.
+
+Avoid excessive bounce and decorative animation.
+
+Artistic presentation must not obstruct navigation, product information or purchasing.
+
+Respect reduced-motion preferences and accessibility requirements.
+
+## Production Protection
+
+This is an independent prototype.
+
+Never modify the existing live DONKOR website.
+
+Never connect live payment systems, publish the prototype or change production infrastructure without explicit authorization.
+
+Do not commit credentials or private information.
+
+## Approval Protocol
+
+Before beginning a new phase, obtain founder approval.
+
+After completing a phase:
+
+* Present the working result.
+* Explain what changed.
+* Identify missing assets.
+* Report known issues.
+* Document test results.
+* Create a Git checkpoint.
+* Stop and await approval.
+
+When uncertain about a creative decision, ask rather than invent.
+
+## Guiding Principle
+
+DONKOR does not explain its philosophy. It demonstrates it.
+
+The garments are the art.
+The website is the exhibition.
+The customer is free to explore.
+
+---
+
+## Working notes for this codebase (technical, non-creative)
+
+- Stack: Next.js 15 (App Router) · React 19 · TypeScript · CSS Modules · GSAP + ScrollTrigger · Lenis.
+- Tokens: `src/styles/tokens.css` (CSS) mirrored in `src/lib/tokens.ts` (JS). Change both together.
+- Motion: one clock — GSAP ticker drives Lenis (`src/lib/motion/MotionProvider.tsx`). Lenis is off for reduced motion and on `/checkout`. Scrollable panels need `data-lenis-prevent`.
+- Cursor surfaces: set `data-surface` = `chalk | carbon | glacier | blue | media` on regions; contextual states via `data-cursor` (D-004).
+- Placeholders: always use `<Placeholder subject reason />` — never unlabelled grey boxes.
+- Originals live read-only in `assets/**/originals/`; served copies/derivatives in `public/media/`. Record every file in `docs/asset-manifest.md`.
+- Checks: `npm run typecheck && npm run lint && npm run build`, then `npm start` and `npm run test:e2e`.

@@ -1,0 +1,40 @@
+.section {
+  position: relative;
+  width: 100%;
+}
+
+.track {
+  display: flex;
+  gap: var(--gutter);
+  padding-inline: var(--gutter);
+}
+
+/* Pinned: the section fills the viewport; GSAP translates the track. */
+.pinned {
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.pinned .track {
+  will-change: transform;
+  flex-wrap: nowrap;
+}
+
+/* Native: swipeable row with snap. Used on narrow screens and for reduced
+   motion. Overflow is intentional and contained to this element. */
+.native .track {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding-block: var(--space-5);
+  scrollbar-width: thin;
+}
+
+.item {
+  flex: 0 0 auto;
+  scroll-snap-align: start;
+}

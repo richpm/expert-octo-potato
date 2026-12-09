@@ -1,0 +1,253 @@
+/* ---- Header -------------------------------------------------------------- */
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: calc(var(--z-directory) + 1); /* stays above the open directory */
+  height: var(--header-height);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline: var(--gutter);
+  background: var(--c-chalk);
+  border-bottom: var(--rule-width) solid transparent;
+  transition: border-color var(--dur-panel) var(--ease-weighted);
+}
+
+.header[data-open="true"] {
+  border-bottom-color: var(--c-carbon);
+}
+
+.logoLink {
+  display: block;
+  width: clamp(76px, 60px + 3vw, 112px);
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+}
+
+.logo {
+  width: 100%;
+}
+
+.status {
+  justify-self: center;
+  color: var(--c-graphite);
+}
+
+.actions {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.toggle,
+.bag {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding-inline: var(--space-3);
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-family: var(--font-functional);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  align-items: center;
+}
+
+.toggle {
+  border: var(--rule-width) solid var(--c-carbon);
+  transition:
+    background-color var(--dur-feedback) var(--ease-settle),
+    color var(--dur-feedback) var(--ease-settle);
+}
+
+.toggle[aria-expanded="true"],
+.toggle:hover {
+  background: var(--c-carbon);
+  color: var(--c-chalk);
+}
+
+.toggleLabel {
+  min-width: 3.2em;
+  text-align: left;
+}
+
+.toggleCount {
+  opacity: 0.7;
+}
+
+.bag[aria-disabled="true"] {
+  color: var(--c-graphite);
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .status,
+  .toggleCount {
+    display: none;
+  }
+}
+
+/* ---- Directory ----------------------------------------------------------- */
+.directory {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-directory);
+  padding: calc(var(--header-height) + var(--space-6)) var(--gutter) var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  background: var(--c-chalk);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  /* Closed state: invisible, unfocusable, revealed top-down when open. */
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path var(--dur-panel) var(--ease-weighted),
+    visibility 0s linear var(--dur-panel);
+}
+
+.directory[data-open="true"] {
+  visibility: visible;
+  clip-path: inset(0 0 0 0);
+  transition:
+    clip-path var(--dur-panel) var(--ease-weighted),
+    visibility 0s linear 0s;
+}
+
+@media (min-width: 1024px) {
+  .directory {
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22vw);
+    align-items: start;
+  }
+}
+
+.directoryNav {
+  align-self: start;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Controlled chaos (working proposal): each entry is offset by its own
+   indent so the column never reads as a template list. Offsets collapse on
+   narrow screens to preserve legibility. */
+.entry {
+  --indent: 0;
+  padding-left: calc(var(--indent) * 1vw);
+  opacity: 0;
+  transform: translateY(0.6em);
+  transition:
+    opacity var(--dur-panel) var(--ease-settle),
+    transform var(--dur-panel) var(--ease-settle);
+  transition-delay: 0ms;
+}
+
+.entry:nth-child(2) { --indent: 14; }
+.entry:nth-child(3) { --indent: 4; }
+.entry:nth-child(4) { --indent: 10; }
+.entry:nth-child(5) { --indent: 18; }
+.entry:nth-child(6) { --indent: 6; }
+.entry:nth-child(7) { --indent: 2; }
+
+.directory[data-open="true"] .entry {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(120ms + var(--i) * 45ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .entry,
+  .directory[data-open="true"] .entry {
+    transform: none;
+    transition-delay: 0ms;
+  }
+}
+
+@media (max-width: 1023px) {
+  .entry {
+    padding-left: 0;
+  }
+}
+
+.entryLink {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  grid-template-areas:
+    "index label"
+    ". annotation";
+  align-items: baseline;
+  column-gap: var(--space-3);
+  width: 100%;
+  text-decoration: none;
+  text-align: left;
+  min-height: var(--touch-target);
+  color: var(--c-carbon);
+}
+
+.entryIndex {
+  grid-area: index;
+  color: var(--c-graphite);
+}
+
+.entryLabel {
+  grid-area: label;
+  /* Width- and height-aware so all seven entries fit a laptop viewport. */
+  font-size: min(clamp(1.75rem, 0.5rem + 4.6vw, 6.25rem), 6.4vh);
+  line-height: 0.95;
+  transition: color var(--dur-feedback) var(--ease-settle),
+    transform var(--dur-panel) var(--ease-weighted);
+}
+
+.entryAnnotation {
+  grid-area: annotation;
+  font-size: min(clamp(1rem, 0.8rem + 1vw, 1.75rem), 2.6vh);
+  color: var(--c-graphite);
+  opacity: 0.85;
+  transition: opacity var(--dur-feedback) var(--ease-settle);
+}
+
+.entryLink:hover .entryLabel,
+.entryLink:focus-visible .entryLabel,
+.entryLink[aria-current="page"] .entryLabel {
+  color: var(--c-donkor-blue);
+}
+
+.entryLink:hover .entryLabel,
+.entryLink:focus-visible .entryLabel {
+  transform: translateX(0.12em);
+}
+
+.entryLink[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.entryLink[aria-disabled="true"] .entryLabel {
+  color: var(--c-graphite);
+}
+
+.preview {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .preview {
+    display: block;
+    position: sticky;
+    top: 0;
+    max-width: calc((100vh - var(--header-height) - var(--space-6) * 2) * 0.8);
+    justify-self: end;
+    width: 100%;
+  }
+}
