@@ -15,6 +15,12 @@ Routes: `/` · `/collection` (Assembly) · `/shop` · `/product/jacket-001` (+ 7
 `/design-studies` · `/design-studies/in-development` · `/design-studies/experiments` · `/archive` ·
 `/information` · `/checkout` (simulated) · `/foundation` (prototype-only review of tokens, type, motion, cursor).
 
+## Private review preview (Vercel)
+
+Only the `review` branch deploys (see `vercel.json`); `main` never deploys. Each push to `review`
+updates the preview. Previews are protected by Vercel Authentication — no custom domain is
+connected. Update the preview with: `git push origin main:review`.
+
 ## Checks
 
 ```bash

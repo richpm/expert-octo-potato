@@ -53,6 +53,7 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 | D-047 | 2026-12-10 | Material Typography fits its word to the available width (no clipped letterforms on long category names). | Adopted (technical) | — |
 | D-048 | 2026-12-10 | Not implemented, pending founder direction: logo moving-light treatment (creative decision on an approved logo); sound system (no audio assets supplied). Browser coverage limited to Chromium in this environment — Safari/WebKit, Firefox and real iOS/Android devices still need manual testing. | Open | Founder |
 | D-049 | 2026-12-10 | Phase 05 complete; Phases 03–05 ready for consolidated founder review. | Done — awaiting review | — |
+| D-050 | 2026-12-10 | Private review preview on Vercel via the GitHub integration. Only the `review` branch deploys (`vercel.json` disables deployments for `main` and `connection-test`), so the reviewed site is a preview deployment protected by Vercel Authentication. No custom domain, no live payments, no changes to the live website. The founder connects the accounts; Claude cannot reach vercel.com from its environment. | Adopted (technical) | Founder |
 | D-014 | 2026-12-09 | Motion starting values: feedback 200ms, panel 450ms, editorial 800ms; non-overshooting curves only; Lenis lerp 0.085. Reduced motion → native scroll, 0ms transitions, no pinned horizontal sequences. | Adopted — tunable | Tech Brief §04, §20 |
 
 ## Open questions for the founder
