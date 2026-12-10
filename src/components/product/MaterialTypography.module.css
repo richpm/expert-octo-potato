@@ -19,7 +19,7 @@
 
 .word {
   position: relative;
-  display: grid;
+  display: inline-grid;
   font-family: var(--font-display);
   font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
   font-weight: var(--display-wght);

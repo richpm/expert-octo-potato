@@ -18,6 +18,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotion } from "@/lib/motion/MotionProvider";
+import { pinType } from "@/lib/motion/pinType";
 import { useMediaQuery } from "@/lib/motion/useReducedMotion";
 import styles from "./HorizontalSequence.module.css";
 
@@ -37,7 +38,7 @@ type Props = {
 export function HorizontalSequence({ children, label, className, pin = true, trackClassName, header }: Props) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const { reducedMotion, scrollTo } = useMotion();
+  const { reducedMotion, scrollTo, smoothScroll } = useMotion();
   const wide = useMediaQuery("(min-width: 768px)");
   const pinned = pin && wide && !reducedMotion;
 
@@ -57,6 +58,8 @@ export function HorizontalSequence({ children, label, className, pin = true, tra
           start: "top top",
           end: () => `+=${distance()}`,
           pin: true,
+          pinType: pinType(smoothScroll),
+          anticipatePin: 1,
           scrub: true, // Lenis already provides the weighted smoothing
           invalidateOnRefresh: true,
         },
@@ -76,7 +79,7 @@ export function HorizontalSequence({ children, label, className, pin = true, tra
     }, section);
 
     return () => ctx.revert();
-  }, [pinned, scrollTo]);
+  }, [pinned, scrollTo, smoothScroll]);
 
   useEffect(() => {
     // Layout changed between pinned/unpinned — recalculate all triggers.

@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useMotion } from "@/lib/motion/MotionProvider";
+import { pinType } from "@/lib/motion/pinType";
 import { useMediaQuery } from "@/lib/motion/useReducedMotion";
 import styles from "./Deconstructed.module.css";
 
@@ -34,7 +35,7 @@ type Props = { slots: ComponentSlot[] };
 const STAGGER = 0.8;
 
 export function Deconstructed({ slots }: Props) {
-  const { reducedMotion } = useMotion();
+  const { reducedMotion, smoothScroll } = useMotion();
   const wide = useMediaQuery("(min-width: 1024px)");
   const animated = wide && !reducedMotion;
   const rootRef = useRef<HTMLDivElement>(null);
@@ -52,6 +53,8 @@ export function Deconstructed({ slots }: Props) {
           start: "top top",
           end: () => `+=${window.innerHeight * 1.6}`,
           pin: true,
+          pinType: pinType(smoothScroll),
+          anticipatePin: 1,
           scrub: 0.6,
           invalidateOnRefresh: true,
           // Active = the component currently leaving the stack.
@@ -73,7 +76,7 @@ export function Deconstructed({ slots }: Props) {
       });
     }, root);
     return () => ctx.revert();
-  }, [animated, slots.length]);
+  }, [animated, slots.length, smoothScroll]);
 
   return (
     <div ref={rootRef} className={styles.root} data-deconstructed data-animated={animated ? "true" : "false"}>

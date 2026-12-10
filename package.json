@@ -9,7 +9,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "node scripts/phase01-checks.mjs && node scripts/phase02-checks.mjs && node scripts/phase03-checks.mjs && node scripts/phase04-checks.mjs"
+    "test:e2e": "node scripts/phase01-checks.mjs && node scripts/phase02-checks.mjs && node scripts/phase03-checks.mjs && node scripts/phase04-checks.mjs && node scripts/phase05-audit.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -23,6 +23,7 @@
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "typescript": "^5.9.3"

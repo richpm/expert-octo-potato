@@ -16,7 +16,9 @@ const jacketRotation: VideoMedia = {
   kind: "video",
   status: "temporary",
   src: "/media/products/jacket-001/jacket-001-rotation.mp4",
-  poster: "/media/products/jacket-001/jacket-001-poster.webp",
+  // Frame 1 at WebP q92 (rotation/lg/000, PSNR 45 dB) — same approved still as the lossless
+  // poster (D-028), a third of the bytes, for LCP (Phase 05, D-046).
+  poster: "/media/products/jacket-001/rotation/lg/000.webp",
   width: 910,
   height: 512,
   // Poster (frame 1) garment extent: y 29–471 of 512 → 0.863 (measured).

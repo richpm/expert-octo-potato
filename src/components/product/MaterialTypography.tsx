@@ -63,6 +63,27 @@ export function MaterialTypography({ word, texture, initial = "weight" }: Props)
   const letters = useMemo(() => Array.from(word), [word]);
   const current = BEHAVIOURS.find((b) => b.id === behaviour)!;
 
+  // Fit the word to its container: never clipped, never wider than the stage.
+  useEffect(() => {
+    const root = rootRef.current;
+    const el = root?.querySelector<HTMLElement>("[data-word]");
+    if (!root || !el) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      const box = root.clientWidth;
+      const natural = el.scrollWidth;
+      if (natural > box) {
+        const fs = parseFloat(getComputedStyle(el).fontSize);
+        el.style.fontSize = `${Math.floor(fs * (box / natural) * 0.98)}px`;
+      }
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(root);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [word, behaviour]);
+
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;

@@ -11,7 +11,9 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-Review pages: `/` (Phase 01 stand-in) and `/foundation` (tokens, typography, motion, cursor).
+Routes: `/` · `/collection` (Assembly) · `/shop` · `/product/jacket-001` (+ 7 placeholders) · `/objects` ·
+`/design-studies` · `/design-studies/in-development` · `/design-studies/experiments` · `/archive` ·
+`/information` · `/checkout` (simulated) · `/foundation` (prototype-only review of tokens, type, motion, cursor).
 
 ## Checks
 
@@ -22,7 +24,7 @@ npm run build && npm start      # production server on :3000
 npm run test:e2e                # Playwright checks (needs the server running)
 ```
 
-`test:e2e` writes screenshots to `review/phase-0N/` (git-ignored).
+`test:e2e` runs the Phase 01–04 checks and the Phase 05 audit (axe-core, Web Vitals, responsive sweep); screenshots go to `review/phase-0N/` (git-ignored).
 
 ## Structure
 
@@ -46,4 +48,4 @@ scripts/           automated checks; scripts/assets/ reproducible asset derivati
 | 02 | The DONKOR World | Approved (D-026) |
 | 03 | Product Experience | Complete (D-039) — review at end |
 | 04 | Design Studies & Commerce | Complete (D-044) — review at end |
-| 05 | Refinement | Not started |
+| 05 | Refinement | Complete (D-049) — awaiting consolidated founder review |

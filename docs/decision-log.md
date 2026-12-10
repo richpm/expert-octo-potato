@@ -48,6 +48,11 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 | D-042 | 2026-12-09 | Design Studies overview with three divisions (In Development, The Archive, Experiments); reusable editorial modules (photograph, video, sketch, material study, technical annotation, experimental typography; date + description). Every entry is a labelled placeholder — no titles, dates or work invented. Archive is one route reached from directory, footer, Design Studies and sibling divisions (D-009). | Adopted (placeholders) | Tech Brief §18 |
 | D-043 | 2026-12-09 | Objects reuses the proportional catalogue filtered to objects (one placeholder). Information shows the four approved phrases without explanation, service information as "to be confirmed", and factual prototype/data statements. | Adopted — review | Creative Brief §01 |
 | D-044 | 2026-12-09 | Phase 04 complete; pushed to GitHub. Proceeding to Phase 05 under D-026. | Done | — |
+| D-045 | 2026-12-10 | Phase 05 accessibility: axe-core (WCAG 2.0–2.2 A/AA rules) clean on all 13 routes at 1440 and 390 and in open states (directory, bag, size guide, checkout errors); visible focus on every tab stop checked on four key routes. axe-core added as a dev dependency (audit only). | Done | Tech Brief §20 |
+| D-046 | 2026-12-10 | Performance fixes: (1) pinned sequences use transform pinning when Lenis drives a fine pointer — removes a 0.37 CLS on /collection; touch/native scroll keeps fixed pinning; (2) jacket video poster served as rotation frame 000 (same frame 1, WebP q92, 39 KB vs 110 KB lossless) — mobile LCP 3.2 s → 1.6 s on /collection and /shop. Lossless poster retained in the repository. | Adopted (technical) | Tech Brief §21 |
+| D-047 | 2026-12-10 | Material Typography fits its word to the available width (no clipped letterforms on long category names). | Adopted (technical) | — |
+| D-048 | 2026-12-10 | Not implemented, pending founder direction: logo moving-light treatment (creative decision on an approved logo); sound system (no audio assets supplied). Browser coverage limited to Chromium in this environment — Safari/WebKit, Firefox and real iOS/Android devices still need manual testing. | Open | Founder |
+| D-049 | 2026-12-10 | Phase 05 complete; Phases 03–05 ready for consolidated founder review. | Done — awaiting review | — |
 | D-014 | 2026-12-09 | Motion starting values: feedback 200ms, panel 450ms, editorial 800ms; non-overshooting curves only; Lenis lerp 0.085. Reduced motion → native scroll, 0ms transitions, no pinned horizontal sequences. | Adopted — tunable | Tech Brief §04, §20 |
 
 ## Open questions for the founder
@@ -65,3 +70,5 @@ Status: **Approved** (founder decision) · **Adopted** (taken from an approved b
 11. Official product name for jacket-001 — to be supplied (D-031).
 12. Jacket price (or authorisation for a labelled demonstration price) — the bag and checkout show "to be confirmed" until supplied.
 13. Material behaviour preset for the jacket (weight / stretch / rigid / layered / distressed) — none assigned.
+14. Logo moving-light treatment — wanted? (not implemented; would not alter the logo file).
+15. Sound — supply recordings if a sound layer is wanted.
