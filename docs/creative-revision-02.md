@@ -1,7 +1,7 @@
 # DONKOR — Website Creative Revision 02
 
 > Recorded verbatim as received from the founder. Delivered in three parts:
-> Part 1 (§01–§10) received 2026-12-11 · Part 2 — awaited · Part 3 — awaited.
+> Part 1 (§01–§10) received 2026-12-11 · Part 2 (§11–§19) received 2026-12-11 · Part 3 — awaited.
 > **Implementation does not begin until the final part is received.**
 
 ## 01. Project Objective
@@ -251,7 +251,307 @@ Only introduce subtle contrast assistance when required for legibility.
 
 *[End of Part 1 of 3]*
 
-<!-- PART 2 -->
+## SECTION 11 — Homepage
+
+Replace the current text-led homepage entrance with a campaign-led artistic experience.
+
+The homepage should communicate the world of DONKOR through imagery, objects, movement and composition.
+
+### Opening Experience
+
+A full-screen cinematic campaign featuring actual models and DONKOR garments.
+
+The environment should explore controlled surrealism and ordinary activities occurring in unexpected contexts.
+
+Possible artistic elements include:
+
+* Familiar human activities
+* Unexpected object placement
+* Unusual proportions
+* Physical sculptures
+* Choreographed movement
+* Contrasting materials
+* Unfamiliar environments
+
+These are creative possibilities, not instructions to independently generate final campaign imagery.
+
+### Editorial Transition
+
+Move naturally from the opening campaign into an editorial juxtaposition of garments, people, objects and artistic environments.
+
+The transition should feel like moving through a curated body of work rather than navigating a conventional promotional landing page.
+
+### Collection Discovery
+
+Introduce the interactive collection experience naturally within the homepage.
+
+Avoid excessive headings, explanations or marketing statements.
+
+Visitors should always have direct access to Shop.
+
+The exact campaign imagery and final homepage artwork will be supplied or approved separately.
+
+## SECTION 12 — Chandelier Installation
+
+Develop an experimental digital installation centered around a chandelier.
+
+The chandelier represents traditional luxury. Its destruction and reconstruction introduce a contrasting artistic experience.
+
+The eventual sequence consists of four stages.
+
+### Stage 01 — Suspension
+
+A chandelier hangs from the upper portion of the website near the DONKOR wordmark.
+
+It continuously sways with natural pendulum-like movement.
+
+Light and reflections may move subtly across its surfaces.
+
+The movement exists independently of visitor interaction.
+
+### Stage 02 — Displacement
+
+As the visitor scrolls, the chandelier releases from its suspension and begins falling.
+
+The movement should be connected smoothly to scroll progression.
+
+### Stage 03 — Impact
+
+The chandelier shatters into individual fragments.
+
+The destruction should feel cinematic, physical and intentional rather than resembling a generic particle animation.
+
+### Stage 04 — Reconstruction
+
+The fragments reorganize into the eventual DONKOR symbol.
+
+The reconstructed symbol may transition between a sculptural representation and its two-dimensional graphic identity.
+
+### Important Restrictions
+
+The final chandelier design and replacement logo have not been approved.
+
+Build an isolated technical proof of concept using clearly identified temporary assets if necessary.
+
+Do not finalize the chandelier's appearance or independently design the replacement symbol.
+
+Its exact placement within the homepage campaign sequence remains open.
+
+The installation must not prevent visitors from accessing the rest of the website.
+
+Do not create an unskippable introduction.
+
+Provide reduced-motion alternatives.
+
+Sound, if eventually implemented, must be optional and muted by default.
+
+Assess whether a pre-rendered image sequence, video-based approach or lightweight 3D implementation best achieves the desired quality and performance.
+
+Do not introduce a heavy 3D environment without a demonstrated need.
+
+## SECTION 13 — Continuous Movement
+
+The website should feel continuously alive, including when visitors are not interacting.
+
+There are three categories of motion.
+
+### Ambient Motion
+
+Movement that exists independently of the visitor.
+
+Examples:
+
+* Swinging chandelier
+* Subtle moving illumination through the logo
+* Looping campaign activity
+* Natural model movements
+* Slowly moving physical objects
+* Shifting reflections and shadows
+* Scrolling announcements
+
+### Reactive Motion
+
+Movement responding to visitor interaction.
+
+Examples:
+
+* Product rotation
+* Hover transitions
+* Cursor changes
+* Image reveals
+* Interactive material close-ups
+* Scroll-controlled artwork
+
+### Transitional Motion
+
+Movement connecting sections and pages.
+
+Examples:
+
+* Smooth page transitions
+* Progressive editorial reveals
+* Seamless section transitions
+* Navigation appearance and disappearance
+
+The experience should be visually restrained but functionally ambitious.
+
+Avoid making every element move simultaneously.
+
+Motion should have rhythm, hierarchy and purpose.
+
+Retain the smoothness and precision of the previously established motion references.
+
+The founder particularly values websites that continue moving naturally even when the visitor is stationary.
+
+Provide appropriate pause controls and reduced-motion alternatives.
+
+## SECTION 14 — Collection Experience
+
+The collection should operate as an interactive living lookbook.
+
+The approved reference direction is the rotating model lineup from Bécane Paris.
+
+Use a continuous horizontal arrangement of consistent, realistic models wearing DONKOR garments.
+
+Models should initially remain stationary in natural poses.
+
+Subtle ambient human movement may be introduced where appropriate.
+
+Full model rotation should only begin through visitor interaction.
+
+Do not continuously rotate every model automatically.
+
+Interaction should allow visitors to:
+
+* Browse the lineup smoothly.
+* Focus on individual models.
+* Rotate a selected model.
+* Discover garment details.
+* Navigate to the corresponding product.
+
+Explore enlarged garment textures behind selected models where authentic assets are available.
+
+The experience should feel editorial, not like a video game character-selection screen.
+
+Do not generate final model identities independently.
+
+Actual model photography and approved rotation assets will be supplied separately.
+
+Retain clearly documented placeholders until then.
+
+## SECTION 15 — Shop
+
+Retain the proportional product-grid concept.
+
+Product image tiles should be influenced by the actual physical dimensions and proportions of garments.
+
+The grid should feel asymmetric but intentional.
+
+A long coat, trousers, jacket and smaller accessory should not necessarily occupy identical visual containers.
+
+Use actual product dimensions when available.
+
+Temporary dimensions must be clearly documented.
+
+The shop should include:
+
+* Clean product imagery
+* Restrained product names
+* Necessary pricing information
+* Smooth image transitions
+* Direct product access
+* Responsive layouts
+
+Avoid unnecessary borders, cards, decorative graphics and excessive product descriptions.
+
+Retain the ADERERROR-inspired blurred imagery treatment for sold-out products, accompanied by clear availability information.
+
+## SECTION 16 — Product Pages
+
+Product pages should feel like continuous editorial spreads dedicated to individual objects.
+
+Preserve the existing interactive jacket rotation and its original supplied assets.
+
+The product presentation should include:
+
+* Interactive 360-degree garment presentation
+* On-body photography
+* Alternative angles
+* Construction details
+* Natural material close-ups
+* A floating purchase panel
+
+Remove the standalone Materials section.
+
+Fabric composition and specifications should appear within product information.
+
+Interactive close-ups may be integrated naturally into photography without creating a separate laboratory-style exhibition.
+
+Use restrained expandable information where appropriate:
+
+* Product Details
+* Size & Fit
+* Shipping & Returns
+
+Do not invent product specifications, prices or policies.
+
+Preserve the approved floating purchase interface on desktop and its expandable mobile equivalent.
+
+The product itself should remain the central visual subject.
+
+## SECTION 17 — Home
+
+Rename Objects to Home.
+
+Home represents DONKOR's development across:
+
+* Home décor
+* Functional household design
+* Sculptural objects
+* Lighting
+* Physical design
+
+This category should feel like an extension of the same design house rather than a separate unrelated brand.
+
+Explore movement and sculptural presentation where appropriate.
+
+The exact Home page composition remains open for further creative development.
+
+Do not invent final products or collections.
+
+## SECTION 18 — Archive
+
+Retain Archive as a curated presentation of DONKOR's previous body of work.
+
+The Archive may include:
+
+* Previous garments
+* Collections
+* Campaigns
+* Editorial photography
+* Physical objects
+* Completed artistic projects
+
+It should function as a portfolio and historical record, not a secondary shop.
+
+Use names, dates and contextual information only when supplied or verified.
+
+## SECTION 19 — Remove Design Studies
+
+Remove Design Studies from public navigation and public-facing website content.
+
+This includes its previous In Development and Experiments subdivisions.
+
+Preserve existing code and assets in Git where useful.
+
+Do not permanently destroy previous work unnecessarily.
+
+DONKOR's creative process does not need to be publicly explained through a dedicated development section.
+
+The finished work should communicate the experimentation.
+
+*[End of Part 2 of 3]*
+
 
 <!-- PART 3 -->
 
