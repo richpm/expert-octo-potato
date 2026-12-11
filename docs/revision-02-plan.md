@@ -28,7 +28,7 @@ bag store, commerce adapter, rotation viewer and product data are kept.
 | Bag / Checkout | `components/bag/*`, `components/checkout/*` | Restyle only; behaviour unchanged |
 | Motion | `components/motion/*`, new page transition | Ambient / reactive / transitional; pause controls |
 | Cursor | `components/cursor/*` | Baseline kept; adaptive variant behind a comparison toggle |
-| Chandelier | new isolated route `/studies/chandelier` (unlinked, noindex) | Technical proof of concept with temporary geometry |
+| Chandelier | isolated route `/prototype/chandelier` (unlinked from navigation, noindex) | Technical proof of concept with temporary geometry |
 | Tests | `scripts/phase0*-checks.mjs` | Updated to Revision 02 structure; new `revision02-checks.mjs` |
 
 ## Phases (§25)

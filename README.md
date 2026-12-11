@@ -1,6 +1,6 @@
-# DONKOR — Experimental Design & Supply
+# DONKOR — website prototype
 
-Independent website prototype V.01. **Not for public release.** No real transactions.
+Independent website prototype — Creative Revision 02 (branch `revision-02`). **Not for public release.** No real transactions.
 
 Read `CLAUDE.md` first. Sources of truth live in `docs/`.
 
@@ -11,13 +11,14 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-Routes: `/` · `/collection` (Assembly) · `/shop` · `/product/jacket-001` (+ 7 placeholders) · `/objects` ·
-`/design-studies` · `/design-studies/in-development` · `/design-studies/experiments` · `/archive` ·
-`/information` · `/checkout` (simulated) · `/foundation` (prototype-only review of tokens, type, motion, cursor).
+Routes: `/` · `/collection` · `/shop` · `/product/jacket-001` (+ 7 placeholders) · `/home` · `/archive` ·
+`/information` · `/checkout` (simulated) · `/foundation` (prototype-only review) ·
+`/prototype/chandelier` (isolated proof of concept). `/objects` → `/home`; `/design-studies*` → `/archive`.
 
 ## Private review preview (Vercel)
 
-Only the `review` branch deploys (see `vercel.json`); `main` never deploys. Each push to `review`
+Revision 02 is **not deployed** by this work (founder instruction: no public access without approval;
+deployment protection for revision previews not yet confirmed). Only the `review` branch deploys (see `vercel.json`); `main` never deploys. Each push to `review`
 updates the preview. Previews are protected by Vercel Authentication — no custom domain is
 connected. Update the preview with: `git push origin main:review`.
 
@@ -30,7 +31,7 @@ npm run build && npm start      # production server on :3000
 npm run test:e2e                # Playwright checks (needs the server running)
 ```
 
-`test:e2e` runs the Phase 01–04 checks and the Phase 05 audit (axe-core, Web Vitals, responsive sweep); screenshots go to `review/phase-0N/` (git-ignored).
+`test:e2e` runs the Revision 02 checks (`scripts/rev02-checks.mjs`), the Phase 01–04 checks and the Phase 05 audit (axe-core, Web Vitals, responsive sweep); screenshots go to `review/phase-0N/` (git-ignored).
 
 ## Structure
 
@@ -54,4 +55,8 @@ scripts/           automated checks; scripts/assets/ reproducible asset derivati
 | 02 | The DONKOR World | Approved (D-026) |
 | 03 | Product Experience | Complete (D-039) — review at end |
 | 04 | Design Studies & Commerce | Complete (D-044) — review at end |
-| 05 | Refinement | Complete (D-049) — awaiting consolidated founder review |
+| 05 | Refinement | Complete (D-049) |
+| Rev 02 · 01 | Visual Foundation | Complete (D-055–D-061) |
+| Rev 02 · 02 | Page Composition | Complete (D-062–D-065) |
+| Rev 02 · 03 | Motion & Interaction | Complete (D-066–D-068) |
+| Rev 02 · 04 | Review | Ready for founder review — `docs/revision-02-review.md` |
