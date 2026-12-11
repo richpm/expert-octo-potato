@@ -121,6 +121,8 @@
   position: absolute;
   z-index: 0;
   inset: calc(var(--space-6) * -1) calc(var(--space-6) * -1) 5.5rem;
+  background-size: cover;
+  background-position: center;
   opacity: 0;
   transform: scale(0.96);
   transition:
@@ -129,11 +131,6 @@
   pointer-events: none;
 }
 
-.backdropPanel {
-  height: 100%;
-  border: 0;
-  align-items: flex-start !important; /* label at the top, clear of the figure */
-}
 
 .figureLink[data-selected] .backdrop {
   opacity: 1;

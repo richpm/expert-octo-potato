@@ -152,4 +152,6 @@ export type Product = {
   figure: Media & { note: string };
   /** Product World configuration (Phase 03). */
   world: ProductWorld;
+  /** Authentic enlarged garment texture for the Collection lineup (Rev 02 §14). Absent until supplied. */
+  texture?: string;
 };

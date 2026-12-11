@@ -42,11 +42,6 @@
   text-decoration: none;
 }
 
-.index {
-  color: var(--c-text-secondary);
-  margin-bottom: var(--space-2);
-}
-
 /* The frame zone sits on the floor rule. */
 .frameZone {
   position: relative;
@@ -54,7 +49,6 @@
   align-items: flex-end;
   justify-content: flex-start;
   padding-bottom: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--c-black);
 }
 
 .frame {

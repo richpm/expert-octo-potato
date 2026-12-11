@@ -55,8 +55,8 @@ const browser = await chromium.launch();
   page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
   for (const s of SLUGS) {
     const r = await page.goto(`${BASE}/product/${s}`, { waitUntil: "networkidle" });
-    const secs = await page.evaluate(() => ["artwork", "under-the-surface", "construction", "information"].every((id) => document.getElementById(id)));
-    pass(`/product/${s}: 200 + four sections`, r?.status() === 200 && secs);
+    const secs = await page.evaluate(() => ["product", "spread", "information"].every((id) => document.getElementById(id)));
+    pass(`/product/${s}: 200 + product, spread, information`, r?.status() === 200 && secs);
   }
   for (const w of [375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width: w, height: w < 768 ? 844 : 900 });
@@ -130,7 +130,7 @@ const browser = await chromium.launch();
 
   // Offscreen pause
   await page.getByRole("button", { name: "Play rotation" }).click();
-  await page.evaluate(() => window.scrollTo(0, document.getElementById("construction").offsetTop));
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("spread").offsetTop + 600));
   await wait(900);
   const o1 = (await viewer(page)).index;
   await wait(800);
@@ -148,12 +148,10 @@ const browser = await chromium.launch();
   await wait(1000);
   const b = await viewer(page);
   pass("reduced motion: no auto-rotation", !a.playing && a.index === b.index);
-  const pinned = await page.evaluate(() => document.querySelector("[data-deconstructed]").dataset.animated);
-  pass("reduced motion: deconstruction is a static list", pinned === "false");
-  await page.evaluate(() => window.scrollTo(0, document.getElementById("under-the-surface").offsetTop));
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("spread").offsetTop));
   await wait(300);
   const bg = await page.evaluate(() => getComputedStyle(document.querySelector("[data-product-world]")).backgroundColor);
-  pass("reduced motion: section background changes without a cross-fade", bg === "rgb(217, 237, 255)", bg);
+  pass("reduced motion: background changes to Chalk without a cross-fade", bg === "rgb(241, 240, 234)", bg);
   await ctx.close();
 }
 
@@ -210,7 +208,7 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
     const stage = document.querySelector("[data-rotation-viewer] [data-cursor=rotate]").getBoundingClientRect();
     // Garment occupies x 188–708 of 910 across all frames (measured).
     const gRight = stage.left + stage.width * (708 / 910);
-    const content = [...document.querySelectorAll("[data-material-lens], [data-material-typography], [data-deconstructed] ol, #information dl")].map(
+    const content = [...document.querySelectorAll("[data-spread-slot], [data-product-information]")].map(
       (e) => e.getBoundingClientRect().right,
     );
     return { panelLeft: panel.left, gRight, contentRight: Math.max(...content) };
@@ -279,58 +277,45 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   await ctx.close();
 }
 
-// ---- Material Lens, Material Typography, Deconstruction, sections ---------
+// ---- Close-up, product information, spread (Revision 02 §16) -----------
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(JACKET, { waitUntil: "networkidle" });
-  const spec = page.locator("[data-material-lens] [data-cursor=inspect]");
-  await spec.scrollIntoViewIfNeeded();
+  const removed = await page.evaluate(() => !document.querySelector("[data-material-lens], [data-material-typography], [data-deconstructed], nav[aria-label='Product sections']"));
+  pass("Under the Surface, Material Typography, Deconstruction and section index removed", removed);
+  const h1 = await page.locator("h1").textContent();
+  pass("product name is the page title (not 'The Artwork')", h1 === "Charcoal-grey distressed jacket", h1);
+
+  const frame = page.locator("[data-close-up] [data-cursor=inspect]");
+  await frame.scrollIntoViewIfNeeded();
   await wait(1200);
-  const box = await spec.boundingBox();
+  const box = await frame.boundingBox();
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
   await wait(300);
-  pass("lens engages on hover", (await spec.getAttribute("data-engaged")) === "true");
-  pass("lens target is labelled as placeholder calibration", (await spec.textContent()).includes("calibration target"));
+  pass("close-up: magnifier follows the pointer", (await page.locator("[data-close-up] [class*=loupe]").count()) === 1);
+  pass("close-up: temporary stand-in is labelled", (await page.locator("[data-close-up] figcaption").textContent()).includes("Temporary"));
   await page.mouse.move(5, 5);
-  await spec.focus();
-  const l1 = await page.locator("[data-material-lens] [class*=loupe]").first().evaluate((e) => e.style.left);
+  await frame.focus();
   await page.keyboard.press("ArrowRight");
-  const l2 = await page.locator("[data-material-lens] [class*=loupe]").first().evaluate((e) => e.style.left);
-  pass("lens: keyboard moves the loupe", l1 !== l2, `${l1}→${l2}`);
-  await page.getByRole("button", { name: "Zoom in" }).click();
-  pass("lens: zoom control", (await page.locator("[data-material-lens] output").textContent()) === "4×");
-  await page.getByRole("tab", { name: "Surface" }).focus();
+  const l1 = await page.locator("[data-close-up] [class*=loupe]").evaluate((e) => e.style.left);
   await page.keyboard.press("ArrowRight");
-  pass("lens: detail tabs use arrow keys", (await page.getByRole("tab", { name: "Stitching" }).getAttribute("aria-selected")) === "true");
+  const l2 = await page.locator("[data-close-up] [class*=loupe]").evaluate((e) => e.style.left);
+  pass("close-up: keyboard moves the magnifier", l1 !== l2, `${l1}→${l2}`);
 
-  const mt = page.locator("[data-material-typography]");
-  await mt.getByRole("radio", { name: "Layered" }).click();
-  await wait(200);
-  pass("material typography: preset switch", (await mt.getAttribute("data-behaviour")) === "layered");
-  pass(
-    "material typography: labelled artistic interpretation + accessible word",
-    (await mt.textContent()).includes("Artistic interpretation") && (await mt.locator("p").first().textContent()) === "Jacket",
-  );
+  const groups = await page.$$eval("[data-info-group] summary", (ss) => ss.map((s) => s.textContent.trim()));
+  pass("product information: Product Details · Size & Fit · Shipping & Returns", groups.join("|") === "Product Details|Size & Fit|Shipping & Returns", groups.join("|"));
+  const sf = page.locator("[data-info-group='size-fit'] summary");
+  await sf.focus();
+  await page.keyboard.press("Enter");
+  pass("product information: keyboard expands a section", await page.locator("[data-info-group='size-fit']").evaluate((d) => d.open));
+  const text = await page.locator("[data-product-information]").textContent();
+  pass("product information invents nothing (composition, returns to be confirmed)", /Composition\s*To be confirmed/.test(text) && /Returns\s*To be confirmed/.test(text));
 
-  const deco = await page.evaluate(() => {
-    const d = document.querySelector("[data-deconstructed]");
-    return { animated: d.dataset.animated, pinned: !!d.closest(".pin-spacer") };
-  });
-  pass("deconstruction pins and scrubs @1440", deco.animated === "true" && deco.pinned);
-
-  await page.evaluate(() => window.scrollTo(0, document.getElementById("under-the-surface").offsetTop));
+  await page.evaluate(() => window.scrollTo(0, document.getElementById("spread").offsetTop));
   await wait(1500);
   const bg = await page.evaluate(() => getComputedStyle(document.querySelector("[data-product-world]")).backgroundColor);
-  pass("background transitions to Glacier in Under the Surface", bg === "rgb(217, 237, 255)", bg);
-
-  await page.locator("nav[aria-label='Product sections'] a[href='#information']").click();
-  await wait(2200);
-  const inf = await page.evaluate(() => ({
-    top: Math.round(document.getElementById("information").getBoundingClientRect().top),
-    current: document.querySelector("nav[aria-label='Product sections'] a[aria-current]")?.getAttribute("href"),
-  }));
-  pass("section index navigates and marks the current section", Math.abs(inf.top) < 80 && inf.current === "#information", JSON.stringify(inf));
+  pass("background moves from the product environment into Chalk", bg === "rgb(241, 240, 234)", bg);
   await ctx.close();
 }
 
@@ -351,8 +336,6 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   pass("mobile: size targets ≥ 44px", sizeBox.height >= 44 && sizeBox.width >= 44);
   await page.screenshot({ path: `${OUT}/mobile-panel-open.png` });
   await bar.getByRole("button", { name: "Close" }).tap();
-  const deco = await page.evaluate(() => document.querySelector("[data-deconstructed]").dataset.animated);
-  pass("mobile: deconstruction is a static list", deco === "false");
   // Touch drag rotates (horizontal), vertical swipe remains page scroll (touch-action: pan-y).
   const ta = await page.evaluate(() => getComputedStyle(document.querySelector("[data-rotation-viewer] [data-cursor=rotate]")).touchAction);
   pass("mobile: rotation stage keeps vertical page scroll (touch-action pan-y)", ta === "pan-y");

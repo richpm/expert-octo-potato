@@ -103,13 +103,13 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
       await page.goto(`${BASE}/product/${slug}`, { waitUntil: "networkidle" });
       await page.waitForTimeout(200);
       const r = await page.evaluate(() => {
-        const el = document.querySelector("[data-material-typography] [data-word]");
-        return { word: el.scrollWidth, box: el.parentElement.clientWidth };
+        const el = document.querySelector("h1");
+        return { word: el.scrollWidth, box: el.clientWidth };
       });
       if (r.word > r.box) bad.push(`${slug}@${w} ${r.word}>${r.box}`);
     }
   }
-  pass("material typography fits its stage on every product (375, 1440)", bad.length === 0, bad.join(", "));
+  pass("product name fits on every product (375, 1440)", bad.length === 0, bad.join(", "));
   await ctx.close();
 }
 

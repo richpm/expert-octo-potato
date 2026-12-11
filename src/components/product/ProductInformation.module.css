@@ -1,0 +1,68 @@
+.info {
+  border-top: 1px solid var(--c-black);
+}
+
+.group {
+  border-bottom: 1px solid var(--c-industrial-silver);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: var(--fw-medium);
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Plus / minus drawn with two rules — no icon font. */
+.sign {
+  position: relative;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.sign::before,
+.sign::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1px;
+  background: currentColor;
+  transition: rotate var(--dur-feedback) var(--ease-settle);
+}
+
+.sign::after {
+  rotate: 90deg;
+}
+
+.group[open] .sign::after {
+  rotate: 0deg;
+}
+
+.rows {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 0 var(--space-5);
+  font-size: var(--fs-small);
+}
+
+.rows > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 2fr) minmax(0, 5fr);
+  gap: var(--space-4);
+}
+
+.rows dt {
+  font-weight: var(--fw-medium);
+}
+
+.rows dd {
+  margin: 0;
+}

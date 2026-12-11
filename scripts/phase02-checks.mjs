@@ -98,7 +98,7 @@ for (const w of [1440, 375]) {
   });
   pass(`@${w}: sold-out demo is blurred and clearly labelled`, sold.filter.includes("blur") && sold.tagVisible && /Sold out — demonstration/.test(sold.text));
   const labelled = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-kind="placeholder"]')].every((li) => /Placeholder/.test(li.textContent) && /demonstration values/.test(li.textContent)),
+    [...document.querySelectorAll('[data-kind="placeholder"]')].every((li) => /placeholder/i.test(li.textContent) && /demonstration dimensions/.test(li.textContent)),
   );
   pass(`@${w}: every placeholder labelled, demo measurements flagged`, labelled);
   await page.screenshot({ path: `${OUT}/shop-${w}.png`, fullPage: true });
@@ -120,8 +120,13 @@ for (const w of [1440, 375]) {
   // scroll into the pinned lineup
   await page.mouse.wheel(0, 700);
   await page.waitForTimeout(1500);
+  // Revision 02 §14: models are stationary by default; rotation starts through interaction.
+  const idle = await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
+  pass("Collection: models stationary by default (no auto-rotation)", idle === 0, `${idle} playing`);
+  await page.locator("[data-figure-kind]").first().focus();
+  await page.waitForTimeout(800);
   const playing = await page.evaluate(() => [...document.querySelectorAll("video")].filter((v) => !v.paused).length);
-  pass("Assembly: temporary jacket rotation plays when in view", playing === 1, `${playing} playing`);
+  pass("Collection: selecting the jacket starts its rotation (only that one)", playing === 1, `${playing} playing`);
   const tag = await page.evaluate(() => document.body.textContent.includes("Temporary · garment only"));
   pass("Assembly: jacket entry tagged temporary · garment only", tag);
 
@@ -185,6 +190,7 @@ for (const w of [1440, 375]) {
   pass("reduced motion: no automatic rotation", !anyPlaying);
   pass("reduced motion: no pinned horizontal sequence", !pinned);
   await page.getByRole("button", { name: "Play rotation" }).click();
+  await page.locator("[data-figure-kind]").first().focus();
   await page.waitForTimeout(800);
   const nowPlaying = await page.evaluate(() => [...document.querySelectorAll("video")].some((v) => !v.paused));
   pass("reduced motion: visitor can start rotation explicitly", nowPlaying);

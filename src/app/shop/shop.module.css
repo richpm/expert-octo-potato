@@ -8,7 +8,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-5);
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-7);
 }
 
 @media (min-width: 1024px) {
@@ -19,23 +19,13 @@
 }
 
 .title {
-  font-size: var(--fs-monument);
-  line-height: var(--lh-tight);
+  font-size: var(--fs-h2);
 }
 
 .legend {
   display: grid;
   gap: var(--space-3);
   justify-items: start;
-}
-
-.explain {
-  font-size: var(--fs-lead);
-  max-width: 26ch;
-}
-
-.explain :global(.t-editorial) {
-  font-size: 1.15em;
 }
 
 .scale {

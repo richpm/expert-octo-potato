@@ -1,56 +1,54 @@
 /**
- * Homepage composition — TEMPORARY (founder: "Use a modular temporary
- * composition rather than independently establishing a permanent creative
- * direction"). Order follows Technical Brief §07.
+ * Homepage composition (Creative Revision 02 §11) — campaign-led:
+ *   1. Campaign      — full-screen cinematic campaign (models + garments)
+ *   2. Juxtaposition — editorial sequence of garments, people, objects and
+ *                      artistic environments, moved through sideways
+ *   3. Collection    — the living lookbook, introduced without statements
  *
- * Every artwork slot is collection-specific and interchangeable: replace a
- * slot's `artwork` with approved media when it exists. Until then each slot
- * renders a labelled placeholder.
+ * Campaign imagery and final homepage artwork are supplied separately
+ * (§11, §26). Every slot below is a labelled placeholder; replace a slot's
+ * `src` with approved media when it exists. No copy is displayed.
  */
 
 export type ArtworkSlot = {
   status: "placeholder";
   subject: string;
   reason: string;
+  ratio: string;
 };
 
-export type HomeModule =
-  | { id: "entrance"; type: "entrance"; artwork: ArtworkSlot }
-  | { id: "installation"; type: "installation"; artwork: ArtworkSlot }
-  | { id: "against-the-grain"; type: "exhibition"; artwork: ArtworkSlot }
-  | { id: "collection"; type: "collection-preview" }
-  | { id: "material"; type: "material" }
-  | { id: "objects-studies"; type: "objects-studies" }
-  | { id: "closing"; type: "closing" };
+export const campaign: ArtworkSlot = {
+  status: "placeholder",
+  subject: "Campaign film — full screen, models wearing DONKOR",
+  reason: "Campaign photography and film to be supplied",
+  ratio: "16 / 9",
+};
 
-export const homepageModules: HomeModule[] = [
+/** Order of the editorial juxtaposition. "jacket" = the approved rotation video. */
+export const juxtaposition: (ArtworkSlot | "jacket")[] = [
   {
-    id: "entrance",
-    type: "entrance",
-    artwork: {
-      status: "placeholder",
-      subject: "Opening artwork — collection-specific",
-      reason: "Awaiting founder approval",
-    },
+    status: "placeholder",
+    subject: "Campaign portrait — model",
+    reason: "Awaiting campaign photography",
+    ratio: "3 / 4",
+  },
+  "jacket",
+  {
+    status: "placeholder",
+    subject: "Object in an unexpected context",
+    reason: "Awaiting approved artwork",
+    ratio: "4 / 5",
   },
   {
-    id: "installation",
-    type: "installation",
-    artwork: {
-      status: "placeholder",
-      subject: "Interactive artistic installation",
-      reason: "Concept not approved as artwork (e.g. hammer / paint-roller studies)",
-    },
+    status: "placeholder",
+    subject: "Artistic environment",
+    reason: "Awaiting approved artwork",
+    ratio: "16 / 10",
   },
   {
-    id: "against-the-grain",
-    type: "exhibition",
-    artwork: {
-      status: "placeholder",
-      subject: "Editorial image",
-      reason: "Awaiting approved photography",
-    },
+    status: "placeholder",
+    subject: "Garment detail — editorial",
+    reason: "Awaiting campaign photography",
+    ratio: "2 / 3",
   },
-  { id: "collection", type: "collection-preview" },
-  { id: "objects-studies", type: "objects-studies" },
 ];

@@ -1,25 +1,29 @@
 "use client";
 
 /**
- * The Assembly — collection navigation through a continuous lineup of
- * exhibited figures (Creative Brief §09, Technical Brief §08).
+ * Collection — a living lookbook (Creative Revision 02 §14; reference
+ * direction: a horizontal lineup of realistic models).
  *
- * Permanent direction: independently rotating, realistic miniature human
- * models wearing DONKOR garments. No such models exist yet, so:
+ * Final direction: consistent, realistic models wearing DONKOR garments.
+ * None are supplied yet, so:
  *   · entry 01 shows the approved jacket rotation as a TEMPORARY,
  *     garment-only presentation (clearly tagged);
- *   · entries 02–08 are labelled placeholder figures (static — nothing to
- *     rotate until assets exist).
+ *   · the other entries are labelled placeholders.
+ *
+ * Movement: every model is STATIONARY by default. Rotation begins only
+ * through interaction — the selected model rotates, the others stay still.
  *
  * Interaction
- *   Desktop: hover/focus selects → selected figure rises, neighbours step
- *     back and dim; a backdrop slot for real material imagery appears behind
- *     it (labelled placeholder until photography exists). Click opens.
- *   Touch: first tap selects, second tap opens. Swipe moves the lineup.
- *   Keyboard: Tab/Shift+Tab move through figures (focus = selection),
- *     Enter opens.
- *   Pause control stops all rotation (WCAG 2.2.2). Reduced motion: paused
- *     by default; the visitor may start it explicitly.
+ *   Desktop: hover/focus selects → the selected model comes forward and
+ *     rotates; neighbours step back. Click opens the product.
+ *   Touch: first tap selects (and rotates), second tap opens. Swipe moves
+ *     the lineup.
+ *   Keyboard: Tab/Shift+Tab move through models (focus = selection), Enter
+ *     opens.
+ *   Enlarged garment texture behind the selected model appears only when an
+ *     authentic texture asset exists for that product (none yet).
+ *   "Pause rotation" turns rotation-on-selection off (WCAG 2.2.2). Reduced
+ *     motion: off by default; the visitor may turn it on.
  */
 
 import Link from "next/link";
@@ -48,7 +52,7 @@ export function AssemblyLineup({ products, variant = "exhibition", label = "Coll
   const rootRef = useRef<HTMLDivElement>(null);
   const statusId = useId();
 
-  // Rotation runs by default unless reduced motion; the visitor's choice wins.
+  // Rotation-on-selection is on unless reduced motion; the visitor's choice wins.
   const rotating = userPlay ?? !reducedMotion;
 
   useEffect(() => {
@@ -84,7 +88,7 @@ export function AssemblyLineup({ products, variant = "exhibition", label = "Coll
               ? `${String(current.index).padStart(2, "0")} / ${String(products.length).padStart(2, "0")} — ${
                   current.kind === "placeholder" ? `Placeholder · ${current.categoryLabel}` : current.name
                 }`
-              : `${String(products.length).padStart(2, "0")} figures — ${coarse ? "tap to select, tap again to open" : "hover or focus to select"}`}
+              : coarse ? "Tap to rotate · tap again to open" : ""}
           </p>
           <button
             type="button"
@@ -131,16 +135,10 @@ export function AssemblyLineup({ products, variant = "exhibition", label = "Coll
                 data-cursor={p.figure.kind === "video" ? "explore" : "open"}
                 data-cursor-label={p.figure.kind === "video" ? "Open" : "Placeholder"}
               >
-                {/* Backdrop slot: real material imagery behind the selected figure. */}
-                <span className={styles.backdrop} aria-hidden="true">
-                  <Placeholder
-                    subject="Material imagery"
-                    reason="Awaiting material photography"
-                    ratio="auto"
-                    tone="glacier"
-                    className={styles.backdropPanel}
-                  />
-                </span>
+                {/* Enlarged texture behind the selected model — authentic assets only (none supplied yet). */}
+                {p.texture && (
+                  <span className={styles.backdrop} aria-hidden="true" style={{ backgroundImage: `url("${p.texture}")` }} />
+                )}
 
                 <span className={styles.figure} data-kind={p.figure.kind}>
                   {p.figure.kind === "placeholder" && variant === "preview" ? (
@@ -156,7 +154,7 @@ export function AssemblyLineup({ products, variant = "exhibition", label = "Coll
                   ) : (
                     <ExhibitMedia
                       media={p.figure}
-                      active={rotating && inView}
+                      active={rotating && inView && isSel}
                       allowWithReducedMotion={userPlay === true}
                       className={styles.figureMedia}
                     />
@@ -169,7 +167,7 @@ export function AssemblyLineup({ products, variant = "exhibition", label = "Coll
                     {p.kind === "placeholder" ? p.categoryLabel : p.name}
                   </span>
                   <span className={`${styles.plinthNote} t-annotation`}>
-                    {temporary ? "Temporary · garment only" : "Placeholder figure"}
+                    {temporary ? "Temporary · garment only" : "Placeholder"}
                   </span>
                 </span>
               </Link>

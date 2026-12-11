@@ -15,7 +15,7 @@ type Props = {
   ratio?: string;
   tone?: "chalk" | "glacier" | "black";
   /** Cursor surface override, e.g. "media" for placeholder product imagery. */
-  surface?: "chalk" | "black" | "glacier" | "blue" | "media";
+  surface?: "chalk" | "black" | "glacier" | "blue" | "media" | "media-dark";
   className?: string;
   style?: CSSProperties;
 };

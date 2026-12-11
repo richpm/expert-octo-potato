@@ -1,9 +1,11 @@
 "use client";
 
 /**
- * Proportional Catalogue (Creative Brief §09, Technical Brief §09).
- * Tiles stand on a shared floor line, drawn at one physical scale, so each
+ * Proportional Catalogue (Creative Brief §09, Technical Brief §09; Rev 02 §15).
+ * Tiles stand on a shared floor, drawn at one physical scale, so each
  * product's real form and size reads directly. See lib/products/proportion.ts.
+ * Rev 02: no rules, cards or index numbers; restrained name + necessary
+ * price; sold-out imagery blurred with a clear, unblurred label.
  */
 
 import Link from "next/link";
@@ -44,8 +46,6 @@ export function Catalogue({ products }: { products: Product[] }) {
               onFocus={() => setHovered(p.slug)}
               onBlur={() => setHovered((s) => (s === p.slug ? null : s))}
             >
-              <span className={`${styles.index} t-annotation`}>{String(p.index).padStart(2, "0")}</span>
-
               <span className={styles.frameZone}>
                 <span className={styles.frame} data-frame>
                   <ExhibitMedia
@@ -59,25 +59,16 @@ export function Catalogue({ products }: { products: Product[] }) {
               </span>
 
               <span className={styles.caption}>
-                <span className={styles.name}>
-                  {p.kind === "placeholder" ? (
-                    <>
-                      <span className="t-annotation">Placeholder · </span>
-                      {p.categoryLabel}
-                    </>
-                  ) : (
-                    p.name
-                  )}
+                <span className={`${styles.name} t-name`}>
+                  {p.kind === "placeholder" ? `${p.categoryLabel} (placeholder)` : p.name}
                 </span>
                 <span className={`${styles.meta} t-annotation`}>
-                  {measurementLabel(p)}
-                  {demoMeasure ? " · demonstration values" : ""}
+                  {soldOut ? `${availabilityLabel(p)} · ` : ""}
+                  {priceLabel(p)}
+                  {p.kind === "asset" && p.media.status === "temporary" ? " · Temporary asset" : ""}
                 </span>
-                <span className={`${styles.meta} t-annotation`}>
-                  {priceLabel(p)} · {availabilityLabel(p)}
-                </span>
-                {p.kind === "asset" ? (
-                  <span className={`${styles.meta} t-annotation`}>Temporary asset · garment-only rotation</span>
+                {demoMeasure ? (
+                  <span className="visually-hidden">Shown at demonstration dimensions: {measurementLabel(p)}.</span>
                 ) : null}
               </span>
             </Link>

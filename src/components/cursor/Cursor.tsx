@@ -47,6 +47,7 @@ const INTERACTIVE_SELECTOR = 'a[href], button:not([disabled]), [role="button"], 
 function resolveSurface(el: Element | null): Surface {
   const s = el?.closest<HTMLElement>("[data-surface]")?.dataset.surface;
   if (s === "glacier" || s === "blue" || s === "media") return s;
+  if (s === "media-dark") return "media"; // never invert imagery, light or dark
   return "invert";
 }
 
