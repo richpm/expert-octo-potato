@@ -1,0 +1,80 @@
+.installation {
+  position: relative;
+  height: 420vh; /* scroll distance for stages 02–04 */
+  background: var(--c-black);
+  color: var(--c-chalk);
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.caption {
+  position: absolute;
+  left: var(--gutter);
+  bottom: var(--space-5);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+.pause,
+.skip {
+  position: absolute;
+  min-height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--fs-small);
+  color: var(--c-chalk);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.pause {
+  right: var(--gutter);
+  bottom: var(--space-5);
+}
+
+.skip {
+  z-index: 1;
+  right: var(--gutter);
+  top: calc(var(--header-height) + var(--space-3));
+}
+
+.pause:focus-visible,
+.skip:focus-visible {
+  outline-color: var(--c-chalk);
+}
+
+/* Reduced motion: four still frames. */
+.static {
+  background: var(--c-black);
+  color: var(--c-chalk);
+  padding: var(--space-7) var(--gutter);
+}
+
+.frames {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--space-5);
+  font-size: var(--fs-small);
+}
+
+.frames li {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.frameCanvas {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}

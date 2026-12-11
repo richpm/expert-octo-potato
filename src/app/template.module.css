@@ -1,0 +1,20 @@
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-header) - 1);
+  background: var(--c-glacier-blue);
+  pointer-events: none;
+  transform-origin: top;
+  animation: lift var(--dur-editorial) var(--ease-weighted) forwards;
+}
+
+@keyframes lift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -100%, 0); visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain {
+    display: none;
+  }
+}

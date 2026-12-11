@@ -16,6 +16,14 @@
  *   explore | rotate | inspect | drag | open | close
  * Optional data-cursor-label overrides the label text.
  *
+ * Variants (Rev 02 §20): "baseline" is the approved inverted cursor and
+ * stays the default. "adaptive" is a comparison variant selected in the
+ * footer review controls (or ?cursor=adaptive): no text labels — the shape
+ * carries the meaning. Subtle size response to pointer speed, a ring for
+ * links, a magnifier ring with "+" over close-ups (inspect), and a rotate
+ * ring whose arrow follows the drag direction (rotate / drag). The inverted
+ * effect is kept on Chalk/Black. Not a permanent replacement.
+ *
  * Never active on touch devices, in forced-colours mode, or over text entry
  * (inputs, textareas, selects, contenteditable, [data-native-cursor]).
  * The element is pointer-events:none and aria-hidden, so it can never
@@ -26,6 +34,7 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { cursor as cursorTokens } from "@/lib/tokens";
 import { useMediaQuery, useReducedMotion } from "@/lib/motion/useReducedMotion";
+import { usePrefs } from "@/lib/prefs/prototypePrefs";
 import styles from "./Cursor.module.css";
 
 export type CursorState = "default" | "interactive" | "explore" | "rotate" | "inspect" | "drag" | "open" | "close";
@@ -56,6 +65,8 @@ export function Cursor() {
   const forcedColors = useMediaQuery("(forced-colors: active)");
   const reducedMotion = useReducedMotion();
   const enabled = fine && !forcedColors;
+  const { cursor: variant } = usePrefs();
+  const adaptive = variant === "adaptive";
 
   const rootRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState<CursorState>("default");
@@ -119,11 +130,26 @@ export function Cursor() {
     const onUp = () => setPressed(false);
     const onBlur = () => setVisible(false);
 
+    let lastX = -100;
+    let down = false;
     const tick = () => {
       pos.x += (target.x - pos.x) * follow;
       pos.y += (target.y - pos.y) * follow;
       root.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      if (adaptive) {
+        // Speed → subtle size response (0–1); drag direction while pressed.
+        const dx = target.x - lastX;
+        const speed = Math.min(1, Math.hypot(target.x - pos.x, target.y - pos.y) / 60);
+        root.style.setProperty("--speed", reducedMotion ? "0" : speed.toFixed(3));
+        if (down && Math.abs(dx) > 0.5) root.dataset.dir = dx > 0 ? "right" : "left";
+        if (!down) delete root.dataset.dir;
+        lastX = target.x;
+      }
     };
+    const onDownDir = () => (down = true);
+    const onUpDir = () => (down = false);
+    window.addEventListener("pointerdown", onDownDir, { passive: true });
+    window.addEventListener("pointerup", onUpDir, { passive: true });
 
     window.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerover", onOver, { passive: true });
@@ -141,9 +167,11 @@ export function Cursor() {
       window.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("pointerdown", onDownDir);
+      window.removeEventListener("pointerup", onUpDir);
       gsap.ticker.remove(tick);
     };
-  }, [enabled, reducedMotion]);
+  }, [enabled, reducedMotion, adaptive]);
 
   if (!enabled) return null;
 
@@ -155,11 +183,12 @@ export function Cursor() {
       data-surface={surface}
       data-visible={visible}
       data-pressed={pressed}
-      data-labelled={label ? "true" : "false"}
+      data-labelled={label && !adaptive ? "true" : "false"}
+      data-variant={variant}
       aria-hidden="true"
     >
       <span className={styles.shape} />
-      {label ? <span className={`${styles.label} t-annotation`}>{label}</span> : null}
+      {label && !adaptive ? <span className={`${styles.label} t-annotation`}>{label}</span> : null}
     </div>
   );
 }

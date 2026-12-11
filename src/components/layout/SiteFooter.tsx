@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { indexEntries } from "@/content/navigation";
+import { PrototypeControls } from "./PrototypeControls";
 import styles from "./SiteFooter.module.css";
 
 /** Conventional navigation alternative + prototype notice. No brand statement (Rev 02 §06). */
@@ -15,6 +16,7 @@ export function SiteFooter() {
           ))}
         </ul>
       </nav>
+      <PrototypeControls />
       <p className={`${styles.notice} t-annotation`}>
         Independent prototype — not for public release. No real transactions.
       </p>

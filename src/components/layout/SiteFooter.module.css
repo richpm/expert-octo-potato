@@ -29,3 +29,52 @@
 .notice {
   color: var(--c-industrial-silver);
 }
+
+/* Prototype review controls — functional, small, Chalk on Phantom Black. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  font-size: var(--fs-small);
+}
+
+.controls button {
+  min-height: var(--touch-target);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.cursorChoice {
+  display: none;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cursorChoice legend {
+  float: left;
+  margin-right: var(--space-2);
+  color: var(--c-industrial-silver);
+}
+
+.cursorChoice label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  cursor: pointer;
+}
+
+.cursorChoice input {
+  accent-color: var(--c-chalk);
+  margin: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursorChoice {
+    display: inline-flex;
+  }
+}

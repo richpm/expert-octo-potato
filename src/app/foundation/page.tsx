@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { HorizontalSequence, SequenceItem } from "@/components/motion/HorizontalSequence";
+import Link from "next/link";
 import { Placeholder } from "@/components/placeholder/Placeholder";
 import { MotionDemo } from "./MotionDemo";
 import styles from "./foundation.module.css";
@@ -7,26 +8,26 @@ import styles from "./foundation.module.css";
 export const metadata: Metadata = { title: "Foundation review" };
 
 /**
- * Phase 01 review surface — design tokens, substitute typography, motion,
- * cursor and the horizontal sequence primitive. Prototype-only route; it is
+ * Review surface (updated for Creative Revision 02) — palette, single
+ * substitute type family, motion, cursor and the horizontal sequence
+ * primitive; links to the chandelier proof of concept. Prototype-only route; it is
  * not part of the approved site architecture and will be removed before any
  * production migration.
  */
 
 const COLORS = [
-  { name: "DONKOR Blue", hex: "#0066ED", role: "Expression · final (D-015)", surface: "blue", text: "chalk" },
-  { name: "Glacier Blue", hex: "#D9EDFF", role: "Stillness · environment", surface: "glacier", text: "carbon" },
-  { name: "Chalk", hex: "#F1F0EA", role: "Primary surface", surface: "chalk", text: "carbon" },
-  { name: "Carbon", hex: "#181818", role: "Primary text · inverse surface", surface: "carbon", text: "chalk" },
-  { name: "Industrial Silver", hex: "#B5B5B5", role: "Rules & disabled only on light surfaces", surface: "chalk", text: "carbon" },
-  { name: "Graphite", hex: "#333333", role: "Secondary text", surface: "carbon", text: "chalk" },
+  { name: "Phantom Black", hex: "#000000", role: "Primary dark (replaces Carbon)", surface: "black" },
+  { name: "Chalk", hex: "#F1F0EA", role: "Primary light", surface: "chalk" },
+  { name: "DONKOR Blue", hex: "#0066ED", role: "Selective accent · final (D-015)", surface: "blue" },
+  { name: "Glacier Blue", hex: "#D9EDFF", role: "Product environments · transitions", surface: "glacier" },
+  { name: "Industrial Silver", hex: "#B5B5B5", role: "Supporting", surface: "chalk" },
 ];
 
-const FONTS = [
-  { role: "Expressive headlines", approved: "Monument Extended", sub: "Archivo · wdth 125 · 800", cls: "t-display", sample: "Against the Grain" },
-  { role: "Artistic contrast", approved: "Editorial New Italic", sub: "Instrument Serif Italic", cls: "t-editorial", sample: "Ordinary things out of place" },
-  { role: "Functional information", approved: "Neue Montreal", sub: "Inter Tight", cls: "t-functional", sample: "Size guide · Availability · Add to Bag" },
-  { role: "Technical annotation", approved: "Monospace (restrained)", sub: "JetBrains Mono", cls: "t-annotation", sample: "JKT-001 / 910×512 / 30 FPS" },
+const WEIGHTS = [
+  { role: "Headline — bold, tight", cls: "t-display", sample: "Collection" },
+  { role: "Product name — confident", cls: "t-name", sample: "Charcoal-grey distressed jacket" },
+  { role: "Navigation & information — clean", cls: "t-functional", sample: "Size & Fit · Shipping & Returns · Add to Bag" },
+  { role: "Label", cls: "t-annotation", sample: "Temporary asset · Price to be confirmed" },
 ];
 
 const CURSOR_STATES = ["explore", "rotate", "inspect", "drag", "open", "close"] as const;
@@ -35,19 +36,20 @@ export default function FoundationPage() {
   return (
     <div className={styles.page}>
       <header className={styles.intro}>
-        <p className="t-annotation">Phase 01 — Foundation review · prototype-only route</p>
-        <h1 className={`${styles.title} t-display`}>
-          Foundation <span className="t-editorial">review</span>
-        </h1>
+        <p className="t-annotation">Prototype-only review route · Creative Revision 02</p>
+        <h1 className={`${styles.title} t-display`}>Foundation review</h1>
         <p className={styles.lead}>
-          Tokens, temporary typography, motion and cursor behaviour for approval. All typefaces on this page are
-          documented substitutes and are not final.
+          Palette, typography, motion and cursor behaviour for approval. Inter Tight substitutes for Neue Haas Grotesk
+          (D-057) and is not final.
+        </p>
+        <p>
+          <Link href="/prototype/chandelier">Chandelier — technical proof of concept</Link>
         </p>
       </header>
 
       {/* ---- Colour ------------------------------------------------------ */}
       <section className={styles.section} aria-labelledby="colour">
-        <h2 id="colour" className={`${styles.h2} t-annotation`}>01 · Colour — approved palette</h2>
+        <h2 id="colour" className={`${styles.h2} t-annotation`}>01 · Colour — Revision 02 palette</h2>
         <ul role="list" className={styles.swatches}>
           {COLORS.map((c) => (
             <li key={c.name} className={styles.swatch}>
@@ -70,34 +72,15 @@ export default function FoundationPage() {
 
       {/* ---- Typography -------------------------------------------------- */}
       <section className={styles.section} aria-labelledby="type">
-        <h2 id="type" className={`${styles.h2} t-annotation`}>02 · Typography — substitutes, not final</h2>
+        <h2 id="type" className={`${styles.h2} t-annotation`}>02 · Typography — one family, selected weights</h2>
         <ul role="list" className={styles.fonts}>
-          {FONTS.map((f) => (
+          {WEIGHTS.map((f) => (
             <li key={f.role} className={styles.font}>
-              <span className="t-annotation">
-                {f.role} — approved: {f.approved} · substitute: {f.sub}
-              </span>
+              <span className="t-annotation">{f.role}</span>
               <span className={`${styles.fontSample} ${f.cls}`}>{f.sample}</span>
             </li>
           ))}
         </ul>
-
-        <p className={`${styles.h2} t-annotation`}>Brief compositions · specimen only</p>
-        <div className={styles.compositions}>
-          <p className={styles.compA}>
-            <span className="t-display">Against</span> <span className="t-editorial">the</span>{" "}
-            <span className="t-display">Grain.</span>
-          </p>
-          <p className={styles.compB}>
-            <span className="t-display">In</span> <span className="t-editorial">Plain</span>{" "}
-            <span className="t-display">Sight.</span>
-          </p>
-          <p className={styles.compC}>
-            <span className="t-display">Ordinary</span> <span className="t-editorial">things</span>{" "}
-            <span className="t-display">Out</span> <span className="t-editorial">of</span>{" "}
-            <span className="t-display">Place.</span>
-          </p>
-        </div>
       </section>
 
       {/* ---- Motion ------------------------------------------------------ */}
@@ -119,11 +102,11 @@ export default function FoundationPage() {
             <a href="#cursor">Interactive link</a>
           </div>
           <div className={styles.zone} data-surface="black" style={{ background: "var(--c-black)", color: "var(--c-chalk)" }}>
-            <span className="t-annotation">Carbon · inverts</span>
+            <span className="t-annotation">Black · inverts</span>
             <a href="#cursor">Interactive link</a>
           </div>
           <div className={styles.zone} data-surface="glacier" style={{ background: "var(--c-glacier-blue)" }}>
-            <span className="t-annotation">Glacier · solid Carbon</span>
+            <span className="t-annotation">Glacier · solid Black</span>
             <a href="#cursor">Interactive link</a>
           </div>
           <div className={`${styles.zone} ${styles.zoneBlue}`} data-surface="blue">

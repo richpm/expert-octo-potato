@@ -155,3 +155,91 @@
 .cursor[data-pressed="true"] .shape {
   transform: translate(-50%, -50%) scale(0.88);
 }
+
+/* ======================================================================
+   Adaptive variant (Rev 02 §20) — comparison only; baseline is default.
+   Shape carries meaning; no labels. Inversion kept on Chalk / Black.
+   ====================================================================== */
+.cursor[data-variant="adaptive"] .shape {
+  width: 8px;
+  height: 8px;
+  /* Subtle size response to pointer speed (0–1), never more than +35%. */
+  transform: translate(-50%, -50%) scale(calc(1 + var(--speed, 0) * 0.35));
+  transition:
+    width var(--dur-feedback) var(--ease-settle),
+    height var(--dur-feedback) var(--ease-settle),
+    background-color var(--dur-feedback) var(--ease-settle),
+    border-color var(--dur-feedback) var(--ease-settle);
+}
+
+/* Links and buttons: a thin ring instead of a large disc. */
+.cursor[data-variant="adaptive"][data-state="interactive"] .shape,
+.cursor[data-variant="adaptive"][data-state="open"] .shape,
+.cursor[data-variant="adaptive"][data-state="explore"] .shape,
+.cursor[data-variant="adaptive"][data-state="close"] .shape {
+  width: 30px;
+  height: 30px;
+  background: transparent;
+  border: 1px solid #ffffff;
+}
+
+.cursor[data-variant="adaptive"]:not([data-surface="invert"])[data-state] .shape {
+  border-color: currentColor;
+}
+
+/* Magnification: ring with a plus over close-ups. */
+.cursor[data-variant="adaptive"][data-state="inspect"] .shape {
+  width: 48px;
+  height: 48px;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+
+.cursor[data-variant="adaptive"][data-state="inspect"] .shape::before,
+.cursor[data-variant="adaptive"][data-state="inspect"] .shape::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 1px;
+  background: currentColor;
+  border: 0;
+  transform: translate(-50%, -50%);
+}
+
+.cursor[data-variant="adaptive"][data-state="inspect"] .shape::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* Rotation / drag: ring, arrows; while dragging only the arrow in the
+   direction of travel remains. */
+.cursor[data-variant="adaptive"][data-state="rotate"] .shape,
+.cursor[data-variant="adaptive"][data-state="drag"] .shape {
+  width: 40px;
+  height: 40px;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+
+.cursor[data-variant="adaptive"][data-state="rotate"] .shape::before,
+.cursor[data-variant="adaptive"][data-state="rotate"] .shape::after,
+.cursor[data-variant="adaptive"][data-state="drag"] .shape::before,
+.cursor[data-variant="adaptive"][data-state="drag"] .shape::after {
+  border-color: currentColor;
+  transition: opacity var(--dur-feedback) var(--ease-settle);
+}
+
+.cursor[data-variant="adaptive"][data-dir="right"] .shape::before,
+.cursor[data-variant="adaptive"][data-dir="left"] .shape::after {
+  opacity: 0;
+}
+
+.cursor[data-variant="adaptive"][data-surface="invert"] {
+  color: #ffffff;
+  mix-blend-mode: difference;
+}
+
+.cursor[data-variant="adaptive"][data-pressed="true"] .shape {
+  transform: translate(-50%, -50%) scale(0.9);
+}

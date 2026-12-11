@@ -13,7 +13,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = "review/phase-05";
 mkdirSync(OUT, { recursive: true });
 const ROUTES = [
-  "/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/home", "/archive", "/information", "/checkout", "/foundation",
+  "/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/home", "/archive", "/information", "/checkout", "/foundation", "/prototype/chandelier",
 ];
 const results = [];
 const pass = (name, ok, detail = "") => {

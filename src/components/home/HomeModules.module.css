@@ -1,6 +1,7 @@
 /* ---- 1 · Campaign: full screen, under the transparent header ------------ */
 .campaign {
   position: relative;
+  overflow: hidden;
   height: 100svh;
   min-height: 32rem;
   background: var(--c-black);
@@ -15,6 +16,29 @@
   border: 0;
   align-items: flex-end;
   padding-bottom: calc(var(--space-8) + var(--touch-target));
+}
+
+/* Ambient motion (Rev 02 §13): a slow, weighted drift standing in for
+   looping campaign activity. Paused by the site-wide ambient control and
+   absent under reduced motion. */
+.campaignMedia {
+  animation: campaign-drift 24s var(--ease-weighted) infinite alternate;
+  transform-origin: 60% 40%;
+}
+
+:global(html[data-ambient="paused"]) .campaignMedia {
+  animation-play-state: paused;
+}
+
+@keyframes campaign-drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.045) translate3d(-0.8%, -0.6%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .campaignMedia {
+    animation: none;
+  }
 }
 
 .campaignMedia figcaption {

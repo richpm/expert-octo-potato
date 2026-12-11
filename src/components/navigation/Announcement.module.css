@@ -27,6 +27,7 @@
   will-change: transform;
 }
 
+:global(html[data-ambient="paused"]) .strip .track,
 .strip[data-paused] .track,
 .strip:hover .track,
 .strip:focus-within .track {

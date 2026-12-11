@@ -12,6 +12,13 @@
  *  - Announcement: moves, pause button stops it, static under reduced
  *    motion, hides with the header.
  *  - Index: exactly Collection, Shop, Home, Archive, Information.
+ *
+ * Phase 03 — Motion and Interaction
+ *  - Ambient pause control stops ambient animation site-wide (persists).
+ *  - Page transition on client navigation only, never on first load.
+ *  - Cursor comparison: baseline default; adaptive selectable, no labels.
+ *  - Chandelier proof of concept: four stages scrubbed by scroll, skip
+ *    link, sway pause, reduced-motion still frames.
  */
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
@@ -164,6 +171,78 @@ const browser = await chromium.launch();
   await page.locator("nav[aria-label='Index'] a", { hasText: "Home" }).tap();
   await page.waitForURL("**/home");
   pass("touch: Index opens by tap and navigates", open === "true" && page.url().endsWith("/home"));
+  await ctx.close();
+}
+
+// ---- Phase 03: ambient pause, transitions, cursor, chandelier --------------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  const anim = () => page.evaluate(() => getComputedStyle(document.querySelector("[data-campaign] figure")).animationPlayState);
+  const before = await anim();
+  await page.locator("[data-ambient-toggle]").click();
+  const after = await anim();
+  const attr = await page.evaluate(() => document.documentElement.dataset.ambient);
+  await page.reload({ waitUntil: "networkidle" });
+  const persisted = await page.evaluate(() => document.documentElement.dataset.ambient);
+  pass("ambient pause stops ambient motion site-wide and persists", before === "running" && after === "paused" && attr === "paused" && persisted === "paused", `${before}→${after}, persisted=${persisted}`);
+  await page.locator("[data-ambient-toggle]").click();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await wait(900);
+
+  const first = await page.evaluate(() => !!document.querySelector("[data-page-transition]"));
+  await page.locator("[data-site-chrome] header a[href='/shop']").click();
+  await page.waitForURL("**/shop");
+  const onNav = await page.evaluate(() => !!document.querySelector("[data-page-transition]"));
+  await wait(1200);
+  const gone = await page.evaluate(() => getComputedStyle(document.querySelector("[data-page-transition]")).visibility === "hidden");
+  pass("page transition: none on first load, Glacier lift on navigation, then out of the way", !first && onNav && gone);
+
+  const variant0 = await page.evaluate(() => document.querySelector("[data-variant]")?.dataset.variant);
+  await page.getByRole("radio", { name: "Adaptive" }).check();
+  const variant1 = await page.evaluate(() => document.querySelector("[data-variant]")?.dataset.variant);
+  await page.goto(BASE + "/shop", { waitUntil: "networkidle" });
+  const tile = await page.locator("[data-category] a").first().boundingBox();
+  await page.mouse.move(tile.x + 40, tile.y + 40, { steps: 4 });
+  await wait(400);
+  const adaptiveState = await page.evaluate(() => {
+    const c = document.querySelector("[data-variant]");
+    return { state: c.dataset.state, labelled: c.dataset.labelled, label: !!c.querySelector("span + span") };
+  });
+  pass("cursor comparison: baseline by default; adaptive selectable and label-free", variant0 === "baseline" && variant1 === "adaptive" && adaptiveState.labelled === "false" && !adaptiveState.label, JSON.stringify(adaptiveState));
+  await page.getByRole("radio", { name: "Baseline" }).check();
+
+  await page.goto(BASE + "/prototype/chandelier", { waitUntil: "networkidle" });
+  const stages = [];
+  for (const f of [0, 0.2, 0.45, 1]) {
+    await page.evaluate((f) => {
+      const s = document.querySelector("[data-chandelier]");
+      window.scrollTo(0, s.offsetTop + (s.offsetHeight - innerHeight) * f);
+    }, f);
+    await wait(1400);
+    stages.push(await page.evaluate(() => document.querySelector("[data-chandelier]").dataset.stage));
+  }
+  pass("chandelier: suspension → displacement → impact → reconstruction by scroll", stages.join("") === "1234", stages.join(""));
+  await page.evaluate(() => window.scrollTo(0, document.querySelector("[data-chandelier]").offsetTop + 10));
+  await wait(600);
+  await page.locator("[data-sway-toggle]").click();
+  pass("chandelier: sway pause control", (await page.getAttribute("[data-sway-toggle]", "aria-pressed")) === "true");
+  await page.getByRole("link", { name: "Skip installation" }).click();
+  await wait(1500);
+  const skipped = await page.evaluate(() => document.getElementById("after-installation").getBoundingClientRect().top < innerHeight);
+  pass("chandelier: skip link moves past the installation (never blocking)", skipped);
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/prototype/chandelier", { waitUntil: "networkidle" });
+  const frames = await page.locator("[data-chandelier][data-static] canvas").count();
+  pass("chandelier reduced motion: four still frames", frames === 4);
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  const camp = await page.evaluate(() => getComputedStyle(document.querySelector("[data-campaign] figure")).animationName);
+  pass("reduced motion: no ambient campaign drift", camp === "none", camp);
   await ctx.close();
 }
 

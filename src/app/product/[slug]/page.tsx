@@ -6,6 +6,7 @@ import { availabilityLabel, getProduct, measurementLabel, priceLabel, products }
 import { spreadSlots } from "@/content/productWorld";
 import { defaultMarket } from "@/lib/commerce/market";
 import { Placeholder } from "@/components/placeholder/Placeholder";
+import { Reveal } from "@/components/motion/Reveal";
 import { RotationViewer } from "@/components/product/RotationViewer";
 import { CloseUp } from "@/components/product/CloseUp";
 import { ProductInformation, type InfoGroup } from "@/components/product/ProductInformation";
@@ -144,6 +145,7 @@ export default async function ProductPage({ params }: Params) {
                 style={{ "--span": slot.span, "--drop": slot.drop ?? 0 } as CSSProperties}
                 data-spread-slot={slot.id}
               >
+                <Reveal>
                 {slot.closeUp ? (
                   <CloseUp
                     src={closeUpSrc}
@@ -155,6 +157,7 @@ export default async function ProductPage({ params }: Params) {
                 ) : (
                   <Placeholder subject={slot.subject} reason="Awaiting photography" ratio={slot.ratio} surface="media" />
                 )}
+                </Reveal>
               </li>
             ))}
           </ul>
