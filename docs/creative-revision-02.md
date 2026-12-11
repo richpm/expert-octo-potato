@@ -1,8 +1,8 @@
 # DONKOR — Website Creative Revision 02
 
 > Recorded verbatim as received from the founder. Delivered in three parts:
-> Part 1 (§01–§10) received 2026-12-11 · Part 2 (§11–§19) received 2026-12-11 · Part 3 (§20–§24, incomplete — ends mid-§24) received 2026-12-11; remainder awaited.
-> **Implementation does not begin until the final part is received.**
+> Part 1 (§01–§10) received 2026-12-11 · Part 2 (§11–§19) received 2026-12-11 · Part 3 (§20–§24) and final continuation (§24–§27) received 2026-12-11. **Brief complete — 27 sections. Implementation authorised.**
+> 
 
 ## 01. Project Objective
 
@@ -666,9 +666,136 @@ Preserve original supplied assets.
 
 Do not overwrite
 
-*[Part 3 message ended here, mid-sentence in §24 — remainder requested from the founder]*
+*[Part 3 message ended here; the founder resumed §24 in a final continuation, recorded below]*
 
-<!-- PART 3 CONTINUED -->
+## SECTION 24 — Technical Requirements (Continued)
+
+Preserve original supplied assets.
+
+Do not overwrite original footage or photography.
+
+Use optimized derivatives where necessary.
+
+Respect reduced-motion preferences.
+
+Avoid unnecessary dependencies and excessive rendering complexity.
+
+Maintain the previous performance objectives where feasible:
+
+* LCP: 2.5 seconds or less
+* INP: 200 milliseconds or less
+* CLS: 0.1 or less
+
+Test desktop and mobile layouts.
+
+Clearly report any browsers or devices that could not be tested.
+
+## SECTION 25 — Implementation Order
+
+### Phase 01 — Visual Foundation
+
+* Replace Carbon Black with Phantom Black (#000000).
+* Refine typography.
+* Remove unnecessary language.
+* Revise header.
+* Implement transparent Index.
+* Add scrolling announcement.
+* Update navigation structure.
+* Remove Design Studies.
+* Rename Objects to Home.
+
+### Phase 02 — Page Composition
+
+* Refine homepage structure.
+* Revise Collection.
+* Refine Shop.
+* Rework product page composition.
+* Update Home and Archive.
+* Preserve bag and checkout functionality.
+
+### Phase 03 — Motion and Interaction
+
+* Refine ambient movement.
+* Improve reactive interactions.
+* Refine page transitions.
+* Develop cursor comparison.
+* Create chandelier technical proof of concept.
+
+### Phase 04 — Review
+
+Prepare a working revision for founder review.
+
+Document:
+
+* Completed changes
+* Preserved functionality
+* Temporary assets
+* Unresolved creative decisions
+* Technical limitations
+* Performance results
+* Remaining work
+
+## SECTION 26 — Outstanding Creative Assets
+
+The following remain subject to founder approval:
+
+* Final DONKOR logo
+* Final custom wordmark
+* Campaign photography and film
+* Male and female model assets
+* Additional garment rotation assets
+* Final chandelier design
+* Final chandelier reconstruction sequence
+* Announcement wording
+* Final Home page artwork
+* Final cursor selection
+* Licensed typography assets
+
+Do not independently resolve these decisions.
+
+Build the website so that approved assets can be integrated efficiently when available.
+
+Where assets are unavailable, use restrained, clearly documented temporary placeholders. Do not compensate for missing artwork by introducing excessive typography, invented brand language or unrelated visual decoration.
+
+## SECTION 27 — Final Instruction
+
+The existing prototype established functionality.
+
+This revision should establish artistic character.
+
+DONKOR should not feel like a conventional fashion store, a technology demonstration or a generic luxury website.
+
+It should feel like a living body of work with an integrated commercial experience.
+
+Art remains the foundation of the design house. Do not sacrifice artistic expression in favor of conventional fashion or e-commerce design.
+
+Prioritize the approved changes rather than introducing additional creative directions.
+
+Before implementation:
+
+1. Confirm receipt of all 27 sections.
+2. Update docs/creative-revision-02.md to reflect the complete brief.
+3. Update the existing decision log and relevant project instructions, including CLAUDE.md, to reflect the approved changes.
+4. Inspect the existing implementation and identify affected components.
+5. Prepare a concise implementation plan.
+
+Once the complete brief is recorded, proceed with the approved revision while respecting the outstanding creative decisions.
+
+All Revision 02 work must remain on revision-02.
+
+Preserve prototype-v01 and main.
+
+Do not merge into main or modify the existing live website without explicit founder approval.
+
+Do not make the revision publicly accessible without approval. If a protected Vercel preview is unavailable, report the limitation before deploying.
+
+Do not introduce additional paid services without approval.
+
+The founder wants to experience the revised website before making further major creative decisions. Prioritize delivering a cohesive, functional revision for review.
+
+You are now authorized to begin implementation of the approved Revision 02 brief.
+
+END OF CREATIVE REVISION 02 — SECTION 27 OF 27.
 
 
 ---
