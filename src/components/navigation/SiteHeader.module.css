@@ -1,264 +1,202 @@
-/* ---- Header -------------------------------------------------------------- */
-.header {
+/* ---- Chrome: announcement + bar + Index, moves as one --------------------- */
+.chrome {
   position: fixed;
   inset: 0 0 auto 0;
-  z-index: calc(var(--z-directory) + 1); /* stays above the open directory */
-  height: var(--header-height);
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-4);
-  padding-inline: var(--gutter);
-  background: var(--c-chalk);
-  border-bottom: var(--rule-width) solid transparent;
-  transition: border-color var(--dur-panel) var(--ease-weighted);
+  z-index: var(--z-header);
+  pointer-events: none; /* only the real controls take input */
+  transform: translate3d(0, 0, 0);
+  transition: transform var(--dur-panel) var(--ease-weighted);
 }
 
-.header[data-open="true"] {
-  border-bottom-color: var(--c-carbon);
+.chrome > * {
+  pointer-events: auto;
+}
+
+.chrome[data-hidden] {
+  transform: translate3d(0, calc(-1 * var(--header-height) - 1px), 0);
+  transition-timing-function: var(--ease-depart);
+}
+
+/* ---- Header bar: transparent, three columns ------------------------------ */
+.bar {
+  height: var(--header-bar-height);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  padding-inline: calc(var(--gutter) - var(--space-3));
+  pointer-events: none;
+}
+
+.bar > * {
+  pointer-events: auto;
+}
+
+.left {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+}
+
+.right {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
+/* Foreground tones (src/lib/surface/tone.ts). */
+.chrome [data-tone="dark"],
+.chrome [data-tone="assist"] {
+  color: var(--c-black);
+}
+
+.chrome [data-tone="light"] {
+  color: var(--c-chalk);
+}
+
+.item {
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding-inline: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  background: transparent;
+  transition:
+    color var(--dur-feedback) var(--ease-settle),
+    background-color var(--dur-feedback) var(--ease-settle);
+}
+
+.item > span:first-of-type {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Contrast assistance — only over DONKOR Blue, where small text is never
+   allowed: a tight Chalk chip behind the label (no blur, no darkening). */
+.item[data-tone="assist"] {
+  background: var(--c-chalk);
+}
+
+.item:hover,
+.item[aria-current="page"],
+.item[aria-expanded="true"] {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.chrome [data-tone="light"]:focus-visible {
+  outline-color: var(--c-chalk);
+}
+
+.chrome [data-tone="assist"]:focus-visible {
+  outline-color: var(--c-black);
 }
 
 .logoLink {
-  display: block;
-  width: clamp(76px, 60px + 3vw, 112px);
-  min-height: var(--touch-target);
   display: flex;
   align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  /* Confident but controlled scale (Rev 02 §08). */
+  width: clamp(84px, 64px + 4vw, 136px);
+  transition: color var(--dur-feedback) var(--ease-settle);
+}
+
+.logoLink[data-tone="assist"] {
+  background: none;
 }
 
 .logo {
   width: 100%;
 }
 
-.status {
-  justify-self: center;
-  color: var(--c-graphite);
-}
-
-.actions {
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.shop,
-.toggle,
-.bag {
-  min-height: var(--touch-target);
-  min-width: var(--touch-target);
-  padding-inline: var(--space-3);
-  display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-family: var(--font-functional);
-  font-size: var(--fs-small);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  align-items: center;
-}
-
-.toggle {
-  border: var(--rule-width) solid var(--c-carbon);
-  transition:
-    background-color var(--dur-feedback) var(--ease-settle),
-    color var(--dur-feedback) var(--ease-settle);
-}
-
-.toggle[aria-expanded="true"],
-.toggle:hover {
-  background: var(--c-carbon);
-  color: var(--c-chalk);
-}
-
-.toggleLabel {
-  min-width: 3.2em;
-  text-align: left;
-}
-
-.toggleCount {
-  opacity: 0.7;
-}
-
-.shop {
-  text-decoration: none;
-}
-
-.shop:hover,
-.shop[aria-current="page"] {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-.bag[aria-disabled="true"] {
-  color: var(--c-graphite);
-  cursor: not-allowed;
-}
-
-@media (max-width: 767px) {
-  .status,
-  .toggleCount {
-    display: none;
-  }
-}
-
-/* ---- Directory ----------------------------------------------------------- */
-.directory {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-directory);
-  padding: calc(var(--header-height) + var(--space-6)) var(--gutter) var(--space-6);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  background: var(--c-chalk);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-
-  /* Closed state: invisible, unfocusable, revealed top-down when open. */
+/* ---- Index: transparent, over the page ----------------------------------- */
+.index {
+  position: absolute;
+  top: var(--header-height);
+  left: 0;
+  padding: var(--space-3) var(--gutter) var(--space-5);
+  pointer-events: none;
   visibility: hidden;
-  clip-path: inset(0 0 100% 0);
-  transition:
-    clip-path var(--dur-panel) var(--ease-weighted),
-    visibility 0s linear var(--dur-panel);
+  transition: visibility 0s linear var(--dur-panel);
 }
 
-.directory[data-open="true"] {
+.index[data-open] {
   visibility: visible;
-  clip-path: inset(0 0 0 0);
-  transition:
-    clip-path var(--dur-panel) var(--ease-weighted),
-    visibility 0s linear 0s;
-}
-
-@media (min-width: 1024px) {
-  .directory {
-    grid-template-columns: minmax(0, 1fr) minmax(16rem, 22vw);
-    align-items: start;
-  }
-}
-
-.directoryNav {
-  align-self: start;
+  transition: visibility 0s linear 0s;
 }
 
 .list {
-  list-style: none;
+  display: grid;
+  justify-items: start;
+  gap: 0;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--space-1);
+  list-style: none;
 }
 
-/* Controlled chaos (working proposal): each entry is offset by its own
-   indent so the column never reads as a template list. Offsets collapse on
-   narrow screens to preserve legibility. */
 .entry {
-  --indent: 0;
-  padding-left: calc(var(--indent) * 1vw);
   opacity: 0;
-  transform: translateY(0.6em);
+  transform: translate3d(0, 0.5em, 0);
   transition:
-    opacity var(--dur-panel) var(--ease-settle),
-    transform var(--dur-panel) var(--ease-settle);
-  transition-delay: 0ms;
+    opacity var(--dur-feedback) var(--ease-settle),
+    transform var(--dur-feedback) var(--ease-settle);
 }
 
-.entry:nth-child(2) { --indent: 14; }
-.entry:nth-child(3) { --indent: 4; }
-.entry:nth-child(4) { --indent: 10; }
-.entry:nth-child(5) { --indent: 18; }
-.entry:nth-child(6) { --indent: 6; }
-.entry:nth-child(7) { --indent: 2; }
-
-.directory[data-open="true"] .entry {
+.index[data-open] .entry {
   opacity: 1;
   transform: none;
-  transition-delay: calc(120ms + var(--i) * 45ms);
+  transition-duration: var(--dur-panel), var(--dur-panel);
+  transition-delay: calc(var(--i) * 55ms);
+}
+
+.entryLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding-block: 0.04em;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+  text-decoration: none;
+  pointer-events: auto;
+  transition: color var(--dur-feedback) var(--ease-settle);
+}
+
+/* Contrast assistance (Rev 02 §10): a tight knockout in the colour of the
+   surface beneath each entry, so page text behind it never collides with
+   the label. Same colour as the page → invisible on empty areas; no
+   darkening, no blur. Over artwork/media the entry stays clear. */
+.entryLink {
+  margin-left: -0.12em;
+  padding-inline: 0.12em;
+}
+
+.entryLink[data-under="chalk"] { background: var(--c-chalk); }
+.entryLink[data-under="glacier"] { background: var(--c-glacier-blue); }
+.entryLink[data-under="black"] { background: var(--c-black); }
+.entryLink[data-under="blue"] { background: var(--c-donkor-blue); }
+
+.index:not([data-open]) .entryLink {
+  pointer-events: none;
+}
+
+.entryLink:hover,
+.entryLink[aria-current="page"] {
+  text-decoration: underline;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.12em;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .entry,
-  .directory[data-open="true"] .entry {
+  .index[data-open] .entry {
     transform: none;
     transition-delay: 0ms;
-  }
-}
-
-@media (max-width: 1023px) {
-  .entry {
-    padding-left: 0;
-  }
-}
-
-.entryLink {
-  display: grid;
-  grid-template-columns: 2.6rem minmax(0, 1fr);
-  grid-template-areas:
-    "index label"
-    ". annotation";
-  align-items: baseline;
-  column-gap: var(--space-3);
-  width: 100%;
-  text-decoration: none;
-  text-align: left;
-  min-height: var(--touch-target);
-  color: var(--c-carbon);
-}
-
-.entryIndex {
-  grid-area: index;
-  color: var(--c-graphite);
-}
-
-.entryLabel {
-  grid-area: label;
-  /* Width- and height-aware so all seven entries fit a laptop viewport. */
-  font-size: min(clamp(1.75rem, 0.5rem + 4.6vw, 6.25rem), 6.4vh);
-  line-height: 0.95;
-  transition: color var(--dur-feedback) var(--ease-settle),
-    transform var(--dur-panel) var(--ease-weighted);
-}
-
-.entryAnnotation {
-  grid-area: annotation;
-  font-size: min(clamp(1rem, 0.8rem + 1vw, 1.75rem), 2.6vh);
-  color: var(--c-graphite);
-  opacity: 0.85;
-  transition: opacity var(--dur-feedback) var(--ease-settle);
-}
-
-.entryLink:hover .entryLabel,
-.entryLink:focus-visible .entryLabel,
-.entryLink[aria-current="page"] .entryLabel {
-  color: var(--c-donkor-blue);
-}
-
-.entryLink:hover .entryLabel,
-.entryLink:focus-visible .entryLabel {
-  transform: translateX(0.12em);
-}
-
-.entryLink[aria-disabled="true"] {
-  cursor: not-allowed;
-}
-
-.entryLink[aria-disabled="true"] .entryLabel {
-  color: var(--c-graphite);
-}
-
-.preview {
-  display: none;
-}
-
-@media (min-width: 1024px) {
-  .preview {
-    display: block;
-    position: sticky;
-    top: 0;
-    max-width: calc((100vh - var(--header-height) - var(--space-6) * 2) * 0.8);
-    justify-self: end;
-    width: 100%;
   }
 }

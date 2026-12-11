@@ -3,13 +3,13 @@
  * (GSAP timelines, Lenis, cursor physics). Keep both files in sync.
  */
 
+/** Revision 02 palette (D-056). */
 export const colors = {
+  black: "#000000", // Phantom Black
+  chalk: "#F1F0EA",
   donkorBlue: "#0066ED", // final — D-015
   glacierBlue: "#D9EDFF",
-  chalk: "#F1F0EA",
-  carbon: "#181818",
   industrialSilver: "#B5B5B5",
-  graphite: "#333333",
 } as const;
 
 /** Durations in seconds (GSAP convention). Starting values, not final. */

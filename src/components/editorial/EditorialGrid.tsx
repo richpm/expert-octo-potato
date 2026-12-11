@@ -7,7 +7,7 @@
  */
 import { Placeholder } from "@/components/placeholder/Placeholder";
 import { Reveal } from "@/components/motion/Reveal";
-import { mediaLabel, type EditorialEntry } from "@/content/studies";
+import { mediaLabel, type EditorialEntry } from "@/content/archive";
 import styles from "./Editorial.module.css";
 
 export function EditorialGrid({ entries, label }: { entries: EditorialEntry[]; label: string }) {

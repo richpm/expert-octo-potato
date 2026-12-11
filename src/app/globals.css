@@ -67,7 +67,7 @@ body {
 
 /* Selected text is usually small, so it is not set on DONKOR Blue. */
 ::selection {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
 
@@ -78,38 +78,47 @@ body {
 }
 
 [data-surface="blue"] :focus-visible,
-[data-surface="carbon"] :focus-visible {
+[data-surface="black"] :focus-visible,
+[data-surface="media-dark"] :focus-visible {
   outline-color: var(--c-chalk);
 }
 
 /* ---- Typography primitives ------------------------------------------------ */
+/* Revision 02 §05: one family, selected weights. The class names are kept
+   so existing components inherit the new treatment without rewrites:
+   .t-display    → bold, tightly spaced headline (no forced uppercase)
+   .t-editorial  → no italic serif; same family, regular weight
+   .t-annotation → plain small label, not a decorative technical caption */
 .t-display {
-  font-family: var(--font-display);
-  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
-  font-weight: var(--display-wght);
+  font-family: var(--font-primary);
+  font-weight: var(--fw-bold);
   line-height: var(--lh-display);
   letter-spacing: var(--tracking-display);
-  text-transform: uppercase;
+}
+
+.t-name {
+  font-family: var(--font-primary);
+  font-weight: var(--fw-confident);
+  letter-spacing: -0.015em;
 }
 
 .t-editorial {
-  font-family: var(--font-editorial);
-  font-style: italic;
-  font-weight: 400;
+  font-family: var(--font-primary);
+  font-style: normal;
+  font-weight: var(--fw-regular);
   letter-spacing: -0.01em;
-  text-transform: none;
 }
 
 .t-functional {
-  font-family: var(--font-functional);
+  font-family: var(--font-primary);
 }
 
 .t-annotation {
-  font-family: var(--font-technical);
+  font-family: var(--font-primary);
   font-size: var(--fs-annotation);
+  font-weight: var(--fw-medium);
   letter-spacing: var(--tracking-annotation);
-  text-transform: uppercase;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 /* ---- Utilities ------------------------------------------------------------ */
@@ -131,9 +140,8 @@ body {
   left: var(--space-2);
   z-index: calc(var(--z-cursor) + 1);
   padding: var(--space-3) var(--space-4);
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
-  font-family: var(--font-technical);
   font-size: var(--fs-small);
   text-decoration: none;
   transform: translateY(-200%);

@@ -79,7 +79,7 @@
 }
 
 .play:hover {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
 
@@ -92,7 +92,7 @@
 
 .range input {
   width: min(16rem, 52vw);
-  accent-color: var(--c-carbon);
+  accent-color: var(--c-black);
 }
 
 .readout {
@@ -103,5 +103,5 @@
 .note {
   margin-top: var(--space-2);
   text-align: center;
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }

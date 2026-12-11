@@ -1,0 +1,173 @@
+/**
+ * Creative Revision 02 checks (Playwright, pre-installed Chromium).
+ * Requires a running server (`npm run build && npm start`) or BASE_URL.
+ *
+ * Phase 01 — Visual Foundation
+ *  - Palette tokens: Phantom Black #000000; Carbon / Graphite gone.
+ *  - One primary family on every text element.
+ *  - Titles: homepage "DONKOR"; functional "X — DONKOR" elsewhere.
+ *  - Internal themes and removed terms never appear in public text.
+ *  - Header: Index · Shop / logo / Bag (n); transparent; hides on scroll
+ *    down, returns on scroll up; foreground adapts over Phantom Black.
+ *  - Announcement: moves, pause button stops it, static under reduced
+ *    motion, hides with the header.
+ *  - Index: exactly Collection, Shop, Home, Archive, Information.
+ */
+import { createRequire } from "node:module";
+import { mkdirSync } from "node:fs";
+const require = createRequire(import.meta.url);
+const { chromium, devices } = require("playwright");
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const OUT = "review/revision-02";
+mkdirSync(OUT, { recursive: true });
+
+const results = [];
+const pass = (name, ok, detail = "") => {
+  results.push({ name, ok });
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const PUBLIC = ["/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/home", "/archive", "/information", "/checkout"];
+const BANNED = [
+  /against the grain/i, /in plain sight/i, /ordinary things/i, /out of place/i, /experimental design/i,
+  /design studies/i, /\bassembly\b/i, /under the surface/i, /the artwork/i, /\bobjects\b/i,
+  /less is more/i,
+];
+
+const browser = await chromium.launch();
+
+// ---- Tokens, type, titles, language ---------------------------------------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  const tokens = await page.evaluate(() => {
+    const cs = getComputedStyle(document.documentElement);
+    return { black: cs.getPropertyValue("--c-black").trim(), carbon: cs.getPropertyValue("--c-carbon").trim(), graphite: cs.getPropertyValue("--c-graphite").trim() };
+  });
+  pass("Phantom Black token is #000000; Carbon and Graphite removed", tokens.black.toLowerCase() === "#000000" && !tokens.carbon && !tokens.graphite, JSON.stringify(tokens));
+  pass("homepage title is DONKOR", (await page.title()) === "DONKOR");
+
+  const families = new Set();
+  const offenders = [];
+  for (const r of PUBLIC) {
+    await page.goto(BASE + r, { waitUntil: "networkidle" });
+    if (r !== "/") {
+      const t = await page.title();
+      if (!/ — DONKOR$/.test(t)) offenders.push(`title ${r}: ${t}`);
+    }
+    const text = await page.evaluate(() => document.body.innerText);
+    for (const b of BANNED) if (b.test(text)) offenders.push(`${r}: ${b}`);
+    const f = await page.evaluate(() => [...new Set([...document.querySelectorAll("body *")].filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => getComputedStyle(e).fontFamily.split(",")[0].trim()))]);
+    f.forEach((x) => families.add(x));
+    const italic = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => getComputedStyle(e).fontStyle === "italic" && e.textContent.trim()).length);
+    if (italic) offenders.push(`${r}: ${italic} italic elements`);
+  }
+  pass("functional titles, no internal themes or removed terms, no italic", offenders.length === 0, offenders.slice(0, 6).join(" | "));
+  pass("one primary type family", families.size === 1, [...families].join(", "));
+  await ctx.close();
+}
+
+// ---- Header, Index, announcement ------------------------------------------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/shop", { waitUntil: "networkidle" });
+  const layout = await page.evaluate(() => {
+    const bar = document.querySelector("[data-site-chrome] header");
+    const xs = (sel) => document.querySelector(sel).getBoundingClientRect();
+    const w = window.innerWidth;
+    return {
+      bg: getComputedStyle(bar).backgroundColor,
+      index: xs("[data-index-toggle]").left < w / 3,
+      shop: [...bar.querySelectorAll("a")].some((a) => a.textContent.trim() === "Shop" && a.getBoundingClientRect().left < w / 3),
+      logo: Math.abs(xs("[data-logo]").left + xs("[data-logo]").width / 2 - w / 2) < 4,
+      bag: xs("[data-bag-button]").right > (w * 2) / 3,
+      bagText: document.querySelector("[data-bag-button]").textContent.replace(/\s+/g, " ").trim(),
+    };
+  });
+  pass("header: Index · Shop left, logo centred, Bag (n) right", layout.index && layout.shop && layout.logo && layout.bag && /^Bag \(\d+\)/.test(layout.bagText), JSON.stringify(layout));
+  pass("header has no solid background", layout.bg === "rgba(0, 0, 0, 0)", layout.bg);
+
+  const labels = await page.$$eval("nav[aria-label='Index'] a", (as) => as.map((a) => a.textContent.trim()));
+  pass("Index entries: Collection, Shop, Home, Archive, Information", labels.join(",") === "Collection,Shop,Home,Archive,Information", labels.join(","));
+
+  // Announcement moves, pause stops it (pointer kept off the strip, which holds on hover).
+  await page.mouse.move(700, 600);
+  const pos = () => page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector("[data-announcement] ul").parentElement).transform).m41);
+  const a = await pos(); await wait(600); const b = await pos();
+  pass("announcement moves continuously", Math.abs(b - a) > 5, `${a.toFixed(1)} → ${b.toFixed(1)}`);
+  await page.click("[data-announcement-pause]");
+  await page.mouse.move(700, 600);
+  const c = await pos(); await wait(600); const d = await pos();
+  const pressed = await page.getAttribute("[data-announcement-pause]", "aria-pressed");
+  pass("announcement pause button stops it (aria-pressed)", Math.abs(d - c) < 0.5 && pressed === "true", `${c.toFixed(1)} → ${d.toFixed(1)}`);
+
+  // Hide on scroll down, return on scroll up; tone over Phantom Black.
+  await page.mouse.move(700, 600);
+  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 300); await wait(100); }
+  await wait(900);
+  const hidden = await page.evaluate(() => document.querySelector("[data-site-chrome]").getBoundingClientRect().bottom <= 1);
+  await page.mouse.wheel(0, -150); await wait(900);
+  const back = await page.evaluate(() => document.querySelector("[data-site-chrome]").getBoundingClientRect().top >= -1);
+  pass("header (with announcement) hides on scroll down, returns on scroll up", hidden && back);
+
+  await ctx.close();
+}
+
+// ---- Adaptive tone over Phantom Black -----------------------------------
+// No page has Phantom Black content at the top yet (campaign imagery is
+// pending), so a Phantom Black region is placed under the header and the
+// sampler is triggered by a scroll — the same path real content takes.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/shop", { waitUntil: "networkidle" });
+  await page.evaluate(() => {
+    const d = document.createElement("div");
+    d.dataset.surface = "black";
+    d.style.cssText = "position:fixed;inset:0 0 auto 0;height:40vh;background:#000;z-index:1";
+    document.getElementById("main").append(d);
+    window.scrollBy(0, 1);
+  });
+  await wait(600);
+  const tone = await page.evaluate(() => ({ tone: document.querySelector("[data-bag-button]").dataset.tone, color: getComputedStyle(document.querySelector("[data-bag-button]")).color }));
+  pass("header foreground turns Chalk over Phantom Black", tone.tone === "light" && tone.color === "rgb(241, 240, 234)", JSON.stringify(tone));
+  await page.screenshot({ path: `${OUT}/header-over-black.png` });
+  await ctx.close();
+}
+
+// ---- Reduced motion -------------------------------------------------------
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  const st = await page.evaluate(() => ({
+    static: document.querySelector("[data-announcement]").hasAttribute("data-static"),
+    anim: getComputedStyle(document.querySelector("[data-announcement] ul").parentElement).animationName,
+    pause: !!document.querySelector("[data-announcement-pause]"),
+  }));
+  pass("reduced motion: announcement static (no animation, no pause needed)", st.static && st.anim === "none" && !st.pause, JSON.stringify(st));
+  await ctx.close();
+}
+
+// ---- Touch ----------------------------------------------------------------
+{
+  const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.locator("[data-index-toggle]").tap();
+  await wait(700);
+  const open = await page.getAttribute("[data-index-toggle]", "aria-expanded");
+  await page.screenshot({ path: `${OUT}/index-iphone13.png` });
+  await page.locator("nav[aria-label='Index'] a", { hasText: "Home" }).tap();
+  await page.waitForURL("**/home");
+  pass("touch: Index opens by tap and navigates", open === "true" && page.url().endsWith("/home"));
+  await ctx.close();
+}
+
+await browser.close();
+const failed = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - failed}/${results.length} Revision 02 checks passed`);
+process.exit(failed ? 1 : 0);

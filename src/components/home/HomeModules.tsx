@@ -26,28 +26,16 @@ function Entrance({ artwork }: { artwork: ArtworkSlot }) {
         <h1 id="home-title" className={styles.entranceLogo}>
           <Logo label="DONKOR" />
         </h1>
-        <p className={`${styles.entranceLine} t-display`}>
-          <Reveal as="span" variant="mask" className={styles.word}>
-            Against
-          </Reveal>{" "}
-          <Reveal as="span" variant="mask" delay={0.08} className={`${styles.word} ${styles.wordItalic} t-editorial`}>
-            the
-          </Reveal>{" "}
-          <Reveal as="span" variant="mask" delay={0.16} className={`${styles.word} ${styles.wordShift}`}>
-            Grain.
-          </Reveal>
-        </p>
         <nav aria-label="Enter" className={styles.entranceLinks}>
           <Link href="/shop" className={styles.ctaPrimary}>
             Shop
           </Link>
           <Link href="/collection" className={styles.cta}>
-            The Assembly
+            Collection
           </Link>
         </nav>
       </div>
       <Artwork slot={artwork} ratio="3 / 4" className={styles.entranceArtwork} />
-      <p className={`${styles.compositionNote} t-annotation`}>Temporary homepage composition · Phase 02</p>
     </section>
   );
 }
@@ -72,16 +60,9 @@ function Exhibition({ artwork }: { artwork: ArtworkSlot }) {
   return (
     <section aria-labelledby="exhibition-title" className={styles.exhibition}>
       <h2 id="exhibition-title" className="visually-hidden">
-        Against the grain — exhibition
+        Exhibition
       </h2>
       <HorizontalSequence label="Exhibition sequence" trackClassName={styles.exhibitionTrack}>
-        <SequenceItem className={styles.exType}>
-          <p className="t-display">
-            In <span className="t-editorial">Plain</span>
-            <br />
-            Sight.
-          </p>
-        </SequenceItem>
         {jacket && jacket.media.kind === "video" ? (
           <SequenceItem className={styles.exObject}>
             <InViewMedia media={jacket.media} className={styles.exVideo} label={jacket.name} />
@@ -92,20 +73,8 @@ function Exhibition({ artwork }: { artwork: ArtworkSlot }) {
             </Link>
           </SequenceItem>
         ) : null}
-        <SequenceItem className={styles.exType}>
-          <p className={`${styles.exTypeLow} t-display`}>
-            Ordinary <span className="t-editorial">things</span>
-          </p>
-        </SequenceItem>
         <SequenceItem className={styles.exArtwork}>
           <Artwork slot={artwork} ratio="4 / 5" tone="chalk" />
-        </SequenceItem>
-        <SequenceItem className={styles.exType}>
-          <p className="t-display">
-            Out <span className="t-editorial">of</span>
-            <br />
-            Place.
-          </p>
         </SequenceItem>
       </HorizontalSequence>
     </section>
@@ -118,15 +87,13 @@ function CollectionPreview() {
     <section className={styles.collection} aria-labelledby="collection-title">
       <div className={styles.moduleHead}>
         <Reveal as="h2" variant="mask" className={`${styles.moduleTitle} t-display`}>
-          <span id="collection-title">
-            The <span className="t-editorial">Assembly</span>
-          </span>
+          <span id="collection-title">Collection</span>
         </Reveal>
         <Link href="/collection" className={styles.cta}>
-          Enter the Assembly
+          Collection
         </Link>
       </div>
-      <AssemblyLineup products={products} variant="preview" label="The Assembly — preview" />
+      <AssemblyLineup products={products} variant="preview" label="Collection — preview" />
     </section>
   );
 }
@@ -161,22 +128,20 @@ function Material() {
 /* 6 · Objects and Design Studies ------------------------------------------- */
 function ObjectsStudies() {
   const destinations = [
-    { href: "/objects", title: "Objects", note: "Physical objects", ratio: "1 / 1" },
-    { href: "/design-studies", title: "Design Studies", note: "In Development · Experiments", ratio: "3 / 4" },
-    { href: "/archive", title: "Archive", note: "Permanent record", ratio: "4 / 3" },
+    { href: "/home", title: "Home", ratio: "1 / 1" },
+    { href: "/archive", title: "Archive", ratio: "4 / 3" },
   ];
   return (
     <section className={styles.destinations} aria-labelledby="destinations-title">
-      <h2 id="destinations-title" className="t-annotation">
-        06 · Beyond clothing
+      <h2 id="destinations-title" className="visually-hidden">
+        Home and Archive
       </h2>
       <ul role="list" className={styles.destinationList}>
         {destinations.map((d) => (
           <li key={d.href} className={styles.destination}>
             <Link href={d.href} className={styles.destinationLink} data-cursor="open">
-              <Placeholder subject={`${d.title} — image`} reason="Awaiting approved content · Phase 04" ratio={d.ratio} />
+              <Placeholder subject={`${d.title} — image`} reason="Awaiting approved content" ratio={d.ratio} />
               <span className={`${styles.destinationTitle} t-display`}>{d.title}</span>
-              <span className="t-annotation">{d.note}</span>
             </Link>
           </li>
         ))}

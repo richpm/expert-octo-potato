@@ -2,19 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./Editorial.module.css";
 
-/** Shared page frame for editorial destinations. */
+/** Shared page frame for editorial destinations. Title only — no route captions (Rev 02 §05–§06). */
 export function EditorialPage({
-  route,
   title,
-  italic,
   intro,
   crumbs,
   surface = "chalk",
   children,
 }: {
-  route: string;
   title: string;
-  italic?: string;
   intro?: ReactNode;
   crumbs?: { href: string; label: string }[];
   surface?: "chalk" | "glacier";
@@ -30,14 +26,11 @@ export function EditorialPage({
                 <Link href={c.href}>{c.label}</Link>
               </li>
             ))}
-            <li aria-current="page">{title}{italic ? ` ${italic}` : ""}</li>
+            <li aria-current="page">{title}</li>
           </ol>
         </nav>
       )}
-      <p className="t-annotation">{route}</p>
-      <h1 className={styles.pageTitle}>
-        {title} {italic && <span className="t-editorial">{italic}</span>}
-      </h1>
+      <h1 className={`${styles.pageTitle} t-display`}>{title}</h1>
       {intro && <div className={styles.intro}>{intro}</div>}
       {children}
     </div>

@@ -1,20 +1,16 @@
-/* Frame = mark bounding box (1164 × 601) + 5px safe area each side,
-   i.e. a 1174 × 611 window centred on a 1254 × 1254 canvas. */
-.frame {
-  position: relative;
+/* Alpha mask of the logo derivative, filled with currentColor (see Logo.tsx). */
+.mark {
   display: block;
-  aspect-ratio: 1174 / 611;
-  overflow: hidden;
-  mix-blend-mode: multiply;
+  aspect-ratio: var(--logo-ratio);
+  background-color: currentColor;
+  -webkit-mask: var(--logo-src) center / 100% 100% no-repeat;
+  mask: var(--logo-src) center / 100% 100% no-repeat;
+  transition: background-color var(--dur-feedback) var(--ease-settle);
 }
 
-.image {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: calc(100% * 1254 / 1174);
-  max-width: none;
-  height: auto;
-  transform: translate(-50%, -50%);
-  user-select: none;
+@media (forced-colors: active) {
+  .mark {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
 }

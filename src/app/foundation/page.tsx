@@ -118,7 +118,7 @@ export default function FoundationPage() {
             <span className="t-annotation">Chalk · inverts</span>
             <a href="#cursor">Interactive link</a>
           </div>
-          <div className={styles.zone} data-surface="carbon" style={{ background: "var(--c-carbon)", color: "var(--c-chalk)" }}>
+          <div className={styles.zone} data-surface="black" style={{ background: "var(--c-black)", color: "var(--c-chalk)" }}>
             <span className="t-annotation">Carbon · inverts</span>
             <a href="#cursor">Interactive link</a>
           </div>

@@ -17,15 +17,15 @@
 .tab {
   min-height: var(--touch-target);
   padding: 0 var(--space-4);
-  border: 1px solid var(--c-graphite);
+  border: 1px solid var(--c-text-secondary);
   font-size: var(--fs-small);
   transition: background-color var(--dur-feedback) var(--ease-weighted), color var(--dur-feedback) var(--ease-weighted);
 }
 
 .tab[aria-selected="true"] {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
-  border-color: var(--c-carbon);
+  border-color: var(--c-black);
 }
 
 .specimen {
@@ -53,15 +53,15 @@
   inset: 0;
   display: flex;
   align-items: flex-end;
-  border: 1px dashed var(--c-graphite);
+  border: 1px dashed var(--c-text-secondary);
   background-color: var(--c-placeholder-bg);
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--c-carbon) 22%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--c-carbon) 22%, transparent) 1px, transparent 1px),
-    linear-gradient(to right, color-mix(in srgb, var(--c-carbon) 8%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--c-carbon) 8%, transparent) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--c-black) 22%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--c-black) 22%, transparent) 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--c-black) 8%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--c-black) 8%, transparent) 1px, transparent 1px);
   background-size: 10% 10%, 10% 10%, 2% 2%, 2% 2%;
-  color: var(--c-carbon);
+  color: var(--c-black);
 }
 
 .targetLabel {
@@ -83,9 +83,9 @@
   left: 10%;
   right: 10%;
   height: 10px;
-  border-left: 1px solid var(--c-carbon);
-  border-right: 1px solid var(--c-carbon);
-  background: repeating-linear-gradient(to right, var(--c-carbon) 0 1px, transparent 1px 10%);
+  border-left: 1px solid var(--c-black);
+  border-right: 1px solid var(--c-black);
+  background: repeating-linear-gradient(to right, var(--c-black) 0 1px, transparent 1px 10%);
   background-size: 100% 6px;
   background-repeat: no-repeat;
 }
@@ -97,7 +97,7 @@
   border-radius: 50%;
   overflow: hidden;
   translate: -50% -50%;
-  border: 1px solid var(--c-carbon);
+  border: 1px solid var(--c-black);
   box-shadow: 0 0 0 1px var(--c-chalk);
   background: var(--c-placeholder-bg);
   pointer-events: none;
@@ -132,7 +132,7 @@
 .zoom button {
   width: var(--touch-target);
   height: var(--touch-target);
-  border: 1px solid var(--c-graphite);
+  border: 1px solid var(--c-text-secondary);
   font-size: 1.25rem;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .hint {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 @media (forced-colors: active) {

@@ -17,7 +17,7 @@
   top: var(--space-2);
   padding: 2px 6px;
   background: var(--c-chalk);
-  color: var(--c-carbon);
+  color: var(--c-black);
   pointer-events: none;
 }
 
@@ -25,12 +25,12 @@
    caption outside the shape identifies it. */
 .shape {
   height: 100%;
-  border: var(--rule-width) dashed var(--c-graphite);
+  border: var(--rule-width) dashed var(--c-text-secondary);
   background-color: var(--c-placeholder-bg);
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 9px,
-    color-mix(in srgb, var(--c-carbon) 10%, transparent) 9px 10px
+    color-mix(in srgb, var(--c-black) 10%, transparent) 9px 10px
   );
 }
 

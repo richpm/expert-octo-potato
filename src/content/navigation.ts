@@ -1,67 +1,19 @@
 /**
- * Exhibition directory — working navigation (Technical Brief §05).
- * Labels and order are the approved working set; final hierarchy is subject
- * to founder approval. `phase` marks when the destination is built.
+ * Index — site navigation (Creative Revision 02 §10, D-058).
+ * Order and labels are founder-approved. No descriptive annotations:
+ * the destinations are named, not explained (Rev 02 §06).
  */
 
-export type DirectoryEntry = {
+export type IndexEntry = {
   id: string;
   label: string;
   href: string;
-  /** Technical annotation shown beside the entry. */
-  annotation: string;
-  /** Short editorial line for the preview pane. Placeholder copy. */
-  preview: string;
-  phase: "02" | "03" | "04";
 };
 
-export const directory: DirectoryEntry[] = [
-  {
-    id: "collection",
-    label: "Collection",
-    href: "/collection",
-    annotation: "The Assembly",
-    preview: "Rotating figure exhibition",
-    phase: "02",
-  },
-  {
-    id: "shop",
-    label: "Shop",
-    href: "/shop",
-    annotation: "Catalogue",
-    preview: "Proportional product catalogue",
-    phase: "02",
-  },
-  {
-    id: "objects",
-    label: "Objects",
-    href: "/objects",
-    annotation: "Physical objects",
-    preview: "Commercial physical objects",
-    phase: "04",
-  },
-  {
-    id: "design-studies",
-    label: "Design Studies",
-    href: "/design-studies",
-    annotation: "Practice",
-    preview: "In Development · Experiments · Archive",
-    phase: "04",
-  },
-  {
-    id: "archive",
-    label: "Archive",
-    href: "/archive",
-    annotation: "Permanent record",
-    preview: "Previous collections and one-of-one works",
-    phase: "04",
-  },
-  {
-    id: "information",
-    label: "Information",
-    href: "/information",
-    annotation: "Customer",
-    preview: "Brand and customer information",
-    phase: "04",
-  },
+export const indexEntries: IndexEntry[] = [
+  { id: "collection", label: "Collection", href: "/collection" },
+  { id: "shop", label: "Shop", href: "/shop" },
+  { id: "home", label: "Home", href: "/home" },
+  { id: "archive", label: "Archive", href: "/archive" },
+  { id: "information", label: "Information", href: "/information" },
 ];

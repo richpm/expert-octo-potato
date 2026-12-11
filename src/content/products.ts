@@ -61,8 +61,8 @@ const placeholderFigure = (category: string) =>
   ({
     kind: "placeholder",
     status: "placeholder",
-    subject: `Assembly figure — model wearing ${category}`,
-    note: "Awaiting approved miniature model",
+    subject: `Collection model — wearing ${category}`,
+    note: "Awaiting approved model asset",
   }) as const;
 
 export const products: Product[] = [
@@ -77,7 +77,7 @@ export const products: Product[] = [
     price: null,
     availability: { state: "unknown" },
     media: jacketRotation,
-    figure: { ...jacketRotation, note: "Temporary · garment-only rotation · not a final Assembly figure" },
+    figure: { ...jacketRotation, note: "Temporary · garment-only rotation · not a final model" },
     world: jacketWorld,
   },
   {
@@ -169,14 +169,14 @@ export const products: Product[] = [
     slug: "placeholder-08",
     index: 8,
     kind: "placeholder",
-    name: "Physical object",
-    category: "object",
-    categoryLabel: "Object",
+    name: "Home object",
+    category: "home",
+    categoryLabel: "Home",
     measurements: { widthCm: 24, heightCm: 36, source: "demonstration" },
     price: null,
     availability: { state: "available", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "Physical object" },
-    figure: placeholderFigure("object"),
+    media: { kind: "placeholder", status: "placeholder", subject: "Home object" },
+    figure: placeholderFigure("home"),
     world: placeholderWorld,
   },
 ];

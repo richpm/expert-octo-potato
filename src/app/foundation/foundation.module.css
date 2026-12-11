@@ -34,7 +34,7 @@
 }
 
 .h2 {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
   padding-bottom: var(--space-2);
   border-bottom: var(--rule-width) solid var(--c-rule);
 }
@@ -50,7 +50,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
   gap: 0;
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
 }
 
 .swatch {
@@ -65,7 +65,7 @@
   display: block;
   height: 8rem;
   margin-bottom: var(--space-3);
-  border-bottom: var(--rule-width) solid var(--c-carbon);
+  border-bottom: var(--rule-width) solid var(--c-black);
 }
 
 .swatch > :not(.chip) {
@@ -103,7 +103,7 @@
 
 .dualityGlacier {
   background: var(--c-glacier-blue);
-  color: var(--c-carbon);
+  color: var(--c-black);
   justify-content: flex-end;
   font-size: calc(var(--fs-h3) * 1.2);
 }
@@ -184,13 +184,13 @@
   justify-self: start;
   min-height: var(--touch-target);
   padding-inline: var(--space-5);
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
   font-size: var(--fs-small);
   font-weight: 500;
 }
 
 .button[aria-pressed="true"] {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
 
@@ -215,7 +215,7 @@
   display: block;
   width: 3rem;
   height: 3rem;
-  background: var(--c-carbon);
+  background: var(--c-black);
 }
 
 /* ---- Cursor ---- */
@@ -231,7 +231,7 @@
   gap: var(--space-4);
   min-height: 12rem;
   padding: var(--space-4);
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
 }
 
 .zone a {
@@ -266,7 +266,7 @@
 .input {
   min-height: var(--touch-target);
   padding-inline: var(--space-3);
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
   border-radius: 0;
   background: transparent;
 }
@@ -282,7 +282,7 @@
   align-items: flex-end;
   min-height: 7rem;
   padding: var(--space-3);
-  border: var(--rule-width) dashed var(--c-graphite);
+  border: var(--rule-width) dashed var(--c-text-secondary);
 }
 
 /* ---- Horizontal sequence ---- */

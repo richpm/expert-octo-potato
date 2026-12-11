@@ -39,7 +39,7 @@ type Props = {
   label?: string;
 };
 
-export function AssemblyLineup({ products, variant = "exhibition", label = "The Assembly — collection lineup" }: Props) {
+export function AssemblyLineup({ products, variant = "exhibition", label = "Collection lineup" }: Props) {
   const { reducedMotion } = useMotion();
   const coarse = useMediaQuery("(hover: none), (pointer: coarse)");
   const [selected, setSelected] = useState<number | null>(null);

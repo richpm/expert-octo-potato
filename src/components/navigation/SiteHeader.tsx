@@ -1,79 +1,139 @@
 "use client";
 
 /**
- * Site header + exhibition directory (Technical Brief §05).
+ * Top chrome — announcement strip, transparent header bar and Index
+ * (Creative Revision 02 §08–§10, D-058).
  *
- * Accessibility
- * - Toggle: <button aria-expanded aria-controls>.
- * - Open directory is a modal region: page content behind it is made
- *   `inert`, scroll is locked, focus moves to the first entry.
- * - Escape closes and returns focus to the toggle.
- * - ArrowUp/ArrowDown/Home/End move between entries.
- * - Fully functional with animation disabled (reduced motion collapses all
- *   durations to 0 via tokens; visibility is never animation-dependent).
+ * Header: left Index · Shop, centre logo, right Bag (n). No solid
+ * background: each item samples the surface beneath it and sets its own
+ * foreground tone (src/lib/surface/tone.ts). It slides away while scrolling
+ * down and returns on scrolling up; the announcement strip moves with it.
+ * It never hides while the Index is open, while focus is inside it, or near
+ * the top of the page.
+ *
+ * Index: a disclosure, not a modal. Entries appear directly over the page —
+ * no overlay, no darkening, no blur, no scroll lock — so the artwork behind
+ * stays visible and moving. Entries are staggered in and take their tone
+ * from what is behind each of them. Closes on Escape (focus returns to the
+ * toggle), outside pointer interaction, focus leaving it, or navigation.
+ * ArrowUp/ArrowDown/Home/End move between entries.
  */
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { directory } from "@/content/navigation";
-import { useMotion } from "@/lib/motion/MotionProvider";
+import { indexEntries } from "@/content/navigation";
 import { bagUi, itemCount, useBag } from "@/lib/bag/store";
+import { updateTones } from "@/lib/surface/tone";
 import { Logo } from "@/components/brand/Logo";
-import { Placeholder } from "@/components/placeholder/Placeholder";
+import { Announcement } from "./Announcement";
 import styles from "./SiteHeader.module.css";
+
+const HIDE_AFTER_PX = 120;
+const SCROLL_DELTA_PX = 6;
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [activeId, setActiveId] = useState(directory[0].id);
+  const [hidden, setHidden] = useState(false);
   const pathname = usePathname();
-  const panelId = useId();
+  const indexId = useId();
+  const chromeRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
-  const { lockScroll } = useMotion();
+  const navRef = useRef<HTMLElement>(null);
   const count = itemCount(useBag());
 
-  const close = useCallback((restoreFocus = true) => {
+  const close = useCallback((restoreFocus: boolean) => {
     setOpen(false);
     if (restoreFocus) toggleRef.current?.focus();
   }, []);
 
-  // Close on navigation.
+  // ---- Adaptive tone: sample on scroll/resize/route/open, one rAF per frame.
+  const frame = useRef(0);
+  const sample = useCallback(() => {
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      const roots = [chromeRef.current].filter(Boolean) as Element[];
+      updateTones(roots);
+    });
+  }, []);
+
+  useEffect(() => {
+    sample();
+    // Re-sample after route content and media have laid out.
+    const t = window.setTimeout(sample, 250);
+    return () => window.clearTimeout(t);
+  }, [pathname, open, hidden, sample]);
+
+  // ---- Hide on scroll down, return on scroll up.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - last;
+      if (Math.abs(delta) >= SCROLL_DELTA_PX) {
+        // Keyboard users keep the header while they are in it.
+        const holding = !!chromeRef.current?.querySelector(":focus-visible");
+        if (y < HIDE_AFTER_PX || delta < 0) setHidden(false);
+        else if (!holding) setHidden(true);
+        last = y;
+      }
+      sample();
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", sample);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", sample);
+      if (frame.current) cancelAnimationFrame(frame.current);
+      frame.current = 0;
+    };
+  }, [sample]);
+
+  // Close the Index and show the header on navigation.
   useEffect(() => {
     setOpen(false);
+    setHidden(false);
   }, [pathname]);
 
-  // Modal side effects.
+  // Keep the header visible while the Index is open.
   useEffect(() => {
-    const main = document.getElementById("main");
-    const footer = document.getElementById("site-footer");
-    if (open) {
-      main?.setAttribute("inert", "");
-      footer?.setAttribute("inert", "");
-      lockScroll(true);
-      // Focus the first entry after the panel becomes visible.
-      requestAnimationFrame(() => listRef.current?.querySelector<HTMLElement>("a, button")?.focus());
-    } else {
-      main?.removeAttribute("inert");
-      footer?.removeAttribute("inert");
-      lockScroll(false);
-    }
-  }, [open, lockScroll]);
+    if (open) setHidden(false);
+  }, [open]);
 
+  // ---- Index: focus, Escape, outside interaction.
   useEffect(() => {
     if (!open) return;
+    requestAnimationFrame(() => navRef.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true }));
+
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        close();
+        close(true);
       }
     };
+    const onPointer = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (navRef.current?.contains(t) || toggleRef.current?.contains(t)) return;
+      close(false);
+    };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
   }, [open, close]);
 
+  const onIndexBlur = (e: React.FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (!next) return; // focus went to the page body (e.g. a click) — handled by pointerdown
+    if (navRef.current?.contains(next) || toggleRef.current?.contains(next)) return;
+    setOpen(false);
+  };
+
   const onListKeyDown = (e: KeyboardEvent<HTMLUListElement>) => {
-    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("a, button"));
+    const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("a"));
     const i = items.indexOf(document.activeElement as HTMLElement);
     let next = -1;
     if (e.key === "ArrowDown") next = (i + 1) % items.length;
@@ -86,112 +146,88 @@ export function SiteHeader() {
     }
   };
 
-  const active = directory.find((d) => d.id === activeId) ?? directory[0];
-
   return (
-    <>
-      <header className={styles.header} data-surface="chalk" data-open={open}>
-        <Link href="/" className={styles.logoLink} aria-label="DONKOR — home">
-          <Logo className={styles.logo} label="" />
-        </Link>
+    <div
+      ref={chromeRef}
+      className={styles.chrome}
+      data-hidden={hidden || undefined}
+      data-open={open || undefined}
+      data-site-chrome
+      onFocus={() => setHidden(false)}
+    >
+      <Announcement />
 
-        <span className={`${styles.status} t-annotation`} aria-hidden="true">
-          Prototype V.01
-        </span>
-
-        <div className={styles.actions}>
-          <Link href="/shop" className={styles.shop} aria-current={pathname === "/shop" ? "page" : undefined}>
-            Shop
-          </Link>
+      <header className={styles.bar}>
+        <div className={styles.left}>
           <button
             ref={toggleRef}
             type="button"
-            className={styles.toggle}
+            className={styles.item}
             aria-expanded={open}
-            aria-controls={panelId}
-            onClick={() => (open ? close() : setOpen(true))}
-            data-cursor={open ? "close" : "open"}
+            aria-controls={indexId}
+            onClick={() => (open ? close(false) : setOpen(true))}
+            data-tone-probe
+            data-index-toggle
           >
-            <span className={styles.toggleLabel}>{open ? "Close" : "Index"}</span>
-            <span className={`${styles.toggleCount} t-annotation`} aria-hidden="true">
-              01—07
-            </span>
+            Index
           </button>
+          <Link
+            href="/shop"
+            className={styles.item}
+            aria-current={pathname === "/shop" ? "page" : undefined}
+            data-tone-probe
+          >
+            Shop
+          </Link>
+        </div>
+
+        <Link href="/" className={styles.logoLink} aria-label="DONKOR — home" data-tone-probe>
+          <Logo className={styles.logo} label="" />
+        </Link>
+
+        <div className={styles.right}>
           <button
             type="button"
-            className={styles.bag}
+            className={styles.item}
             aria-haspopup="dialog"
             onClick={bagUi.open}
             data-bag-button
+            data-tone-probe
           >
-            Bag <span className="t-annotation" data-bag-count>({count})</span>
+            Bag <span data-bag-count>({count})</span>
             <span className="visually-hidden"> {count === 1 ? "item" : "items"}</span>
           </button>
         </div>
       </header>
 
-      <div
-        id={panelId}
-        className={styles.directory}
-        data-open={open}
-        data-surface="chalk"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Site directory"
-        data-lenis-prevent
+      <nav
+        ref={navRef}
+        id={indexId}
+        className={styles.index}
+        aria-label="Index"
+        data-open={open || undefined}
+        onBlur={onIndexBlur}
       >
-        <nav aria-label="Primary" className={styles.directoryNav}>
-          <ul ref={listRef} role="list" className={styles.list} onKeyDown={onListKeyDown}>
-            {directory.map((entry, i) => {
-              const current = pathname === entry.href || pathname?.startsWith(`${entry.href}/`);
-              return (
-                <li key={entry.id} className={styles.entry} style={{ "--i": i } as CSSProperties}>
-                  <Link
-                    href={entry.href}
-                    className={styles.entryLink}
-                    aria-current={current ? "page" : undefined}
-                    onMouseEnter={() => setActiveId(entry.id)}
-                    onFocus={() => setActiveId(entry.id)}
-                    onClick={() => close(false)}
-                    data-cursor="open"
-                  >
-                    <span className={`${styles.entryIndex} t-annotation`}>{String(i + 1).padStart(2, "0")}</span>
-                    <span className={`${styles.entryLabel} t-display`}>{entry.label}</span>
-                    <span className={`${styles.entryAnnotation} t-editorial`}>{entry.annotation}</span>
-                  </Link>
-                </li>
-              );
-            })}
-            <li className={styles.entry} style={{ "--i": directory.length } as CSSProperties}>
-              <button
-                type="button"
-                className={styles.entryLink}
-                aria-haspopup="dialog"
-                onFocus={() => setActiveId("bag")}
-                onMouseEnter={() => setActiveId("bag")}
-                onClick={() => {
-                  close(false);
-                  // After the directory has released scroll and inert.
-                  requestAnimationFrame(() => bagUi.open());
-                }}
-              >
-                <span className={`${styles.entryIndex} t-annotation`}>07</span>
-                <span className={`${styles.entryLabel} t-display`}>Bag</span>
-                <span className={`${styles.entryAnnotation} t-editorial`}>({count})</span>
-              </button>
-            </li>
-          </ul>
-        </nav>
-
-        <aside className={styles.preview} aria-hidden="true">
-          <Placeholder
-            subject={activeId === "bag" ? "Bag" : `${active.label} — editorial preview`}
-            reason={activeId === "bag" ? "Prototype shopping bag" : `Preview imagery not yet approved · ${active.preview}`}
-            ratio="4 / 5"
-            tone="glacier"
-          />
-        </aside>
-      </div>
-    </>
+        <ul role="list" className={styles.list} onKeyDown={onListKeyDown}>
+          {indexEntries.map((entry, i) => {
+            const current = pathname === entry.href || pathname?.startsWith(`${entry.href}/`);
+            return (
+              <li key={entry.id} className={styles.entry} style={{ "--i": i } as CSSProperties}>
+                <Link
+                  href={entry.href}
+                  className={`${styles.entryLink} t-display`}
+                  aria-current={current ? "page" : undefined}
+                  onClick={() => close(false)}
+                  tabIndex={open ? undefined : -1}
+                  data-tone-probe
+                >
+                  {entry.label}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </div>
   );
 }

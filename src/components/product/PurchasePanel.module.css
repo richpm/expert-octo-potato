@@ -9,8 +9,8 @@
   right: 0;
   bottom: 0;
   background: var(--c-chalk);
-  color: var(--c-carbon);
-  border-top: 1px solid var(--c-carbon);
+  color: var(--c-black);
+  border-top: 1px solid var(--c-black);
   padding: var(--space-3) var(--gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
 }
 
@@ -60,7 +60,7 @@
   flex: none;
   min-height: var(--touch-target);
   padding: 0 var(--space-4);
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
   font-size: var(--fs-small);
 }
@@ -121,15 +121,15 @@
   min-width: var(--touch-target);
   min-height: var(--touch-target);
   padding: 0 var(--space-2);
-  border: 1px solid var(--c-graphite);
+  border: 1px solid var(--c-text-secondary);
   font-size: var(--fs-small);
   transition: background-color var(--dur-feedback) var(--ease-weighted), color var(--dur-feedback) var(--ease-weighted);
 }
 
 .size input:checked + span {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
-  border-color: var(--c-carbon);
+  border-color: var(--c-black);
 }
 
 .size input:focus-visible + span {
@@ -147,21 +147,20 @@
 
 .add {
   min-height: 3rem;
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
   font-size: var(--fs-small);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
   transition: background-color var(--dur-feedback) var(--ease-weighted);
 }
 
 .add:hover:not(:disabled) {
-  background: var(--c-graphite);
+  background: var(--c-text-secondary);
 }
 
 .add:disabled {
   background: var(--c-industrial-silver);
-  color: var(--c-carbon);
+  color: var(--c-black);
   cursor: not-allowed;
 }
 
@@ -180,7 +179,7 @@
     right: var(--gutter);
     bottom: var(--gutter);
     width: var(--purchase-panel-width);
-    border: 1px solid var(--c-carbon);
+    border: 1px solid var(--c-black);
     padding: var(--space-4);
   }
 

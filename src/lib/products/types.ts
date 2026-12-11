@@ -131,7 +131,7 @@ export type Category =
   | "trousers"
   | "hat"
   | "belt"
-  | "object";
+  | "home";
 
 export type Product = {
   slug: string;

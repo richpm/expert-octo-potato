@@ -48,12 +48,12 @@
   display: block;
   width: calc(10 * var(--cm));
   height: 8px;
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
   border-top: 0;
 }
 
 .notice {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 .catalogue {

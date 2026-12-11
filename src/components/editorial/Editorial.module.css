@@ -20,7 +20,7 @@
 .crumbs li + li::before {
   content: "/";
   margin-right: var(--space-2);
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 .crumbs a {
@@ -29,22 +29,9 @@
 }
 
 .pageTitle {
-  margin: var(--space-3) 0 var(--space-6);
-  font-family: var(--font-display);
-  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
-  font-weight: var(--display-wght);
-  font-size: var(--fs-h1);
-  line-height: 0.9;
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-7);
+  font-size: var(--fs-h2);
   overflow-wrap: anywhere;
-}
-
-.pageTitle :global(.t-editorial) {
-  text-transform: none;
-  font-weight: 400;
-  font-variation-settings: normal;
-  letter-spacing: 0;
 }
 
 .intro {
@@ -98,7 +85,7 @@
 }
 
 .description {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
   font-size: var(--fs-small);
 }
 
@@ -107,11 +94,11 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--c-carbon);
+  border-top: 1px solid var(--c-black);
 }
 
 .division {
-  border-bottom: 1px solid var(--c-carbon);
+  border-bottom: 1px solid var(--c-black);
 }
 
 .divisionLink {
@@ -137,16 +124,14 @@
 
 .divisionLabel {
   font-family: var(--font-display);
-  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
-  font-weight: var(--display-wght);
+  font-weight: var(--fw-bold);
   font-size: var(--fs-h2);
   line-height: 0.95;
-  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
 .divisionDesc {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 /* ---------- Generic sections (Information, Archive groups) ---------- */
@@ -169,7 +154,7 @@
   gap: var(--space-3) var(--space-6);
   margin-top: var(--space-9);
   padding-top: var(--space-5);
-  border-top: 1px solid var(--c-carbon);
+  border-top: 1px solid var(--c-black);
 }
 
 .related a {

@@ -1,5 +1,5 @@
 .bag {
-  color: var(--c-carbon);
+  color: var(--c-black);
 }
 
 .empty {
@@ -25,7 +25,7 @@
   display: grid;
   gap: var(--space-2);
   padding-block: var(--space-4);
-  border-bottom: 1px solid color-mix(in srgb, var(--c-carbon) 25%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-black) 25%, transparent);
 }
 
 .line:first-child {
@@ -58,7 +58,7 @@
 .qty {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--c-carbon);
+  border: 1px solid var(--c-black);
 }
 
 .qty button {
@@ -86,7 +86,7 @@
 
 .note {
   margin-top: var(--space-5);
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 .foot {
@@ -117,16 +117,15 @@
 
 .checkout {
   text-decoration: none;
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
-  text-transform: uppercase;
   transition: background-color var(--dur-feedback) var(--ease-weighted);
 }
 
 .checkout:hover {
-  background: var(--c-graphite);
+  background: var(--c-text-secondary);
 }
 
 .continue {
-  border: 1px solid var(--c-carbon);
+  border: 1px solid var(--c-black);
 }

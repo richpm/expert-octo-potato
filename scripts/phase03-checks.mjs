@@ -249,15 +249,16 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   const closed = await page.evaluate(() => ({ open: !!document.querySelector("dialog[open]"), focus: document.activeElement?.textContent }));
   pass("Escape closes the size guide and returns focus", !closed.open && closed.focus === "Size guide", closed.focus);
 
-  // Directory sits above the floating panel.
-  await page.locator("header button[aria-controls]").click();
+  // Revision 02: the transparent Index opens beside the floating panel and
+  // never covers it; both stay usable.
+  await page.locator("[data-index-toggle]").click();
   await wait(700);
-  const top = await page.evaluate(() => {
-    const r = document.querySelector("[data-purchase-panel]").getBoundingClientRect();
-    const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-    return !document.querySelector("[data-purchase-panel]").contains(el);
+  const clear = await page.evaluate(() => {
+    const p = document.querySelector("[data-purchase-panel]").getBoundingClientRect();
+    const links = [...document.querySelectorAll("nav[aria-label='Index'] a")].map((a) => a.getBoundingClientRect());
+    return links.every((l) => l.right <= p.left || l.left >= p.right || l.bottom <= p.top || l.top >= p.bottom);
   });
-  pass("directory overlays the purchase panel", top);
+  pass("Index does not cover the purchase panel", clear);
   await page.keyboard.press("Escape");
 
   await page.goto(`${BASE}/product/placeholder-03`, { waitUntil: "networkidle" });

@@ -1,36 +1,37 @@
 /* ==========================================================================
-   DONKOR — Design Tokens (Phase 01)
+   DONKOR — Design Tokens (Creative Revision 02)
    Single source of truth for colour, typography, spacing, layering,
    motion and responsive behaviour. Mirrored for JS in src/lib/tokens.ts.
 
-   Colour values are the approved palette (Technical Brief §03).
+   Palette: Creative Revision 02 §04 (D-056). Phantom Black replaces Carbon;
+   Graphite is no longer part of the palette.
    DONKOR Blue #0066ED is FINAL and authoritative (founder decision D-015).
    ========================================================================== */
 
 :root {
   /* ---- Colour: approved palette ---------------------------------------- */
-  --c-donkor-blue: #0066ed;     /* Expression — final (D-015) */
-  --c-glacier-blue: #d9edff;    /* Stillness */
-  --c-chalk: #f1f0ea;
-  --c-carbon: #181818;
-  --c-industrial-silver: #b5b5b5;
-  --c-graphite: #333333;
+  --c-black: #000000;           /* Phantom Black — primary dark (D-056) */
+  --c-chalk: #f1f0ea;           /* primary light */
+  --c-donkor-blue: #0066ed;     /* selective accent — final (D-015) */
+  --c-glacier-blue: #d9edff;    /* product environments, transitions */
+  --c-industrial-silver: #b5b5b5; /* supporting */
 
   /* ---- Colour: semantic roles ------------------------------------------ */
-  /* Contrast ratios (WCAG): carbon/chalk 15.55 · graphite/chalk 11.07 ·
-     carbon/glacier 14.80 · blue/chalk 4.46 · blue/glacier 4.25 ·
-     blue/carbon 3.49.
+  /* Contrast ratios (WCAG): black/chalk 18.1 · black/glacier 17.3 ·
+     silver/black 10.3 · blue/chalk 4.46 · blue/glacier 4.25 · blue/black 4.12.
      DONKOR Blue is NOT small-text-safe against any palette colour (AA needs
      4.5). Use it for large text (≥24px, or ≥18.66px bold; AA-large 3.0),
      surfaces, focus rings and other non-text UI (3.0). Never set small
      functional text in or on DONKOR Blue.
      Industrial Silver is NOT text-safe on Chalk/Glacier (≤1.8) — rules,
-     borders and disabled states only. Silver on Carbon (8.66) is text-safe. */
+     borders and disabled states only. Silver on Black is text-safe.
+     There is no grey text on light surfaces: hierarchy comes from size and
+     weight, not from tint. */
   --c-surface: var(--c-chalk);
   --c-surface-still: var(--c-glacier-blue);
-  --c-surface-inverse: var(--c-carbon);
-  --c-text: var(--c-carbon);
-  --c-text-secondary: var(--c-graphite);
+  --c-surface-inverse: var(--c-black);
+  --c-text: var(--c-black);
+  --c-text-secondary: var(--c-black);
   --c-text-inverse: var(--c-chalk);
   --c-text-inverse-secondary: var(--c-industrial-silver);
   --c-rule: var(--c-industrial-silver);
@@ -38,42 +39,38 @@
   --c-focus: var(--c-donkor-blue);
   --c-placeholder-bg: #e4e3dc;  /* derived tint of Chalk for placeholder blocks only */
 
-  /* ---- Typography: families ---------------------------------------------
-     SUBSTITUTES — not final. Approved direction (licensing pending):
-       display    → Monument Extended   (sub: Archivo, wdth 125)
-       editorial  → Editorial New Italic (sub: Instrument Serif Italic)
-       functional → Neue Montreal        (sub: Inter Tight)
-       technical  → monospace            (sub: JetBrains Mono)
-     See docs/decision-log.md D-003. Families are injected by next/font as
-     --font-*-face; swap files in src/app/fonts.ts when licences arrive. */
-  --font-display: var(--font-display-face), "Arial Black", system-ui, sans-serif;
-  --font-editorial: var(--font-editorial-face), "Times New Roman", serif;
-  --font-functional: var(--font-functional-face), "Helvetica Neue", Arial, sans-serif;
-  --font-technical: var(--font-technical-face), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* ---- Typography (Revision 02 §05 — "Confident") ---------------------
+     ONE primary family. Approved direction: Neue Haas Grotesk (preferred),
+     Suisse Int'l, Neue Montreal. Not licensed here, so the documented
+     substitute is Inter Tight (OFL-1.1, self-hosted) — D-057.
+     The four role variables are kept so components need no change when the
+     licensed family arrives; all four resolve to the same face. */
+  --font-primary: var(--font-primary-face), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: var(--font-primary);
+  --font-editorial: var(--font-primary);
+  --font-functional: var(--font-primary);
+  --font-technical: var(--font-primary);
 
-  /* Display width/weight. Applied via font-variation-settings so the
-     substitute behaves like an extended face. */
-  --display-wdth: 125;
-  --display-wght: 800;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-confident: 600;   /* product names */
+  --fw-bold: 700;        /* headlines */
 
-  /* ---- Typography: scale (fluid) ---------------------------------------- */
-  /* Display sizes are capped on narrow screens so the longest single words
-     in use (e.g. EXPERIMENTAL ≈ 10em wide at wdth 125) never overflow a
-     375px viewport. */
-  --fs-annotation: 0.6875rem;                               /* 11px mono */
+  /* Moderate, not oversized. */
+  --fs-annotation: 0.75rem;                                 /* 12px label */
   --fs-small: 0.8125rem;                                    /* 13px */
   --fs-body: 1rem;                                          /* 16px */
-  --fs-lead: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
-  --fs-h3: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
-  --fs-h2: clamp(1.75rem, 0.5rem + 5vw, 4.5rem);
-  --fs-h1: clamp(1.75rem, 0.25rem + 8vw, 8rem);
-  --fs-monument: clamp(3rem, 0.5rem + 13vw, 16rem);          /* oversized */
+  --fs-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --fs-h3: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
+  --fs-h2: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
+  --fs-h1: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  --fs-monument: clamp(2.75rem, 1.5rem + 5.5vw, 7rem);
 
-  --lh-tight: 0.86;
-  --lh-display: 0.92;
-  --lh-body: 1.5;
-  --tracking-display: -0.02em;
-  --tracking-annotation: 0.06em;
+  --lh-tight: 0.92;
+  --lh-display: 0.98;
+  --lh-body: 1.45;
+  --tracking-display: -0.035em;
+  --tracking-annotation: 0.01em;
 
   /* ---- Spacing (fluid, 4px base) ---------------------------------------- */
   --space-1: 0.25rem;
@@ -86,7 +83,11 @@
   --space-8: clamp(4rem, 3rem + 4vw, 7rem);
   --space-9: clamp(6rem, 4rem + 8vw, 12rem);
   --gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
-  --header-height: clamp(3.5rem, 3rem + 1.5vw, 4.5rem);
+  /* Top chrome = announcement strip + transparent header bar (Rev 02 §08–§09).
+     --header-height is the TOTAL so existing page offsets stay correct. */
+  --announcement-height: 1.75rem;
+  --header-bar-height: clamp(3.25rem, 2.9rem + 1.2vw, 4.25rem);
+  --header-height: calc(var(--announcement-height) + var(--header-bar-height));
   --purchase-panel-width: 18.5rem;  /* floating purchase panel (≥1024px) */
   --purchase-bar-height: 4.5rem;    /* collapsed mobile purchase bar */
   --content-max: 120rem;

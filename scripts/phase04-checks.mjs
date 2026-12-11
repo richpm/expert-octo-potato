@@ -18,7 +18,7 @@ const pass = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const ROUTES = ["/design-studies", "/design-studies/in-development", "/design-studies/experiments", "/archive", "/objects", "/information", "/checkout"];
+const ROUTES = ["/archive", "/home", "/information", "/checkout"];
 const JACKET = `${BASE}/product/jacket-001`;
 const browser = await chromium.launch();
 
@@ -58,7 +58,7 @@ async function addJacket(page, size) {
   await page.setViewportSize({ width: 1440, height: 900 });
   let unlabelled = 0;
   let total = 0;
-  for (const r of ["/design-studies/in-development", "/design-studies/experiments", "/archive"]) {
+  for (const r of ["/archive"]) {
     await page.goto(BASE + r, { waitUntil: "networkidle" });
     const res = await page.$$eval("[data-editorial-entry]", (els) =>
       els.map((e) => /placeholder/i.test(e.textContent) && e.textContent.includes("Awaiting founder-approved content")),
@@ -68,21 +68,22 @@ async function addJacket(page, size) {
   }
   pass("every editorial entry is a labelled placeholder (no invented work)", total > 0 && unlabelled === 0, `${total} entries`);
 
-  // Archive: one destination, several paths.
+  // Archive: reachable from footer and Index (Revision 02).
   const paths = [];
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   paths.push(await page.locator("#site-footer a[href='/archive']").count());
-  paths.push(await page.locator("[role=dialog] a[href='/archive']").count());
-  await page.goto(`${BASE}/design-studies`, { waitUntil: "networkidle" });
-  paths.push(await page.locator("main a[href='/archive']").count());
-  await page.goto(`${BASE}/design-studies/experiments`, { waitUntil: "networkidle" });
-  paths.push(await page.locator("main a[href='/archive']").count());
-  pass("Archive reachable from footer, directory, Design Studies and divisions", paths.every((n) => n >= 1), paths.join(","));
+  paths.push(await page.locator("nav[aria-label='Index'] a[href='/archive']").count());
+  pass("Archive reachable from footer and Index", paths.every((n) => n >= 1), paths.join(","));
 
-  await page.goto(`${BASE}/objects`, { waitUntil: "networkidle" });
+  // Revision 02: Design Studies removed, Objects renamed Home (redirects).
+  for (const [from, to] of [["/design-studies", "/archive"], ["/design-studies/experiments", "/archive"], ["/objects", "/home"]]) {
+    await page.goto(`${BASE}${from}`, { waitUntil: "networkidle" });
+    pass(`${from} redirects to ${to}`, new URL(page.url()).pathname === to);
+  }
+  await page.goto(`${BASE}/home`, { waitUntil: "networkidle" });
   const objs = await page.$$eval("[data-category]", (els) => els.map((e) => e.dataset.category));
-  pass("Objects lists only object products", objs.length > 0 && objs.every((c) => c === "object"), objs.join(","));
-  await page.screenshot({ path: `${OUT}/objects.png` });
+  pass("Home lists only Home products", objs.length > 0 && objs.every((c) => c === "home"), objs.join(","));
+  await page.screenshot({ path: `${OUT}/home.png` });
   await ctx.close();
 }
 
@@ -142,12 +143,10 @@ async function addJacket(page, size) {
   const after = await page.evaluate(() => ({ open: !!document.querySelector("dialog[open]"), focus: document.activeElement?.hasAttribute("data-bag-button") }));
   pass("Escape closes the bag and returns focus to the Bag button", !after.open && after.focus);
 
-  // Directory entry opens the bag.
-  await page.locator("header button[aria-controls]").click();
-  await wait(700);
-  await page.locator("[role=dialog] button", { hasText: "Bag" }).click();
+  // Header Bag button opens the bag (Revision 02: Bag lives in the header, not the Index).
+  await page.locator("[data-bag-button]").click();
   await wait(800);
-  pass("directory Bag entry opens the bag", await page.evaluate(() => !!document.querySelector("dialog[open]")));
+  pass("header Bag button opens the bag", await page.evaluate(() => !!document.querySelector("dialog[open]")));
   await page.getByRole("button", { name: "Continue exploring" }).click();
   await wait(700);
   pass("'Continue exploring' keeps the visitor on the page", page.url() === JACKET && !(await page.evaluate(() => !!document.querySelector("dialog[open]"))));

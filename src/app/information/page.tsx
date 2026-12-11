@@ -10,9 +10,9 @@ export const metadata: Metadata = { title: "Information" };
 const TBC = "To be confirmed by DONKOR.";
 
 /**
- * Information. DONKOR does not explain its philosophy — the approved phrases
- * stand alone. Service information is not yet supplied and stays visibly
- * unconfirmed; the prototype's own behaviour is stated factually.
+ * Information — functional only. The internal themes are never displayed
+ * (Rev 02 §03, §06). Service information is not yet supplied and stays
+ * visibly unconfirmed; the prototype's own behaviour is stated factually.
  */
 export default function InformationPage() {
   const groups: { id: string; title: string; rows: [string, string][] }[] = [
@@ -31,7 +31,7 @@ export default function InformationPage() {
       id: "prototype",
       title: "About this prototype",
       rows: [
-        ["Status", "Independent prototype V.01. Not the live DONKOR website and not for public release."],
+        ["Status", "Independent prototype (Creative Revision 02). Not the live DONKOR website and not for public release."],
         ["Purchasing", "No real transactions. Checkout is simulated, collects no payment details and places no order."],
         ["Your data", "Only the shopping bag is saved, in this browser's local storage. Nothing is sent to a server."],
         ["Content", "Placeholders are marked. Measurements and sizes labelled “demonstration” are not product data."],
@@ -48,14 +48,7 @@ export default function InformationPage() {
   ];
 
   return (
-    <EditorialPage route="/information" title="Information">
-      <ul className={info.phrases} aria-label="DONKOR">
-        <li className="t-display">Experimental Design &amp; Supply</li>
-        <li className="t-editorial">Against the Grain</li>
-        <li className="t-display">In Plain Sight</li>
-        <li className="t-editorial">Ordinary Things Out of Place</li>
-      </ul>
-
+    <EditorialPage title="Information">
       {groups.map((g) => (
         <section key={g.id} className={styles.section} aria-labelledby={`info-${g.id}`}>
           <h2 id={`info-${g.id}`} className={styles.sectionTitle}>
@@ -74,8 +67,7 @@ export default function InformationPage() {
 
       <nav className={styles.related} aria-label="Related">
         <Link href="/shop">Shop</Link>
-        <Link href="/design-studies">Design Studies</Link>
-        <Link href="/archive">The Archive</Link>
+        <Link href="/archive">Archive</Link>
       </nav>
     </EditorialPage>
   );

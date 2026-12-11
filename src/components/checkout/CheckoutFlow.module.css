@@ -7,7 +7,7 @@
 
 .banner {
   padding: var(--space-4);
-  border: 1px solid var(--c-carbon);
+  border: 1px solid var(--c-black);
   background: var(--c-glacier-blue);
   margin-bottom: var(--space-7);
   font-size: var(--fs-small);
@@ -24,7 +24,7 @@
 
 .market {
   margin-bottom: var(--space-6);
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 .empty,
@@ -69,7 +69,7 @@
 
 .summary {
   padding: var(--space-4);
-  border: 2px solid var(--c-carbon);
+  border: 2px solid var(--c-black);
   outline: none;
 }
 
@@ -105,7 +105,6 @@
   font-family: var(--font-technical);
   font-size: var(--fs-annotation);
   letter-spacing: 0.06em;
-  text-transform: uppercase;
   margin-bottom: var(--space-3);
   padding: 0;
 }
@@ -139,15 +138,15 @@
   min-width: 0;
   min-height: 3rem;
   padding: 0 var(--space-3);
-  border: 1px solid var(--c-graphite);
+  border: 1px solid var(--c-text-secondary);
   background: #fff;
   font: inherit;
-  color: var(--c-carbon);
+  color: var(--c-black);
   border-radius: 0;
 }
 
 .field input[aria-invalid="true"] {
-  border: 2px solid var(--c-carbon);
+  border: 2px solid var(--c-black);
 }
 
 .error {
@@ -161,7 +160,7 @@
 
 .static {
   font-size: var(--fs-small);
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 .actions {
@@ -179,16 +178,16 @@
 }
 
 .primary {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
 
 .primary:hover {
-  background: var(--c-graphite);
+  background: var(--c-text-secondary);
 }
 
 .secondary {
-  border: 1px solid var(--c-carbon);
+  border: 1px solid var(--c-black);
 }
 
 .order {
@@ -230,7 +229,7 @@
   gap: var(--space-2);
   margin: 0;
   padding-top: var(--space-4);
-  border-top: 1px solid color-mix(in srgb, var(--c-carbon) 30%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--c-black) 30%, transparent);
 }
 
 .total {

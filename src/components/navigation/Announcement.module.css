@@ -1,0 +1,107 @@
+.strip {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: var(--announcement-height);
+  background: var(--c-black);
+  color: var(--c-chalk);
+  font-size: var(--fs-annotation);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-annotation);
+  line-height: 1;
+}
+
+.viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.track {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-duration, 30s) linear infinite;
+  animation-play-state: var(--marquee-state, running);
+  will-change: transform;
+}
+
+.strip[data-paused] .track,
+.strip:hover .track,
+.strip:focus-within .track {
+  animation-play-state: paused;
+}
+
+.strip[data-static] .track {
+  animation: none;
+  width: auto;
+  padding-inline: var(--gutter);
+}
+
+.sequence {
+  display: flex;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-right: var(--space-7);
+  white-space: nowrap;
+}
+
+/* DONKOR Blue tested as a selective, non-text accent (Rev 02 §09).
+   Blue on Black is 4.12:1 — above the 3:1 non-text minimum. */
+.mark {
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--c-donkor-blue);
+  flex-shrink: 0;
+}
+
+.strip[data-static] .item:not(:first-child) {
+  display: none;
+}
+
+@keyframes marquee {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(var(--marquee-distance, -50%), 0, 0); }
+}
+
+.pause {
+  flex-shrink: 0;
+  width: var(--touch-target);
+  display: grid;
+  place-items: center;
+  background: var(--c-black);
+  color: var(--c-chalk);
+}
+
+.iconPause,
+.iconPlay {
+  display: block;
+  width: 0.55rem;
+  height: 0.6rem;
+}
+
+.iconPause {
+  border-inline: 0.16rem solid currentColor;
+}
+
+.iconPlay {
+  width: 0;
+  height: 0;
+  border-block: 0.32rem solid transparent;
+  border-left: 0.5rem solid currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

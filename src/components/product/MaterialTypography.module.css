@@ -21,12 +21,10 @@
   position: relative;
   display: inline-grid;
   font-family: var(--font-display);
-  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
-  font-weight: var(--display-wght);
+  font-weight: var(--fw-bold);
   font-size: clamp(3rem, 0.5rem + 13vw, 13rem);
   line-height: 0.9;
   letter-spacing: -0.02em;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -59,8 +57,8 @@
 
 /* Placeholder fill: hatching, identical to <Placeholder> — never a texture. */
 .placeholderFill {
-  background-color: var(--c-graphite);
-  background-image: repeating-linear-gradient(-45deg, var(--c-carbon) 0 3px, var(--c-graphite) 3px 6px);
+  background-color: var(--c-text-secondary);
+  background-image: repeating-linear-gradient(-45deg, var(--c-black) 0 3px, var(--c-text-secondary) 3px 6px);
 }
 
 .controls {
@@ -97,15 +95,15 @@
   align-items: center;
   min-height: var(--touch-target);
   padding: 0 var(--space-4);
-  border: 1px solid var(--c-graphite);
+  border: 1px solid var(--c-text-secondary);
   font-size: var(--fs-small);
   transition: background-color var(--dur-feedback) var(--ease-weighted), color var(--dur-feedback) var(--ease-weighted);
 }
 
 .preset input:checked + span {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
-  border-color: var(--c-carbon);
+  border-color: var(--c-black);
 }
 
 .preset input:focus-visible + span {

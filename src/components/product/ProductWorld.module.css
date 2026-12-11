@@ -8,7 +8,7 @@
   --panel-reserve: 0px;
   position: relative;
   padding-bottom: calc(var(--purchase-bar-height) + env(safe-area-inset-bottom));
-  color: var(--c-carbon);
+  color: var(--c-black);
 }
 
 @media (min-width: 1024px) {
@@ -30,11 +30,9 @@
 
 .sectionTitle {
   font-family: var(--font-display);
-  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
-  font-weight: var(--display-wght);
+  font-weight: var(--fw-bold);
   font-size: var(--fs-h2);
   line-height: 0.95;
-  text-transform: uppercase;
   margin-bottom: var(--space-7);
 }
 
@@ -77,11 +75,9 @@
   z-index: 1;
   margin-top: var(--space-6);
   font-family: var(--font-display);
-  font-variation-settings: "wdth" var(--display-wdth), "wght" var(--display-wght);
-  font-weight: var(--display-wght);
+  font-weight: var(--fw-bold);
   font-size: clamp(2.25rem, 0.25rem + 9.6vw, 13rem);
   line-height: 0.86;
-  text-transform: uppercase;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
@@ -112,7 +108,7 @@
   list-style: none;
   margin: var(--space-5) 0 0;
   padding: 0;
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 /* ---------- 02 Under the Surface ---------- */
@@ -258,8 +254,7 @@
     font-family: var(--font-technical);
     font-size: var(--fs-annotation);
     letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--c-graphite);
+    color: var(--c-text-secondary);
   }
 
   .indexNum {
@@ -276,7 +271,7 @@
   }
 
   .index a[aria-current] {
-    color: var(--c-carbon);
+    color: var(--c-black);
   }
 
   .index a[aria-current]::before {

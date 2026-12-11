@@ -7,8 +7,9 @@
  *  1. Every route responds 200 and renders an <h1>.
  *  2. No horizontal page overflow at 375/390/768/1024/1440/1920.
  *  3. No console errors.
- *  4. Directory: opens, focus moves inside, ArrowDown moves focus, Escape
- *     closes and returns focus to the toggle; main is inert while open.
+ *  4. Index (Revision 02 §10 — transparent disclosure, not a modal): opens,
+ *     focus moves inside, ArrowDown moves focus, page behind is NOT inert,
+ *     Escape closes and returns focus to the toggle, outside click closes.
  *  5. Reduced motion: Lenis not active, directory still works.
  *  6. Touch device: custom cursor not rendered.
  *  7. Fine pointer: custom cursor rendered; hidden over text input.
@@ -25,8 +26,7 @@ const OUT = "review/phase-01";
 mkdirSync(OUT, { recursive: true });
 
 const ROUTES = [
-  "/", "/collection", "/shop", "/product/jacket-001", "/objects", "/design-studies",
-  "/design-studies/in-development", "/design-studies/experiments", "/archive",
+  "/", "/collection", "/shop", "/product/jacket-001", "/home", "/archive",
   "/information", "/checkout", "/foundation",
 ];
 const WIDTHS = [375, 390, 768, 1024, 1440, 1920];
@@ -73,32 +73,42 @@ async function directoryChecks(label, ctxOptions) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, ...ctxOptions });
   const page = await ctx.newPage();
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
-  const toggle = page.locator("header button[aria-controls]");
+  const toggle = page.locator("[data-index-toggle]");
   await toggle.focus();
   await page.keyboard.press("Enter");
   await page.waitForTimeout(700);
   const expanded = await toggle.getAttribute("aria-expanded");
-  const focusInList = await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null);
+  const focusInList = await page.evaluate(() => document.activeElement?.closest('nav[aria-label="Index"]') !== null);
   const mainInert = await page.evaluate(() => document.getElementById("main")?.hasAttribute("inert"));
+  const noOverlay = await page.evaluate(() => {
+    const nav = document.querySelector('nav[aria-label="Index"]');
+    const r = nav.getBoundingClientRect();
+    return r.width < window.innerWidth * 0.8 && getComputedStyle(nav).backgroundColor === "rgba(0, 0, 0, 0)";
+  });
   const first = await page.evaluate(() => document.activeElement?.textContent);
   await page.keyboard.press("ArrowDown");
   const second = await page.evaluate(() => document.activeElement?.textContent);
-  pass(`${label}: directory opens with focus inside`, expanded === "true" && focusInList, `focused "${first}"`);
-  pass(`${label}: page behind directory is inert`, mainInert === true);
+  pass(`${label}: Index opens with focus inside`, expanded === "true" && focusInList, `focused "${first}"`);
+  pass(`${label}: Index is transparent, not a full-screen overlay; page not inert`, mainInert === false && noOverlay);
   pass(`${label}: ArrowDown moves focus`, first !== second, `→ "${second}"`);
-  if (label === "default") await page.screenshot({ path: `${OUT}/directory-open-1440.png` });
+  if (label === "default") await page.screenshot({ path: `${OUT}/index-open-1440.png` });
   await page.keyboard.press("Escape");
   await page.waitForTimeout(600);
   const closed = (await toggle.getAttribute("aria-expanded")) === "false";
-  const focusBack = await page.evaluate(() => document.activeElement?.getAttribute("aria-controls") !== null && document.activeElement?.getAttribute("aria-expanded") !== null);
-  const hidden = await page.evaluate(() => getComputedStyle(document.querySelector('[role="dialog"]')).visibility === "hidden");
+  const focusBack = await page.evaluate(() => document.activeElement?.hasAttribute("data-index-toggle"));
+  const hidden = await page.evaluate(() => getComputedStyle(document.querySelector('nav[aria-label="Index"]')).visibility === "hidden");
   pass(`${label}: Escape closes and returns focus to toggle`, closed && focusBack && hidden);
-  // navigate via directory
   await toggle.click();
   await page.waitForTimeout(600);
-  await page.getByRole("dialog").getByRole("link", { name: /shop/i }).click();
+  await page.mouse.click(900, 600);
+  await page.waitForTimeout(300);
+  pass(`${label}: outside click closes the Index`, (await toggle.getAttribute("aria-expanded")) === "false");
+  // navigate via Index
+  await toggle.click();
+  await page.waitForTimeout(600);
+  await page.getByRole("navigation", { name: "Index" }).getByRole("link", { name: /^shop$/i }).click();
   await page.waitForURL("**/shop");
-  pass(`${label}: directory link navigates`, page.url().endsWith("/shop"));
+  pass(`${label}: Index link navigates`, page.url().endsWith("/shop"));
   const lenis = await page.evaluate(() => document.documentElement.classList.contains("lenis"));
   await ctx.close();
   return lenis;
@@ -128,9 +138,9 @@ pass("reduced motion: Lenis disabled", lenisReduced === false);
   await page.screenshot({ path: `${OUT}/home-iphone13-foundation.png` });
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
   await page.screenshot({ path: `${OUT}/home-iphone13.png` });
-  await page.locator("header button[aria-controls]").tap();
+  await page.locator("[data-index-toggle]").tap();
   await page.waitForTimeout(800);
-  await page.screenshot({ path: `${OUT}/directory-iphone13.png` });
+  await page.screenshot({ path: `${OUT}/index-iphone13.png` });
   await ctx.close();
 }
 

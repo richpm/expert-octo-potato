@@ -52,7 +52,5 @@ export const homepageModules: HomeModule[] = [
     },
   },
   { id: "collection", type: "collection-preview" },
-  { id: "material", type: "material" },
   { id: "objects-studies", type: "objects-studies" },
-  { id: "closing", type: "closing" },
 ];

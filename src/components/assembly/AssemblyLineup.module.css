@@ -28,20 +28,20 @@
 }
 
 .status {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
   min-height: 1.4em;
 }
 
 .pause {
   min-height: var(--touch-target);
   padding-inline: var(--space-4);
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
   font-size: var(--fs-small);
   font-weight: 500;
 }
 
 .pause[aria-pressed="true"] {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
 
@@ -107,12 +107,12 @@
 .figureShape {
   display: block;
   height: 100%;
-  border: var(--rule-width) dashed var(--c-graphite);
+  border: var(--rule-width) dashed var(--c-text-secondary);
   background-color: var(--c-placeholder-bg);
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 9px,
-    color-mix(in srgb, var(--c-carbon) 10%, transparent) 9px 10px
+    color-mix(in srgb, var(--c-black) 10%, transparent) 9px 10px
   );
 }
 
@@ -150,7 +150,7 @@
   min-width: 8rem;
   margin-top: var(--space-3);
   padding-top: var(--space-2);
-  border-top: var(--rule-width) solid var(--c-carbon);
+  border-top: var(--rule-width) solid var(--c-black);
 }
 
 .plinthName {
@@ -159,7 +159,7 @@
 }
 
 .plinthNote {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
   text-transform: none;
   letter-spacing: 0.02em;
 }

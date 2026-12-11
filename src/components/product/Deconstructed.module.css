@@ -4,7 +4,7 @@
 }
 
 .notice {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 .stack {
@@ -21,7 +21,7 @@
   display: grid;
   grid-template-rows: 1fr auto;
   aspect-ratio: 4 / 5;
-  border: 1px dashed var(--c-graphite);
+  border: 1px dashed var(--c-text-secondary);
   background: var(--c-placeholder-bg);
   overflow: hidden;
 }
@@ -36,7 +36,7 @@
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 11px,
-    color-mix(in srgb, var(--c-carbon) 9%, transparent) 11px 12px
+    color-mix(in srgb, var(--c-black) 9%, transparent) 11px 12px
   );
 }
 
@@ -74,7 +74,7 @@
 
 .root[data-animated="true"] .slot[data-active="true"] .card {
   border-style: solid;
-  border-color: var(--c-carbon);
+  border-color: var(--c-black);
 }
 
 .progress {

@@ -2,18 +2,9 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-6);
-  padding: var(--space-8) var(--gutter) var(--space-6);
-  background: var(--c-carbon);
+  padding: var(--space-7) var(--gutter) var(--space-6);
+  background: var(--c-black);
   color: var(--c-chalk);
-}
-
-.statement {
-  font-size: var(--fs-h2);
-  max-width: 14ch;
-}
-
-.statement :global(.t-editorial) {
-  font-size: 1.08em;
 }
 
 .list {

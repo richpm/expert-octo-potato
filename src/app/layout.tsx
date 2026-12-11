@@ -9,8 +9,9 @@ import { Cursor } from "@/components/cursor/Cursor";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "DONKOR — Experimental Design & Supply", template: "%s — DONKOR" },
-  description: "DONKOR — Experimental Design & Supply. Independent prototype.",
+  // Rev 02 / founder answer 2026-12-11: homepage "DONKOR"; functional titles elsewhere.
+  title: { default: "DONKOR", template: "%s — DONKOR" },
+  description: "DONKOR",
   // Prototype: never indexed (Technical Brief §25).
   robots: { index: false, follow: false, nocache: true },
 };
@@ -19,7 +20,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#F1F0EA",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

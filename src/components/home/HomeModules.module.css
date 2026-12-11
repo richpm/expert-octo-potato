@@ -11,7 +11,7 @@
   align-items: center;
   min-height: var(--touch-target);
   padding-inline: var(--space-5);
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
   font-size: var(--fs-small);
   font-weight: 500;
   text-decoration: none;
@@ -21,17 +21,17 @@
 }
 
 .cta:hover {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
 
 .ctaPrimary {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
 
 .ctaPrimary:hover {
-  background: var(--c-graphite);
+  background: var(--c-text-secondary);
 }
 
 .moduleHead {
@@ -136,7 +136,7 @@
   position: absolute;
   right: var(--gutter);
   top: calc(var(--header-height) + var(--space-3));
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 /* ---- 2 · Installation ---- */
@@ -147,7 +147,7 @@
 }
 
 .installation > h2 {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 @media (max-width: 767px) {
@@ -199,7 +199,7 @@
   text-decoration: none;
   color: inherit;
   padding-top: var(--space-2);
-  border-top: var(--rule-width) solid var(--c-carbon);
+  border-top: var(--rule-width) solid var(--c-black);
 }
 
 .exName {
@@ -270,7 +270,7 @@
 }
 
 .destinations > h2 {
-  color: var(--c-graphite);
+  color: var(--c-text-secondary);
 }
 
 .destinationList {
@@ -339,13 +339,13 @@
   margin-top: var(--space-7);
   padding-inline: var(--space-6);
   background: var(--c-chalk);
-  color: var(--c-carbon);
+  color: var(--c-black);
   font-size: var(--fs-small);
   font-weight: 500;
   text-decoration: none;
 }
 
 .closingCta:hover {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }

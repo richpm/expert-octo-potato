@@ -48,13 +48,13 @@
   align-items: center;
   min-height: var(--touch-target);
   padding-inline: var(--space-5);
-  border: var(--rule-width) solid var(--c-carbon);
+  border: var(--rule-width) solid var(--c-black);
   font-size: var(--fs-small);
   font-weight: 500;
   text-decoration: none;
 }
 
 .shopLink:hover {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }

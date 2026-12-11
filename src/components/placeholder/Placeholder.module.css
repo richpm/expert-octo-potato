@@ -5,27 +5,27 @@
   width: 100%;
   margin: 0;
   overflow: hidden;
-  border: var(--rule-width) dashed var(--c-graphite);
+  border: var(--rule-width) dashed var(--c-industrial-silver);
   /* Diagonal hatching signals "not real artwork" at any size. */
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 11px,
-    color-mix(in srgb, currentColor 9%, transparent) 11px 12px
+    color-mix(in srgb, currentColor 6%, transparent) 11px 12px
   );
 }
 
 .chalk {
   background-color: var(--c-placeholder-bg);
-  color: var(--c-carbon);
+  color: var(--c-black);
 }
 
 .glacier {
   background-color: var(--c-glacier-blue);
-  color: var(--c-carbon);
+  color: var(--c-black);
 }
 
-.carbon {
-  background-color: var(--c-graphite);
+.black {
+  background-color: var(--c-black);
   color: var(--c-chalk);
   border-color: var(--c-industrial-silver);
 }

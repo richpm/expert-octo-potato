@@ -13,8 +13,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = "review/phase-05";
 mkdirSync(OUT, { recursive: true });
 const ROUTES = [
-  "/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/objects", "/design-studies",
-  "/design-studies/in-development", "/design-studies/experiments", "/archive", "/information", "/checkout", "/foundation",
+  "/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/home", "/archive", "/information", "/checkout", "/foundation",
 ];
 const results = [];
 const pass = (name, ok, detail = "") => {
@@ -45,9 +44,9 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   if (w === 1440) {
     // States: directory open, bag open, size guide open, checkout errors.
     await page.goto(BASE + "/product/jacket-001", { waitUntil: "networkidle" });
-    await page.locator("header button[aria-controls]").click();
-    await page.waitForTimeout(300);
-    await axe(page, "directory open");
+    await page.locator("[data-index-toggle]").click();
+    await page.waitForTimeout(700);
+    await axe(page, "Index open");
     await page.keyboard.press("Escape");
     await page.locator("[data-bag-button]").click();
     await page.waitForTimeout(300);
@@ -70,7 +69,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  for (const r of ["/", "/product/jacket-001", "/checkout", "/design-studies"]) {
+  for (const r of ["/", "/product/jacket-001", "/checkout", "/archive"]) {
     await page.goto(BASE + r, { waitUntil: "networkidle" });
     let invisible = 0;
     let steps = 0;
@@ -136,8 +135,8 @@ async function vitals(route, { mobile }) {
   });
   await page.goto(BASE + route, { waitUntil: "load" });
   await page.waitForTimeout(3000);
-  // Interactions for INP: open/close the directory, click the first in-page button.
-  await page.locator("header button[aria-controls]").click();
+  // Interactions for INP: open/close the Index, click the first in-page button.
+  await page.locator("[data-index-toggle]").click();
   await page.waitForTimeout(500);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(500);
@@ -153,7 +152,7 @@ async function vitals(route, { mobile }) {
   return v;
 }
 for (const mobile of [false, true]) {
-  for (const r of ["/", "/collection", "/shop", "/product/jacket-001", "/design-studies/in-development", "/checkout"]) {
+  for (const r of ["/", "/collection", "/shop", "/product/jacket-001", "/archive", "/checkout"]) {
     const v = await vitals(r, { mobile });
     const key = `${r} ${mobile ? "mobile (slow 4G, 4× CPU)" : "desktop"}`;
     report.vitals[key] = v;

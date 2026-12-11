@@ -4,8 +4,8 @@
  * Reactive cursor (desktop, fine pointer only) — Technical Brief §06.
  *
  * Surface rule (Decision D-004, founder-approved):
- *   data-surface="chalk" | "carbon" (or no surface) → inverting cursor
- *   data-surface="glacier"                          → solid Carbon (no invert)
+ *   data-surface="chalk" | "black" (or no surface) → inverting cursor
+ *   data-surface="glacier"                          → solid Black (no invert)
  *   data-surface="blue"                             → solid Chalk  (no invert)
  *   data-surface="media"                            → outline + label, never
  *                                                     inverts product imagery

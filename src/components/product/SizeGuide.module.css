@@ -7,7 +7,7 @@
   display: grid;
   gap: var(--space-1);
   padding: var(--space-3);
-  border: 1px dashed var(--c-graphite);
+  border: 1px dashed var(--c-text-secondary);
   background: var(--c-placeholder-bg);
 }
 

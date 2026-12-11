@@ -13,9 +13,9 @@ type Props = {
   reason?: string;
   /** CSS aspect-ratio, e.g. "4 / 5". */
   ratio?: string;
-  tone?: "chalk" | "glacier" | "carbon";
+  tone?: "chalk" | "glacier" | "black";
   /** Cursor surface override, e.g. "media" for placeholder product imagery. */
-  surface?: "chalk" | "carbon" | "glacier" | "blue" | "media";
+  surface?: "chalk" | "black" | "glacier" | "blue" | "media";
   className?: string;
   style?: CSSProperties;
 };

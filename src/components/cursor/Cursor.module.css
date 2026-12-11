@@ -46,7 +46,7 @@
 }
 
 .cursor[data-surface="glacier"] .shape {
-  background: var(--c-carbon);
+  background: var(--c-black);
 }
 
 .cursor[data-surface="blue"] .shape {
@@ -55,7 +55,7 @@
 
 .cursor[data-surface="media"] .shape {
   background: transparent;
-  border: 1px solid var(--c-carbon);
+  border: 1px solid var(--c-black);
 }
 
 /* ---- States ----------------------------------------------------------- */
@@ -75,7 +75,7 @@
 
 .cursor[data-surface="glacier"],
 .cursor[data-surface="media"] {
-  color: var(--c-carbon);
+  color: var(--c-black);
 }
 
 .cursor[data-surface="blue"] {
@@ -87,7 +87,7 @@
 .cursor[data-labelled="true"] .shape {
   width: 84px;
   height: 84px;
-  background: var(--c-carbon);
+  background: var(--c-black);
   border: 0;
 }
 
@@ -97,7 +97,7 @@
 
 .cursor[data-labelled="true"][data-surface="media"] .shape {
   background: transparent;
-  border: 1px solid var(--c-carbon);
+  border: 1px solid var(--c-black);
 }
 
 .label {
@@ -110,11 +110,11 @@
 }
 
 .cursor[data-surface="blue"] .label {
-  color: var(--c-carbon);
+  color: var(--c-black);
 }
 
 .cursor[data-surface="media"] .label {
-  color: var(--c-carbon);
+  color: var(--c-black);
   background: var(--c-chalk);
   padding: 2px 6px;
 }
@@ -129,8 +129,8 @@
   top: 50%;
   width: 6px;
   height: 6px;
-  border-top: 1px solid var(--c-carbon);
-  border-left: 1px solid var(--c-carbon);
+  border-top: 1px solid var(--c-black);
+  border-left: 1px solid var(--c-black);
 }
 
 .cursor[data-state="rotate"] .shape::before,

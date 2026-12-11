@@ -10,11 +10,11 @@
   min-width: var(--touch-target);
   padding-inline: var(--space-3);
   background: var(--c-chalk);
-  color: var(--c-carbon);
-  border: var(--rule-width) solid var(--c-carbon);
+  color: var(--c-black);
+  border: var(--rule-width) solid var(--c-black);
 }
 
 .toggle[aria-pressed="true"] {
-  background: var(--c-carbon);
+  background: var(--c-black);
   color: var(--c-chalk);
 }
