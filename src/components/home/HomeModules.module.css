@@ -1,5 +1,10 @@
-/* ---- 1 · Campaign: full screen, under the transparent header ------------ */
+/* ---- 1 · Campaign: entrance film under the transparent header ----------
+   Brief §01: original 1:1 aspect ratio, immersive scale on Phantom Black,
+   face and garment always visible. The film sits below the header so the
+   centred logo never covers the model; its own dark border meets the black.
+   No added zoom, drift or filter. */
 .campaign {
+  --film: min(calc(100svh - var(--header-height)), 100vw);
   position: relative;
   overflow: hidden;
   height: 100svh;
@@ -8,41 +13,49 @@
   color: var(--c-chalk);
 }
 
-.campaignMedia {
+.film {
   position: absolute;
   inset: 0;
-  height: 100%;
-  aspect-ratio: auto !important;
-  border: 0;
-  align-items: flex-end;
-  padding-bottom: calc(var(--space-8) + var(--touch-target));
 }
 
-/* Ambient motion (Rev 02 §13): a slow, weighted drift standing in for
-   looping campaign activity. Paused by the site-wide ambient control and
-   absent under reduced motion. */
-.campaignMedia {
-  animation: campaign-drift 24s var(--ease-weighted) infinite alternate;
-  transform-origin: 60% 40%;
+.filmVideo {
+  position: absolute;
+  top: var(--header-height);
+  left: 50%;
+  width: var(--film);
+  max-width: none;
+  height: var(--film);
+  translate: -50% 0;
+  object-fit: contain;
+  background: var(--c-black);
 }
 
-:global(html[data-ambient="paused"]) .campaignMedia {
-  animation-play-state: paused;
+.filmToggle {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-6);
+  min-height: var(--touch-target);
+  min-width: var(--touch-target);
+  padding-inline: var(--space-3);
+  background: transparent;
+  color: var(--c-chalk);
+  border: var(--rule-width) solid var(--c-chalk);
 }
 
-@keyframes campaign-drift {
-  from { transform: scale(1); }
-  to { transform: scale(1.045) translate3d(-0.8%, -0.6%, 0); }
+.filmToggle:focus-visible {
+  outline-color: var(--c-chalk);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .campaignMedia {
-    animation: none;
+/* Portrait screens: a square at full width would leave most of the screen
+   empty, so the film is enlarged to 130% of the width and centred. Only the
+   outer edges are cropped (face and jacket stay in view); controls sit on a
+   black row beneath it. */
+@media (orientation: portrait) and (max-width: 1023px) {
+  .campaign {
+    --film: min(calc(100svh - var(--header-height) - 6rem), 130vw);
+    height: calc(var(--header-height) + var(--film) + 6rem);
+    min-height: 0;
   }
-}
-
-.campaignMedia figcaption {
-  padding-inline: var(--gutter);
 }
 
 .campaignShop {
@@ -64,8 +77,12 @@
   outline-color: var(--c-chalk);
 }
 
-/* ---- 2 · Editorial juxtaposition ---------------------------------------- */
+/* ---- 2 · Editorial juxtaposition ----------------------------------------
+   Brief §02: asymmetric, contrasting scales, intentional negative space.
+   Sizes derive from the pinned stage height (viewport minus header) so
+   every photograph is shown whole at any desktop size. */
 .juxtaposition {
+  --stage: calc(100svh - var(--header-height));
   padding-block: var(--space-7);
 }
 
@@ -75,19 +92,23 @@
   padding-inline: var(--gutter) 18vw;
 }
 
-/* Deliberately unequal scales and offsets — a curated body of work, not a carousel. */
-.slot0 {
-  width: clamp(14rem, 26vw, 28rem);
+/* Photograph 1 — large, top-aligned: texture, silhouette, hardware. */
+.feature {
+  width: calc(var(--stage) * 0.86 * 910 / 1418);
   align-self: flex-start;
 }
 
-.slot1 {
-  width: clamp(12rem, 20vw, 22rem);
+/* Photograph 2 — smaller, dropped low and pulled in: a contrasting moment. */
+.counter {
+  width: clamp(12rem, 22vw, 24rem);
   align-self: flex-end;
+  margin-left: calc(clamp(1.5rem, 5vw, 6rem) * -0.5);
 }
 
-.slot2 {
-  width: clamp(18rem, 40vw, 44rem);
+/* Photograph 3 — quieter: mid scale, generous space before it. */
+.quiet {
+  width: calc(var(--stage) * 0.62 * 1206 / 1595);
+  margin-left: 8vw;
 }
 
 .garment {
@@ -115,14 +136,22 @@
 }
 
 @media (max-width: 767px) {
-  .slot0,
-  .slot1,
-  .slot2 {
-    width: min(78vw, 22rem);
-    align-self: auto;
-  }
   .track {
+    align-items: flex-start;
     padding-inline: var(--gutter);
+  }
+  .feature {
+    width: 82vw;
+  }
+  .counter {
+    width: 64vw;
+    margin-left: 0;
+    margin-top: 22vw;
+  }
+  .quiet {
+    width: 74vw;
+    margin-left: 0;
+    margin-top: 10vw;
   }
 }
 

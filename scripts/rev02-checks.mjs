@@ -179,9 +179,13 @@ const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
-  const anim = () => page.evaluate(() => getComputedStyle(document.querySelector("[data-campaign] figure")).animationPlayState);
+  // The campaign film is the homepage's ambient motion (brief 2026-12-11 §07).
+  await page.mouse.move(700, 600);
+  await wait(800);
+  const anim = () => page.evaluate(() => (document.querySelector("[data-campaign-film] video").paused ? "paused" : "running"));
   const before = await anim();
   await page.locator("[data-ambient-toggle]").click();
+  await wait(300);
   const after = await anim();
   const attr = await page.evaluate(() => document.documentElement.dataset.ambient);
   await page.reload({ waitUntil: "networkidle" });
@@ -241,8 +245,71 @@ const browser = await chromium.launch();
   const frames = await page.locator("[data-chandelier][data-static] canvas").count();
   pass("chandelier reduced motion: four still frames", frames === 4);
   await page.goto(BASE + "/", { waitUntil: "networkidle" });
-  const camp = await page.evaluate(() => getComputedStyle(document.querySelector("[data-campaign] figure")).animationName);
-  pass("reduced motion: no ambient campaign drift", camp === "none", camp);
+  await wait(1200);
+  const camp = await page.evaluate(() => { const v = document.querySelector("[data-campaign-film] video"); return { paused: v.paused, t: v.currentTime, poster: !!v.poster }; });
+  pass("reduced motion: campaign film does not autoplay; still fallback shown", camp.paused && camp.t === 0 && camp.poster, JSON.stringify(camp));
+  await ctx.close();
+}
+
+// ---- Campaign photography & motion integration (brief 2026-12-11) --------
+for (const [name, opts] of [["desktop", { viewport: { width: 1440, height: 900 } }], ["mobile", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
+  const ctx = await browser.newContext(opts);
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "networkidle" });
+  await page.mouse.move(5, 500);
+  await wait(1500);
+  const f = await page.evaluate(() => {
+    const v = document.querySelector("[data-campaign-film] video");
+    const r = v.getBoundingClientRect();
+    const chrome = document.querySelector("[data-site-chrome]").getBoundingClientRect();
+    const sec = document.querySelector("[data-campaign]").getBoundingClientRect();
+    return {
+      playing: !v.paused && v.currentTime > 0, muted: v.muted, loop: v.loop,
+      audio: v.mozHasAudio ?? (v.webkitAudioDecodedByteCount ?? 0) > 0,
+      square: Math.abs(r.width - r.height) < 1, belowHeader: r.top >= chrome.bottom - 1,
+      fill: r.height / (innerHeight - chrome.bottom), overflowX: document.documentElement.scrollWidth > innerWidth,
+      emptyBelow: Math.round(sec.bottom - r.bottom),
+      text: document.querySelector("[data-campaign]").innerText.replace(/\s+/g, " ").trim(),
+    };
+  });
+  pass(`${name}: entrance film autoplays muted, loops, no audio`, f.playing && f.muted && f.loop && !f.audio, JSON.stringify(f));
+  pass(`${name}: film keeps 1:1, sits below the header, no page overflow`, f.square && f.belowHeader && !f.overflowX);
+  pass(`${name}: film fills the space (no excessive empty space)`, name === "desktop" ? f.fill > 0.99 : f.fill > 0.6 && f.emptyBelow < 120, `fill=${f.fill.toFixed(2)} below=${f.emptyBelow}`);
+  pass(`${name}: no headline or promotional text over the film (only hidden page title, film control, Shop)`, /^DONKOR (Pause|Play) Shop$/.test(f.text), f.text);
+  await page.locator("[data-campaign-film] button").click();
+  const paused = await page.evaluate(() => document.querySelector("[data-campaign-film] video").paused);
+  pass(`${name}: film pause control`, paused);
+
+  const seq = await page.evaluate(() => [...document.querySelector("[data-sequence-track]").querySelectorAll(":scope > [data-sequence-item]")].map((i) => i.querySelector("[data-campaign-photo]")?.dataset.campaignPhoto ?? (i.querySelector("[data-placeholder]") ? "placeholder" : "jacket")));
+  pass(`${name}: editorial order — profile, white outfit, jacket rotation, brown jacket`, seq.join(",") === "leather-profile,placeholder,jacket,brown-jacket", seq.join(","));
+  const sizes = await page.evaluate(() => [...document.querySelector("[data-sequence-track]").querySelectorAll(":scope > [data-sequence-item]")].map((i) => Math.round(i.getBoundingClientRect().width)));
+  pass(`${name}: contrasting image sizes`, new Set(sizes).size === sizes.length, sizes.join(","));
+  const imgs = await page.evaluate(async () => {
+    const out = [];
+    for (const img of document.querySelectorAll("[data-campaign-photo] img")) {
+      img.loading = "eager"; await img.decode().catch(() => {});
+      out.push({ ok: img.naturalWidth > 0, ratio: Math.abs(img.clientWidth / img.clientHeight - img.naturalWidth / img.naturalHeight) < 0.02, alt: img.alt.length > 10, filter: getComputedStyle(img).filter });
+    }
+    return out;
+  });
+  pass(`${name}: photographs load undistorted, with alt text and no filters`, imgs.length === 2 && imgs.every((i) => i.ok && i.ratio && i.alt && i.filter === "none"), JSON.stringify(imgs));
+  await ctx.close();
+}
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/product/jacket-001", { waitUntil: "networkidle" });
+  const pp = await page.evaluate(() => ({
+    rotation: !!document.querySelector("#product canvas, #product video, #product [data-rotation]"),
+    profile: !!document.querySelector('[data-spread-slot="angle-01"] [data-campaign-photo="leather-profile"]'),
+    garage: document.querySelector('[data-spread-slot="on-body"] [data-placeholder]')?.textContent.includes("crossed arms") ?? false,
+    closeUp: document.querySelector('[data-close-up] img')?.getAttribute("src") ?? "",
+    standInNote: !!document.querySelector("[data-close-up] figcaption"),
+    panel: !!document.querySelector("[data-purchase-panel], [data-add-to-bag]"),
+    info: document.querySelectorAll("#information details, #information [aria-expanded]").length,
+  }));
+  pass("product: side profile + close-up crop placed; garage photo labelled as awaiting", pp.profile && pp.garage && pp.closeUp.includes("closeup") && !pp.standInNote, JSON.stringify(pp));
+  pass("product: 360° rotation, purchase panel and expandable information preserved", pp.rotation && pp.info > 0, JSON.stringify(pp));
   await ctx.close();
 }
 

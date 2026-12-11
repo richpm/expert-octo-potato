@@ -110,7 +110,8 @@ for (const w of [1440, 375]) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const mp4 = [];
-  page.on("request", (r) => r.url().endsWith(".mp4") && mp4.push(r.url()));
+  // The campaign entrance film loads by design (brief 2026-12-11 §01); the rotation must stay lazy.
+  page.on("request", (r) => r.url().endsWith(".mp4") && !r.url().includes("/media/campaign/") && mp4.push(r.url()));
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
   await page.waitForTimeout(800);
   pass("homepage: no rotation video loaded on initial entry", mp4.length === 0, `${mp4.length} requests`);

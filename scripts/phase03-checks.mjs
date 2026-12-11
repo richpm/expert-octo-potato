@@ -294,7 +294,8 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.3);
   await wait(300);
   pass("close-up: magnifier follows the pointer", (await page.locator("[data-close-up] [class*=loupe]").count()) === 1);
-  pass("close-up: temporary stand-in is labelled", (await page.locator("[data-close-up] figcaption").textContent()).includes("Temporary"));
+  // Brief 2026-12-11 §03: an authentic crop of the side-profile photograph replaces the rotation-frame stand-in.
+  pass("close-up: uses the side-profile crop, no stand-in label", (await page.locator("[data-close-up] img").getAttribute("src")).includes("closeup") && (await page.locator("[data-close-up] figcaption").count()) === 0);
   await page.mouse.move(5, 5);
   await frame.focus();
   await page.keyboard.press("ArrowRight");

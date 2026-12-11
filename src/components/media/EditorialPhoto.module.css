@@ -1,0 +1,33 @@
+.photo {
+  margin: 0;
+  position: relative;
+  will-change: transform;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+
+/* Progressive reveal: uncovered from the base edge with weighted easing.
+   The photograph is not faded, scaled or filtered. */
+.photo[data-reveal] .image {
+  transition: clip-path 1.4s var(--ease-weighted);
+}
+
+.photo[data-reveal="pending"] .image {
+  clip-path: inset(100% 0 0 0);
+}
+
+.photo[data-reveal="done"] .image {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo[data-reveal] .image {
+    transition: none;
+    clip-path: none;
+  }
+}

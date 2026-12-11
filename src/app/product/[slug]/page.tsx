@@ -3,9 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { availabilityLabel, getProduct, measurementLabel, priceLabel, products } from "@/content/products";
-import { spreadSlots } from "@/content/productWorld";
+import { spreadMedia, spreadSlots } from "@/content/productWorld";
 import { defaultMarket } from "@/lib/commerce/market";
 import { Placeholder } from "@/components/placeholder/Placeholder";
+import { EditorialPhoto } from "@/components/media/EditorialPhoto";
 import { Reveal } from "@/components/motion/Reveal";
 import { RotationViewer } from "@/components/product/RotationViewer";
 import { CloseUp } from "@/components/product/CloseUp";
@@ -48,11 +49,15 @@ export default async function ProductPage({ params }: Params) {
   const displayName = placeholder ? p.categoryLabel : p.name;
   const env = p.world.environment;
   const demoSizes = p.world.sizes?.source === "demonstration";
-  // The approved rotation's first frame stands in for close-up photography
-  // (labelled) so the magnifier can be reviewed on real garment imagery.
-  const closeUpSrc = p.world.rotation
+  // Supplied campaign photography where it exists (brief 2026-12-11 §03).
+  // Otherwise the approved rotation's first frame stands in for close-up
+  // photography (labelled) so the magnifier can be reviewed on real imagery.
+  const media = spreadMedia[p.slug];
+  const rotationFrame = p.world.rotation
     ? p.world.rotation.manifest.path.replace("{size}", "lg").replace("{index}", "000")
     : undefined;
+  const closeUpSrc = media?.closeUp?.src ?? rotationFrame;
+  const closeUpIsStandIn = !media?.closeUp && !!rotationFrame;
 
   const sections: WorldSection[] = [
     { id: "product", label: displayName, background: env.base },
@@ -149,10 +154,17 @@ export default async function ProductPage({ params }: Params) {
                 {slot.closeUp ? (
                   <CloseUp
                     src={closeUpSrc}
-                    alt={`${displayName} — close-up`}
+                    alt={media?.closeUp?.alt ?? `${displayName} — close-up`}
                     ratio={slot.ratio}
-                    note={closeUpSrc ? "Temporary — rotation frame stands in for close-up photography" : undefined}
+                    note={closeUpIsStandIn ? "Temporary — rotation frame stands in for close-up photography" : undefined}
                     placeholderSubject={slot.subject}
+                  />
+                ) : media?.slots[slot.id] ? (
+                  <EditorialPhoto
+                    image={media.slots[slot.id]!}
+                    sizes={`(max-width: 1023px) 100vw, ${Math.round((slot.span / 12) * 70)}vw`}
+                    drift={0}
+                    reveal={false}
                   />
                 ) : (
                   <Placeholder subject={slot.subject} reason="Awaiting photography" ratio={slot.ratio} surface="media" />

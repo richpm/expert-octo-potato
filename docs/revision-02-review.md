@@ -170,3 +170,21 @@ All are within the targets (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms). No new 
 - **Founder.** Decide the open items in §4.
 - **Preview deployment.** Waiting on founder approval and confirmation that the Vercel preview for `revision-02` is protected. Once approved, there are two options. Point the existing protected preview at Revision 02 with `git push origin revision-02:review`; this replaces the V.01 preview at donkor-preview.vercel.app and modifies the existing deployment, so it needs explicit approval. Alternatively, enable a protected preview for the `revision-02` branch in Vercel.
 - **Testing.** Cross-browser and real-device testing (Safari / iOS first).
+
+---
+
+## Addendum — Initial Photography & Motion Integration (2026-12-11)
+
+**Received:** film `SSQQD.mp4`, Photograph 1 (side profile, `IMG_9849`), Photograph 3 (brown jacket, `IMG_9725`).
+**Not received:** Photograph 2 (white outfit, seated) and the garage crossed-arms photograph. Both render as labelled placeholders and drop in by changing one entry in `src/content/campaign.ts`.
+
+| Area | Change |
+|---|---|
+| Homepage entrance | Campaign film replaces the placeholder: muted, looping, no audio track, 1:1 under the header on Phantom Black; enlarged on portrait screens. Pause button; ambient pause and reduced motion respected. Interim fallback still: the film's first frame. |
+| Homepage sequence | Photograph 1 → Photograph 2 (placeholder) → jacket rotation → Photograph 3, at contrasting scales and heights; reveal on entry, slight drift. Unfilled "object" and "environment" placeholders removed from the sequence. |
+| Product page (jacket) | Side profile in the alternative-angle slot; authentic crop drives the magnifier; garage photo slot labelled. Rotation, purchase panel, information unchanged. |
+| Collection · Archive · Home | Unchanged. |
+
+**Known issues:** photographs and film are low resolution for large or high-density screens (910 px, 1206 px, 960 px); the magnifier on the 460 px crop is soft at 2.5×; the film is 7.4 MB (loads only after the still, once playback starts). Safari, Firefox and real devices untested.
+
+**Tests (production build, Chromium):** typecheck, lint, build pass · Revision 02 39/39 (13 new) · Phase 01 38/38 · Phase 02 46/46 · Phase 03 61/61 · Phase 04 46/46 · Phase 05 audit 49/49 (axe WCAG 2.2 AA, overflow, vitals). Homepage LCP: desktop 68 ms, mobile slow-4G ≈ 2.0–2.1 s (budget 2.5 s).
