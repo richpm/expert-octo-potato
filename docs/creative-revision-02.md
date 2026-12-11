@@ -1,7 +1,7 @@
 # DONKOR — Website Creative Revision 02
 
 > Recorded verbatim as received from the founder. Delivered in three parts:
-> Part 1 (§01–§10) received 2026-12-11 · Part 2 (§11–§19) received 2026-12-11 · Part 3 — awaited.
+> Part 1 (§01–§10) received 2026-12-11 · Part 2 (§11–§19) received 2026-12-11 · Part 3 (§20–§24, incomplete — ends mid-§24) received 2026-12-11; remainder awaited.
 > **Implementation does not begin until the final part is received.**
 
 ## 01. Project Objective
@@ -553,7 +553,123 @@ The finished work should communicate the experimentation.
 *[End of Part 2 of 3]*
 
 
-<!-- PART 3 -->
+## SECTION 20 — Cursor
+
+Preserve the existing inverted cursor as the baseline.
+
+Develop an optional adaptive cursor variation for comparison.
+
+The alternative may include:
+
+* Subtle size changes
+* Contextual shape changes
+* Directional drag indicators
+* Product rotation feedback
+* Magnification feedback
+
+Retain the inverted visual effect where appropriate.
+
+The cursor should feel precise and responsive, not excessively animated.
+
+Do not replace the existing cursor permanently before founder review.
+
+Maintain normal interaction behavior on touch devices and accessible alternatives.
+
+## SECTION 21 — Bag and Checkout
+
+Preserve the existing functional bag and simulated checkout.
+
+Refine their appearance using the updated typography and color system.
+
+Do not introduce unnecessary experimental behavior into essential purchasing functionality.
+
+Maintain:
+
+* Quantity adjustment
+* Item removal
+* Subtotal calculation
+* Bag persistence
+* Accessible controls
+* Responsive layouts
+
+Checkout remains simulated.
+
+Do not collect real payment information or process transactions.
+
+## SECTION 22 — Mobile Experience
+
+Mobile should retain the artistic character of the desktop experience rather than becoming a generic storefront.
+
+Adapt:
+
+* Campaign presentation
+* Header behavior
+* Index navigation
+* Announcement movement
+* Collection browsing
+* Product rotation
+* Proportional product grids
+* Floating purchase panel
+
+Use natural touch interactions.
+
+Avoid desktop hover dependencies.
+
+Ensure that experimental motion does not compromise navigation, readability or performance.
+
+## SECTION 23 — Reference Library
+
+Continue using the previously established references selectively.
+
+* Robyn Lynch × Kepler Interactive: Atmosphere, motion, imagery and artistic composition.
+* Lusion: Advanced movement and functionality.
+* Immersive Garden: Smooth, authoritative interaction.
+* Bécane Paris: Interactive model lineup.
+* Entire Studios: Product rotation.
+* Gentle Monster: Artistic product presentation.
+* ADERERROR: Sold-out image treatment.
+* OUTFIT: Swift navigation, hover imagery and asymmetric layouts.
+* DICH Fashion: Reactive cursor and progressive scrolling.
+* Virtual Fashion Archive: Balance between stillness and movement.
+* LOOMA: Repetition and visual composition.
+* Acne Studios: Editorial product photography and information.
+* SETTE: Large-scale moving product presentation.
+* Pertex: Smooth progressive scrolling.
+* Special Production Agency: Scroll-driven transitions.
+* Cuberto: Inverted cursor interaction.
+* VLINE: Scrolling announcement concept.
+
+These references are individual sources of inspiration.
+
+Do not reproduce any reference website wholesale.
+
+The resulting experience must establish its own artistic identity.
+
+## SECTION 24 — Technical Requirements
+
+Retain the existing technical foundation unless a change is necessary and justified.
+
+Continue using the established project architecture, including Next.js, React, TypeScript and the existing motion system.
+
+Prioritize:
+
+* Modular components
+* Reusable design tokens
+* Optimized media
+* Responsive behavior
+* Accessibility
+* Smooth animation
+* Progressive enhancement
+* Maintainability
+
+Preserve original supplied assets.
+
+Do not overwrite
+
+*[Part 3 message ended here, mid-sentence in §24 — remainder requested from the founder]*
+
+<!-- PART 3 CONTINUED -->
+
 
 ---
 
