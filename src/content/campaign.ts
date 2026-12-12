@@ -88,18 +88,17 @@ export const leatherCloseUp = {
 };
 
 /**
- * Brief §01 — homepage entrance film (`SSQQD.mp4`). Served copy is the
- * original video stream, remuxed without audio (no re-encode).
- * Poster: the brief asks for the garage photograph; until it arrives the
- * film's own first frame is used (an unaltered frame of the supplied film).
+ * Revision 03 §03 — approved widescreen campaign film (`X8fhT.mp4`), which
+ * replaces the square film (`SSQQD.mp4`, kept in originals, no longer used).
+ * Served copy: the original video stream remuxed without audio (no
+ * re-encode). Poster: the film's own first frame (unaltered).
  */
 export const entranceFilm = {
-  src: `${dir}/campaign-film-01.mp4`,
-  width: 960,
-  height: 960,
-  poster: `${dir}/campaign-film-01-poster.webp`,
-  posterIsInterim: true,
-  label: "Campaign film — model in the distressed grey leather outfit in a garage",
+  src: `${dir}/campaign-film-02.mp4`,
+  width: 1280,
+  height: 720,
+  poster: `${dir}/campaign-film-02-poster.webp`,
+  label: "Campaign film — the distressed grey leather jacket, worn, in a garage",
 };
 
 export const srcSet = (img: Extract<CampaignImage, { status: "supplied" }>) =>

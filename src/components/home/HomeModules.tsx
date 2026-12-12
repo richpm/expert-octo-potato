@@ -1,6 +1,6 @@
 /**
- * Homepage (Creative Revision 02 §11): campaign → editorial juxtaposition
- * → collection discovery. Imagery leads; there are no statements or
+ * Homepage (Revision 03 §04): pinned navigation → widescreen campaign film
+ * → Collection → editorial photography → Homeware (provisional) → footer. Imagery leads; there are no statements or
  * slogans. Shop is reachable from the header, the campaign and the
  * collection.
  */
@@ -9,6 +9,7 @@ import { editorialSequence } from "@/content/homepage";
 import { getProduct, products } from "@/content/products";
 import { EditorialPhoto } from "@/components/media/EditorialPhoto";
 import { CampaignFilm } from "./CampaignFilm";
+import { HomewareField } from "@/components/homeware/HomewareField";
 import { HorizontalSequence, SequenceItem } from "@/components/motion/HorizontalSequence";
 import { AssemblyLineup } from "@/components/assembly/AssemblyLineup";
 import { InViewMedia } from "./InViewMedia";
@@ -22,14 +23,11 @@ export function Campaign() {
         DONKOR
       </h1>
       <CampaignFilm />
-      <Link href="/shop" className={styles.campaignShop} data-tone="light">
-        Shop
-      </Link>
     </section>
   );
 }
 
-/* 2 · Editorial juxtaposition ---------------------------------------------- */
+/* 3 · Editorial juxtaposition ---------------------------------------------- */
 /**
  * Brief §02: Photograph 1 (leather profile, large) → Photograph 2 (white
  * outfit, smaller, staggered) → the approved jacket rotation → Photograph 3
@@ -62,7 +60,24 @@ export function Juxtaposition() {
   );
 }
 
-/* 3 · Collection discovery ------------------------------------------------- */
+/* 4 · Homeware (provisional, Rev 03 §04, §09) ------------------------------ */
+export function HomewareIntro() {
+  return (
+    <section className={styles.homeware} aria-labelledby="homeware-title">
+      <div className={styles.collectionHead}>
+        <h2 id="homeware-title" className={`${styles.collectionTitle} t-display`}>
+          Homeware
+        </h2>
+        <nav aria-label="Homeware" className={styles.collectionLinks}>
+          <Link href="/homeware">View homeware</Link>
+        </nav>
+      </div>
+      <HomewareField compact />
+    </section>
+  );
+}
+
+/* 2 · Collection discovery ------------------------------------------------- */
 export function CollectionDiscovery() {
   return (
     <section className={styles.collection} aria-labelledby="collection-title">

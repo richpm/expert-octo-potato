@@ -1,18 +1,22 @@
 "use client";
 
 /**
- * Proportional Catalogue (Creative Brief §09, Technical Brief §09; Rev 02 §15).
- * Tiles stand on a shared floor, drawn at one physical scale, so each
- * product's real form and size reads directly. See lib/products/proportion.ts.
- * Rev 02: no rules, cards or index numbers; restrained name + necessary
- * price; sold-out imagery blurred with a clear, unblurred label.
+ * Catalogue — uniform, floating presentation (Revision 03 §05).
+ * The proportional (physical-scale) grid is retired by founder decision.
+ * Every product sits in the same square container on a consistent grid; the
+ * media is shown whole (contain), so garment proportions are untouched. The
+ * container takes the product's own environment colour (A-01), so the
+ * frame's photographed background meets it and the garment reads as a
+ * floating silhouette — no background is removed or altered.
+ * No borders, cards or index numbers; restrained name + necessary price;
+ * sold-out imagery blurred with a clear, unblurred label (preserved).
+ * Ambient: a slow, staggered float (paused by the site control).
  */
 
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import type { Product } from "@/lib/products/types";
-import { availabilityLabel, measurementLabel, priceLabel } from "@/content/products";
-import { frameGeometry } from "@/lib/products/proportion";
+import { availabilityLabel, priceLabel } from "@/content/products";
 import { ExhibitMedia } from "@/components/media/ExhibitMedia";
 import { useMediaQuery } from "@/lib/motion/useReducedMotion";
 import styles from "./Catalogue.module.css";
@@ -22,16 +26,14 @@ export function Catalogue({ products }: { products: Product[] }) {
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
 
   return (
-    <ul role="list" className={styles.floor} aria-label="Products, displayed at relative physical scale">
+    <ul role="list" className={styles.floor} aria-label="Products">
       {products.map((p, i) => {
-        const g = frameGeometry(p);
         const soldOut = p.availability.state === "sold-out";
-        const demoMeasure = p.measurements.source === "demonstration";
         return (
           <li
             key={p.slug}
             className={styles.tile}
-            style={{ "--frame-w": g.cssWidth, "--frame-ar": g.aspect, "--i": i } as CSSProperties}
+            style={{ "--env": p.world.environment.base, "--i": i } as CSSProperties}
             data-kind={p.kind}
             data-sold-out={soldOut || undefined}
             data-category={p.category}
@@ -48,12 +50,14 @@ export function Catalogue({ products }: { products: Product[] }) {
             >
               <span className={styles.frameZone}>
                 <span className={styles.frame} data-frame>
+                  <span className={styles.float}>
                   <ExhibitMedia
                     media={p.media}
                     active={finePointer && hovered === p.slug}
                     placeholderStyle="shape"
                     className={styles.media}
                   />
+                  </span>
                 </span>
                 {soldOut ? <span className={`${styles.soldOutTag} t-annotation`}>Sold out</span> : null}
               </span>
@@ -67,9 +71,6 @@ export function Catalogue({ products }: { products: Product[] }) {
                   {priceLabel(p)}
                   {p.kind === "asset" && p.media.status === "temporary" ? " · Temporary asset" : ""}
                 </span>
-                {demoMeasure ? (
-                  <span className="visually-hidden">Shown at demonstration dimensions: {measurementLabel(p)}.</span>
-                ) : null}
               </span>
             </Link>
           </li>

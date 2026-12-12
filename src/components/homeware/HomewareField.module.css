@@ -1,0 +1,86 @@
+.field {
+  list-style: none;
+  margin: 0;
+  padding: var(--space-7) var(--gutter) var(--space-8);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(1rem, 3vw, 3.5rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  background: var(--c-glacier-blue);
+}
+
+.field::-webkit-scrollbar {
+  display: none;
+}
+
+.compact {
+  padding-block: var(--space-5) var(--space-7);
+}
+
+.item {
+  flex: 0 0 auto;
+  width: calc(clamp(9rem, 13vw, 15rem) * var(--scale));
+  margin-top: calc(var(--drop) * clamp(1rem, 3vw, 3rem));
+  display: grid;
+  gap: var(--space-2);
+  will-change: transform;
+}
+
+.compact .item {
+  width: calc(clamp(8rem, 11vw, 12rem) * var(--scale));
+}
+
+/* Ambient float: slow, small, staggered — never a bounce. */
+.float {
+  animation: float calc(7s + var(--i) * 1.3s) var(--ease-weighted) infinite alternate;
+  animation-delay: calc(var(--i) * -2.1s);
+  transition: transform var(--dur-panel) var(--ease-settle);
+}
+
+.item:hover .float,
+.item:focus-within .float {
+  transform: translate3d(0, -6px, 0);
+}
+
+:global(html[data-ambient="paused"]) .float {
+  animation-play-state: paused;
+}
+
+@keyframes float {
+  from { translate: 0 -5px; }
+  to { translate: 0 5px; }
+}
+
+.object {
+  border-style: solid;
+}
+
+.link {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+@media (min-width: 1024px) {
+  .field {
+    justify-content: space-between;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    animation: none;
+  }
+  .item:hover .float,
+  .item:focus-within .float {
+    transform: none;
+  }
+}

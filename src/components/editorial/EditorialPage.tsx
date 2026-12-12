@@ -8,12 +8,15 @@ export function EditorialPage({
   intro,
   crumbs,
   surface = "chalk",
+  bleed,
   children,
 }: {
   title: string;
   intro?: ReactNode;
   crumbs?: { href: string; label: string }[];
   surface?: "chalk" | "glacier";
+  /** Full-width content placed directly under the title (outside the gutters). */
+  bleed?: ReactNode;
   children: ReactNode;
 }) {
   return (
@@ -32,6 +35,7 @@ export function EditorialPage({
       )}
       <h1 className={`${styles.pageTitle} t-display`}>{title}</h1>
       {intro && <div className={styles.intro}>{intro}</div>}
+      {bleed && <div className={styles.bleed}>{bleed}</div>}
       {children}
     </div>
   );

@@ -11,9 +11,9 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-Routes: `/` · `/collection` · `/shop` · `/product/jacket-001` (+ 7 placeholders) · `/home` · `/archive` ·
+Routes: `/` · `/collection` · `/shop` · `/product/jacket-001` (+ 7 placeholders) · `/ready-to-wear` · `/supply` · `/homeware` · `/archive` ·
 `/information` · `/checkout` (simulated) · `/foundation` (prototype-only review) ·
-`/prototype/chandelier` (isolated proof of concept). `/objects` → `/home`; `/design-studies*` → `/archive`.
+`/prototype/chandelier` (isolated proof of concept). `/home`, `/objects` → `/homeware`; `/design-studies*` → `/archive`.
 
 ## Private review preview (Vercel)
 

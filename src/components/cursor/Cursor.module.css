@@ -53,9 +53,20 @@
   background: var(--c-chalk);
 }
 
+/* Media (photographs, film — light or dark): never inverts imagery (D-004).
+   A Chalk mark with a fine Phantom Black edge reads on any picture,
+   from the black campaign film to the white tiled wall (Rev 03 §02). */
 .cursor[data-surface="media"] .shape {
-  background: transparent;
+  background: var(--c-chalk);
   border: 1px solid var(--c-black);
+}
+
+.cursor[data-surface="media"] {
+  color: var(--c-chalk);
+}
+
+.cursor[data-surface="media"] .shape {
+  box-shadow: 0 0 0 1px var(--c-black), inset 0 0 0 1px var(--c-black);
 }
 
 /* ---- States ----------------------------------------------------------- */
@@ -73,8 +84,7 @@
   border: 1px solid currentColor;
 }
 
-.cursor[data-surface="glacier"],
-.cursor[data-surface="media"] {
+.cursor[data-surface="glacier"] {
   color: var(--c-black);
 }
 
@@ -95,9 +105,10 @@
   background: var(--c-chalk);
 }
 
-.cursor[data-labelled="true"][data-surface="media"] .shape {
+.cursor[data-labelled="true"][data-surface="media"] .shape,
+.cursor[data-state="interactive"][data-surface="media"] .shape {
   background: transparent;
-  border: 1px solid var(--c-black);
+  border: 1px solid var(--c-chalk);
 }
 
 .label {
@@ -150,6 +161,14 @@
 .cursor[data-surface="blue"][data-state="drag"] .shape::before,
 .cursor[data-surface="blue"][data-state="drag"] .shape::after {
   border-color: var(--c-chalk);
+}
+
+.cursor[data-surface="media"][data-state="rotate"] .shape::before,
+.cursor[data-surface="media"][data-state="rotate"] .shape::after,
+.cursor[data-surface="media"][data-state="drag"] .shape::before,
+.cursor[data-surface="media"][data-state="drag"] .shape::after {
+  border-color: var(--c-chalk);
+  filter: drop-shadow(0 0 1px var(--c-black));
 }
 
 .cursor[data-pressed="true"] .shape {
@@ -242,4 +261,14 @@
 
 .cursor[data-variant="adaptive"][data-pressed="true"] .shape {
   transform: translate(-50%, -50%) scale(0.9);
+}
+
+/* Adaptive over media: Chalk strokes with a fine black edge (Rev 03 §02). */
+.cursor[data-variant="adaptive"][data-surface="media"] .shape {
+  box-shadow: 0 0 0 1px var(--c-black), inset 0 0 0 1px var(--c-black);
+}
+
+.cursor[data-variant="adaptive"][data-surface="media"][data-state="inspect"] .shape::before,
+.cursor[data-variant="adaptive"][data-surface="media"][data-state="inspect"] .shape::after {
+  box-shadow: 0 0 0 1px var(--c-black);
 }

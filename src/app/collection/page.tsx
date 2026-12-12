@@ -5,14 +5,15 @@ import { AssemblyLineup } from "@/components/assembly/AssemblyLineup";
 import { Reveal } from "@/components/motion/Reveal";
 import styles from "./collection.module.css";
 
-export const metadata: Metadata = { title: "Collection" };
+// Rev 03 §08: the Collections division (name provisional).
+export const metadata: Metadata = { title: "Collections" };
 
 export default function CollectionPage() {
   return (
     <div className={styles.page}>
       <header className={styles.head}>
         <Reveal as="h1" variant="mask" className={`${styles.title} t-display`}>
-          Collection
+          Collections
         </Reveal>
       </header>
 

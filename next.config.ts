@@ -7,7 +7,9 @@ const nextConfig: NextConfig = {
   // Revision 02 (D-058): Objects → Home; Design Studies removed (code kept in Git).
   async redirects() {
     return [
-      { source: "/objects", destination: "/home", permanent: false },
+      // Rev 03 §09: Home → Homeware.
+      { source: "/objects", destination: "/homeware", permanent: false },
+      { source: "/home", destination: "/homeware", permanent: false },
       { source: "/design-studies", destination: "/archive", permanent: false },
       { source: "/design-studies/:path*", destination: "/archive", permanent: false },
     ];

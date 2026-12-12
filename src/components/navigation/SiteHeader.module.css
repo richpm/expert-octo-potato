@@ -1,20 +1,13 @@
-/* ---- Chrome: announcement + bar + Index, moves as one --------------------- */
+/* ---- Chrome: announcement + bar + Index, pinned (Rev 03 §01) ------------- */
 .chrome {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: var(--z-header);
   pointer-events: none; /* only the real controls take input */
-  transform: translate3d(0, 0, 0);
-  transition: transform var(--dur-panel) var(--ease-weighted);
 }
 
 .chrome > * {
   pointer-events: auto;
-}
-
-.chrome[data-hidden] {
-  transform: translate3d(0, calc(-1 * var(--header-height) - 1px), 0);
-  transition-timing-function: var(--ease-depart);
 }
 
 /* ---- Header bar: transparent, three columns ------------------------------ */
@@ -57,14 +50,14 @@
 .item {
   min-height: var(--touch-target);
   min-width: var(--touch-target);
-  padding-inline: var(--space-3);
+  padding-inline: var(--space-2);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.3em;
-  font-size: var(--fs-small);
+  font-size: var(--fs-nav);
   font-weight: var(--fw-medium);
-  letter-spacing: 0.005em;
+  letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
   background: transparent;
@@ -76,6 +69,17 @@
 .item > span:first-of-type {
   font-variant-numeric: tabular-nums;
 }
+
+/* Pinned over moving content: a tight knockout in the colour of the surface
+   beneath, so page text never collides with a label. Same colour as the
+   page → invisible on empty areas. Over media the label stays clear. */
+.item[data-under="chalk"] { background: var(--c-chalk); }
+.item[data-under="glacier"] { background: var(--c-glacier-blue); }
+.item[data-under="black"] { background: var(--c-black); }
+/* Over photographs (light or dark) the label carries its own Chalk ground,
+   since a photograph's tone varies under a pinned header. Over the dark
+   campaign film (media-dark) Chalk labels stay clear. */
+.item[data-under="media"] { background: var(--c-chalk); }
 
 /* Contrast assistance — only over DONKOR Blue, where small text is never
    allowed: a tight Chalk chip behind the label (no blur, no darkening). */
@@ -103,9 +107,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--touch-target);
-  /* Confident but controlled scale (Rev 02 §08). */
-  width: clamp(84px, 64px + 4vw, 136px);
+  /* Square: room for the mark to turn without touching anything. */
+  width: var(--logo-size);
+  height: var(--logo-size);
   transition: color var(--dur-feedback) var(--ease-settle);
 }
 
@@ -113,8 +117,58 @@
   background: none;
 }
 
+/* Same knockout as the labels, so content passing under the pinned logo
+   never collides with it. */
+.logoLink[data-under="chalk"] { background: var(--c-chalk); }
+.logoLink[data-under="glacier"] { background: var(--c-glacier-blue); }
+.logoLink[data-under="black"] { background: var(--c-black); }
+
+/* Continuous, controlled rotation of the unaltered mark (Rev 03 §01, §10).
+   Plane (default): turns flat — shape and proportion never change.
+   Turntable (review variant): spins about its vertical axis; a second face
+   keeps the mark reading correctly from behind. Linear, unhurried, no
+   easing pulses. Paused by the ambient control; still for reduced motion. */
+.spinner {
+  position: relative;
+  display: block;
+  width: 100%;
+  transform-style: preserve-3d;
+  animation: logo-plane 28s linear infinite;
+}
+
+:global(html[data-logo-motion="turntable"]) .spinner {
+  animation: logo-turntable 14s linear infinite;
+}
+
+:global(html[data-ambient="paused"]) .spinner {
+  animation-play-state: paused;
+}
+
 .logo {
   width: 100%;
+  backface-visibility: hidden;
+}
+
+.logoBack {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+@keyframes logo-plane {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes logo-turntable {
+  from { transform: perspective(600px) rotateY(0deg); }
+  to { transform: perspective(600px) rotateY(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  :global(html[data-logo-motion="turntable"]) .spinner {
+    animation: none;
+  }
 }
 
 /* ---- Index: transparent, over the page ----------------------------------- */

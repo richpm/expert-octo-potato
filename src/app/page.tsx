@@ -1,12 +1,13 @@
-import { Campaign, CollectionDiscovery, Juxtaposition } from "@/components/home/HomeModules";
+import { Campaign, CollectionDiscovery, HomewareIntro, Juxtaposition } from "@/components/home/HomeModules";
 
-/** Homepage — campaign-led (Creative Revision 02 §11). Title: "DONKOR" (layout default). */
+/** Homepage — Revision 03 §04 order. Title: "DONKOR" (layout default). */
 export default function HomePage() {
   return (
     <>
       <Campaign />
-      <Juxtaposition />
       <CollectionDiscovery />
+      <Juxtaposition />
+      <HomewareIntro />
     </>
   );
 }

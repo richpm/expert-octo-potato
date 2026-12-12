@@ -1,0 +1,94 @@
+.form {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 44rem;
+}
+
+.notice {
+  margin: 0;
+}
+
+.areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.areas legend {
+  width: 100%;
+  margin-bottom: var(--space-3);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+}
+
+/* Inquiry areas as selectable chips: the choice is the interface. */
+.area {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-4);
+  border: var(--rule-width) solid var(--c-black);
+  cursor: pointer;
+  font-size: var(--fs-small);
+  transition: background-color var(--dur-feedback) var(--ease-settle), color var(--dur-feedback) var(--ease-settle);
+}
+
+.area input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.area:has(input:checked) {
+  background: var(--c-black);
+  color: var(--c-chalk);
+}
+
+.area:has(input:focus-visible) {
+  outline: 2px solid var(--c-black);
+  outline-offset: 3px;
+}
+
+.fields {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+}
+
+.fields label {
+  font-weight: var(--fw-medium);
+  margin-top: var(--space-3);
+}
+
+.fields input,
+.fields textarea {
+  font: inherit;
+  font-size: var(--fs-body);
+  min-height: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: var(--rule-width) solid var(--c-black);
+  background: transparent;
+  color: inherit;
+}
+
+.submit,
+.done button {
+  justify-self: start;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-6);
+  background: var(--c-black);
+  color: var(--c-chalk);
+  font-weight: var(--fw-medium);
+}
+
+.done {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 44rem;
+}

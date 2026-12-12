@@ -26,7 +26,7 @@ const OUT = "review/phase-01";
 mkdirSync(OUT, { recursive: true });
 
 const ROUTES = [
-  "/", "/collection", "/shop", "/product/jacket-001", "/home", "/archive",
+  "/", "/collection", "/shop", "/product/jacket-001", "/homeware", "/supply", "/ready-to-wear", "/archive",
   "/information", "/checkout", "/foundation",
 ];
 const WIDTHS = [375, 390, 768, 1024, 1440, 1920];

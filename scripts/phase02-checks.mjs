@@ -54,7 +54,7 @@ const browser = await chromium.launch();
   await ctx.close();
 }
 
-// ---- Proportional catalogue -----------------------------------------------
+// ---- Catalogue (uniform since Revision 03 §05) -----------------------------------------------
 async function catalogueGeometry(page) {
   return page.evaluate(() =>
     [...document.querySelectorAll("[data-category]")].map((li) => {
@@ -69,27 +69,22 @@ for (const w of [1440, 375]) {
   const page = await ctx.newPage();
   await page.goto(`${BASE}/shop`, { waitUntil: "networkidle" });
   const g = await catalogueGeometry(page);
-  const aspectBad = g
-    .filter((t) => t.kind === "placeholder")
-    .filter((t) => !near(t.w / t.h, DIMS[t.slug][0] / DIMS[t.slug][1], 0.03))
-    .map((t) => `${t.slug} ${(t.w / t.h).toFixed(2)}`);
-  const jacket = g.find((t) => t.slug === "jacket-001");
-  pass(`@${w}: every placeholder keeps its real aspect ratio`, aspectBad.length === 0, aspectBad.join(", "));
-  pass(`@${w}: jacket frame keeps the video's own aspect ratio (uncropped)`, near(jacket.w / jacket.h, 910 / 512, 0.02));
-  if (w === 1440) {
-    const by = Object.fromEntries(g.map((t) => [t.slug, t]));
-    const trenchVsHat = by["placeholder-02"].h / by["placeholder-06"].h;
-    pass("@1440: one shared physical scale (trench/hat height = 118/16)", near(trenchVsHat, 118 / 16, 0.03), trenchVsHat.toFixed(2));
-    const trouserVsTee = by["placeholder-03"].h / by["placeholder-04"].h;
-    pass("@1440: trousers/T-shirt height = 104/72", near(trouserVsTee, 104 / 72, 0.03), trouserVsTee.toFixed(2));
-    const garment = jacket.h * 0.863;
-    pass("@1440: jacket garment (not video frame) on the same scale (68 vs 118 cm)", near(garment / by["placeholder-02"].h, 68 / 118, 0.04), (garment / by["placeholder-02"].h).toFixed(3));
-    const beltW = by["placeholder-07"].w;
-    pass("@1440: belt drawn at true length (120 cm × 4px/cm)", near(beltW, 480, 0.03), `${beltW.toFixed(0)}px`);
-  } else {
-    const belt = g.find((t) => t.slug === "placeholder-07");
-    pass("@375: belt clamped to usable minimum, aspect still 30:1", belt.h >= 9.5 && near(belt.w / belt.h, 30, 0.03), `${belt.w.toFixed(0)}×${belt.h.toFixed(1)}`);
-  }
+  // Revision 03 §05: the proportional grid is retired — every container is
+  // the same size, aligned on a grid; media keeps its own proportions inside.
+  const sizes = new Set(g.map((t) => `${Math.round(t.w)}x${Math.round(t.h)}`));
+  pass(`@${w}: uniform product containers`, sizes.size === 1 && g.every((t) => near(t.w, t.h, 0.01)), [...sizes].join(" "));
+  const media = await page.evaluate(() => {
+    const v = document.querySelector('[data-category] a[href$="jacket-001"] video, [data-category] a[href$="jacket-001"] img');
+    const r = v.getBoundingClientRect();
+    const nat = v.videoWidth ? v.videoWidth / v.videoHeight : 910 / 512;
+    return { ratio: r.width / r.height, nat, fit: getComputedStyle(v).objectFit };
+  });
+  pass(`@${w}: jacket media keeps its own proportions inside the container (uncropped)`, near(media.ratio, media.nat, 0.02) && media.fit === "contain", JSON.stringify(media));
+  const rows = await page.evaluate(() => {
+    const tops = [...document.querySelectorAll("[data-category] [data-frame]")].map((f) => Math.round(f.getBoundingClientRect().top));
+    return [...new Set(tops)].length;
+  });
+  pass(`@${w}: consistent alignment (frames share rows)`, rows <= Math.ceil(8 / (w < 768 ? 2 : 3)), `${rows} rows`);
   const sold = await page.evaluate(() => {
     const li = document.querySelector("[data-sold-out]");
     const frame = li.querySelector("[data-frame]");
@@ -98,9 +93,9 @@ for (const w of [1440, 375]) {
   });
   pass(`@${w}: sold-out demo is blurred and clearly labelled`, sold.filter.includes("blur") && sold.tagVisible && /Sold out — demonstration/.test(sold.text));
   const labelled = await page.evaluate(() =>
-    [...document.querySelectorAll('[data-kind="placeholder"]')].every((li) => /placeholder/i.test(li.textContent) && /demonstration dimensions/.test(li.textContent)),
+    [...document.querySelectorAll('[data-kind="placeholder"]')].every((li) => /placeholder/i.test(li.textContent)),
   );
-  pass(`@${w}: every placeholder labelled, demo measurements flagged`, labelled);
+  pass(`@${w}: every placeholder labelled`, labelled);
   await page.screenshot({ path: `${OUT}/shop-${w}.png`, fullPage: true });
   await ctx.close();
 }

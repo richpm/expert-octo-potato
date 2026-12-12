@@ -129,11 +129,12 @@ The customer is free to explore.
 - DONKOR Blue + small text: Chalk on #0066ED is 4.46:1, Black on #0066ED 4.12:1 — use blue only for large text (≥24px, or ≥18.66px bold), non-text UI and surfaces. Never put small functional text on, or in, DONKOR Blue.
 - Typography (Revision 02 §05, "Confident"): one primary family — Inter Tight (OFL substitute for Neue Haas Grotesk, D-057). Bold, tightly spaced, moderately sized headlines; no italic serif, no decorative mono annotations.
 - Language (Revision 02 §06): Collection (not Assembly), product name (not "The Artwork"), Home (not Objects); no "Under the Surface", no standalone Materials section, no Design Studies, no "Experimental Design & Supply". Do not invent names, descriptions, statements or slogans.
-- Navigation (D-058): header Index · Shop / logo / Bag (n); Index = Collection, Shop, Home, Archive, Information.
+- Navigation (D-072, Rev 03): pinned header Index · Shop / rotating logo / Bag (n); Index = Collections, Ready-to-wear, Supply, Homeware, Shop, Archive, Information (division names provisional). Shop grid is uniform (proportional grid retired).
 - Branches: Revision 02 work stays on `revision-02`. Preserve `main` and `prototype-v01`. No merge, no public deployment, no new paid services without founder approval.
 - Tokens: `src/styles/tokens.css` (CSS) mirrored in `src/lib/tokens.ts` (JS). Change both together.
 - Motion: one clock — GSAP ticker drives Lenis (`src/lib/motion/MotionProvider.tsx`). Lenis is off for reduced motion and on `/checkout`. Scrollable panels need `data-lenis-prevent`.
-- Cursor surfaces: set `data-surface` = `chalk | black | glacier | blue | media` on regions; contextual states via `data-cursor` (D-004).
+- Cursor surfaces: set `data-surface` = `chalk | black | glacier | blue | media | media-dark` on regions; contextual states via `data-cursor` (D-004). Over media the cursor is Chalk with a black edge (never inverts imagery).
+- Background texture: Chalk grounds only (`[data-surface="chalk"]`, body) — never over photographs or film.
 - Placeholders: always use `<Placeholder subject reason />` — never unlabelled grey boxes.
 - Originals live read-only in `assets/**/originals/`; served copies/derivatives in `public/media/`. Record every file in `docs/asset-manifest.md`.
 - Checks: `npm run typecheck && npm run lint && npm run build`, then `npm start` and `npm run test:e2e`.

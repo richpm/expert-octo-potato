@@ -4,6 +4,7 @@
  * Review controls in the footer (Rev 02 §13, §20):
  * - Ambient motion pause/play (site-wide; persists).
  * - Cursor comparison: Baseline (approved) / Adaptive (variant for review).
+ * - Logo rotation comparison: Plane (default) / Turntable (Rev 03 §01).
  *   Shown only where a custom cursor exists (fine pointer).
  */
 import { prefs, usePrefs } from "@/lib/prefs/prototypePrefs";
@@ -33,6 +34,15 @@ export function PrototypeControls() {
               onChange={() => prefs.set({ cursor: v })}
             />
             <span>{v === "baseline" ? "Baseline" : "Adaptive"}</span>
+          </label>
+        ))}
+      </fieldset>
+      <fieldset className={styles.cursorChoice}>
+        <legend>Logo (review)</legend>
+        {(["plane", "turntable"] as const).map((v) => (
+          <label key={v}>
+            <input type="radio" name="logo-motion" value={v} checked={p.logo === v} onChange={() => prefs.set({ logo: v })} />
+            <span>{v === "plane" ? "Plane" : "Turntable"}</span>
           </label>
         ))}
       </fieldset>

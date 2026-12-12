@@ -1,70 +1,86 @@
-/*
- * --cm: CSS pixels per physical centimetre — ONE scale for every product.
- * 375px → 1.25 · 768px → 2.3 · 1024px → 3.07 · ≥1334px → 4.
- * --max-long: usability cap for any frame's long side.
- */
+/* Uniform grid (Rev 03 §05): equal containers, consistent alignment. */
 .floor {
-  --cm: clamp(1.25px, 0.3vw, 4px);
-  --max-long: min(34rem, 62vh);
-  /* Usable row width (viewport minus page gutters and a scrollbar allowance). */
-  --row-max: calc(100vw - 2 * var(--gutter) - 20px);
-
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end; /* everything stands on the same floor line */
-  column-gap: 0;
-  row-gap: var(--space-8);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-6) clamp(1rem, 2vw, 2rem);
 }
 
-/* Controlled chaos: uneven spacing between objects, generated from the
-   index so the rhythm is deliberate rather than a grid. */
+@media (max-width: 767px) {
+  .floor {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-3);
+  }
+}
+
 .tile {
-  --gap-units: 1;
-  flex: 0 0 auto;
   min-width: 0;
-  margin-right: calc(var(--gap-units) * clamp(1rem, 2.4vw, 3rem));
-  margin-bottom: 0;
 }
-
-.tile:nth-child(4n + 2) { --gap-units: 2.6; }
-.tile:nth-child(4n + 3) { --gap-units: 0.6; }
-.tile:nth-child(4n + 4) { --gap-units: 3.4; }
-.tile:nth-child(5n) { --gap-units: 1.6; }
 
 .link {
   display: grid;
-  grid-template-rows: auto auto auto;
-  width: max(var(--frame-w), 9.5rem);
   color: inherit;
   text-decoration: none;
 }
 
-/* The frame zone sits on the floor rule. */
 .frameZone {
   position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-start;
-  padding-bottom: var(--space-3);
-}
-
-.frame {
   display: block;
-  width: var(--frame-w);
-  aspect-ratio: var(--frame-ar);
-  transition: transform var(--dur-panel) var(--ease-weighted);
 }
 
+/* The container: one size for every product, in the product's environment
+   colour so the image's own background meets it seamlessly. */
+.frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--env, var(--c-glacier-blue));
+}
+
+.float {
+  display: block;
+  width: 100%;
+  animation: float calc(8s + var(--i) * 0.9s) var(--ease-weighted) infinite alternate;
+  animation-delay: calc(var(--i) * -1.7s);
+  transition: translate var(--dur-panel) var(--ease-weighted);
+}
+
+:global(html[data-ambient="paused"]) .float {
+  animation-play-state: paused;
+}
+
+@keyframes float {
+  from { transform: translate3d(0, -4px, 0); }
+  to { transform: translate3d(0, 4px, 0); }
+}
+
+/* Whole media, original proportions — never cropped or stretched. */
 .media {
+  width: 100%;
+  aspect-ratio: auto;
+}
+
+.media video,
+.media img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.tile[data-kind="placeholder"] .float {
   height: 100%;
 }
 
-.link:hover .frame,
-.link:focus-visible .frame {
-  transform: translateY(-6px);
+.tile[data-kind="placeholder"] .media {
+  height: 100%;
+}
+
+.link:hover .float,
+.link:focus-visible .float {
+  translate: 0 -6px;
 }
 
 /* Approved sold-out treatment: controlled blur on the imagery only, with a
@@ -76,8 +92,8 @@
 
 .soldOutTag {
   position: absolute;
-  left: 0;
-  bottom: calc(var(--space-3) + var(--space-2));
+  left: var(--space-2);
+  bottom: var(--space-2);
   padding: 2px 6px;
   background: var(--c-black);
   color: var(--c-chalk);
@@ -108,17 +124,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .link:hover .frame,
-  .link:focus-visible .frame {
-    transform: none;
+  .float {
+    animation: none;
   }
-}
-
-@media (max-width: 767px) {
-  .floor {
-    row-gap: var(--space-7);
-  }
-  .tile {
-    margin-right: calc(var(--gap-units) * 0.75rem);
+  .link:hover .float,
+  .link:focus-visible .float {
+    translate: none;
   }
 }

@@ -1,5 +1,6 @@
 .page {
-  padding: calc(var(--header-height) + var(--space-7)) var(--gutter) var(--space-9);
+  /* Rev 03 §04: tighter vertical rhythm. */
+  padding: calc(var(--header-height) + var(--space-6)) var(--gutter) var(--space-7);
   background: var(--c-chalk);
 }
 
@@ -28,8 +29,12 @@
   text-underline-offset: 0.2em;
 }
 
+.bleed {
+  margin: 0 calc(-1 * var(--gutter)) var(--space-6);
+}
+
 .pageTitle {
-  margin: 0 0 var(--space-7);
+  margin: 0 0 var(--space-5);
   font-size: var(--fs-h2);
   overflow-wrap: anywhere;
 }

@@ -188,3 +188,23 @@ All are within the targets (LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms). No new 
 **Known issues:** photographs and film are low resolution for large or high-density screens (910 px, 1206 px, 960 px); the magnifier on the 460 px crop is soft at 2.5×; the film is 7.4 MB (loads only after the still, once playback starts). Safari, Firefox and real devices untested.
 
 **Tests (production build, Chromium):** typecheck, lint, build pass · Revision 02 39/39 (13 new) · Phase 01 38/38 · Phase 02 46/46 · Phase 03 61/61 · Phase 04 46/46 · Phase 05 audit 49/49 (axe WCAG 2.2 AA, overflow, vitals). Homepage LCP: desktop 68 ms, mobile slow-4G ≈ 2.0–2.1 s (budget 2.5 s).
+
+---
+
+## Addendum — Revision 03: Art Direction & Website Refinement (2026-12-12)
+
+Implemented on `revision-02` (protected preview workflow unchanged). Full record: decision log D-072.
+
+| Area | Change |
+|---|---|
+| Header | Pinned; 12px navigation; compact bar; continuous logo rotation (Plane default · Turntable for comparison); surface knockouts so content never collides with labels. Announcement kept. |
+| Cursor | Visible on every surface — measured pixel change Δ173–255 (of 255) on film, Chalk, Glacier, product media, dark and light photographs, black footer. |
+| Homepage | Widescreen film (16:9, uncropped, gap under header, no visible pause) → Collection → editorial → Homeware → footer. Section gaps reduced. |
+| Shop | Uniform square containers, media whole, product environment colour, slow float; sold-out blur kept. |
+| Footer | One compact band (≈104px desktop). |
+| Divisions | Collections · Ready-to-wear · Supply · Homeware (provisional names); Supply inquiry is prototype-only; Homeware is a provisional category field. |
+| Texture | Faint grain on Chalk grounds only (proposal). |
+
+**Tests (production build, Chromium):** Revision 03 24/24 · Revision 02 41/41 · Phase 01 40/40 · Phase 02 43/43 · Phase 03 61/61 · Phase 04 49/49 · Phase 05 audit 53/53 (axe WCAG 2.2 AA, overflow, vitals). Homepage LCP desktop 56 ms, mobile slow-4G 1.32 s.
+
+**Limitations:** reference websites could not be opened from the build environment; Safari, Firefox and real devices untested; the jacket tile's photographed backdrop differs from its container by 3–4 levels of 255 at the edges.

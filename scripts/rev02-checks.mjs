@@ -7,8 +7,8 @@
  *  - One primary family on every text element.
  *  - Titles: homepage "DONKOR"; functional "X — DONKOR" elsewhere.
  *  - Internal themes and removed terms never appear in public text.
- *  - Header: Index · Shop / logo / Bag (n); transparent; hides on scroll
- *    down, returns on scroll up; foreground adapts over Phantom Black.
+ *  - Header: Index · Shop / logo / Bag (n); transparent; pinned (Rev 03);
+ *    foreground adapts over Phantom Black; logo rotates continuously.
  *  - Announcement: moves, pause button stops it, static under reduced
  *    motion, hides with the header.
  *  - Index: exactly Collection, Shop, Home, Archive, Information.
@@ -35,10 +35,10 @@ const pass = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const PUBLIC = ["/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/home", "/archive", "/information", "/checkout"];
+const PUBLIC = ["/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/homeware", "/supply", "/ready-to-wear", "/archive", "/information", "/checkout"];
 const BANNED = [
   /against the grain/i, /in plain sight/i, /ordinary things/i, /out of place/i, /experimental design/i,
-  /design studies/i, /\bassembly\b/i, /under the surface/i, /the artwork/i, /\bobjects\b/i,
+  /design studies/i, /\bassembly\b/i, /under the surface/i, /the artwork/i, /(?<!household )\bobjects\b/i,
   /less is more/i,
 ];
 
@@ -98,7 +98,7 @@ const browser = await chromium.launch();
   pass("header has no solid background", layout.bg === "rgba(0, 0, 0, 0)", layout.bg);
 
   const labels = await page.$$eval("nav[aria-label='Index'] a", (as) => as.map((a) => a.textContent.trim()));
-  pass("Index entries: Collection, Shop, Home, Archive, Information", labels.join(",") === "Collection,Shop,Home,Archive,Information", labels.join(","));
+  pass("Index entries (Rev 03): Collections, Ready-to-wear, Supply, Homeware, Shop, Archive, Information", labels.join(",") === "Collections,Ready-to-wear,Supply,Homeware,Shop,Archive,Information", labels.join(","));
 
   // Announcement moves, pause stops it (pointer kept off the strip, which holds on hover).
   await page.mouse.move(700, 600);
@@ -111,14 +111,20 @@ const browser = await chromium.launch();
   const pressed = await page.getAttribute("[data-announcement-pause]", "aria-pressed");
   pass("announcement pause button stops it (aria-pressed)", Math.abs(d - c) < 0.5 && pressed === "true", `${c.toFixed(1)} → ${d.toFixed(1)}`);
 
-  // Hide on scroll down, return on scroll up; tone over Phantom Black.
+  // Rev 03 §01: pinned — visible throughout scrolling.
   await page.mouse.move(700, 600);
-  for (let i = 0; i < 6; i++) { await page.mouse.wheel(0, 300); await wait(100); }
-  await wait(900);
-  const hidden = await page.evaluate(() => document.querySelector("[data-site-chrome]").getBoundingClientRect().bottom <= 1);
-  await page.mouse.wheel(0, -150); await wait(900);
-  const back = await page.evaluate(() => document.querySelector("[data-site-chrome]").getBoundingClientRect().top >= -1);
-  pass("header (with announcement) hides on scroll down, returns on scroll up", hidden && back);
+  const tops = [];
+  for (let i = 0; i < 8; i++) {
+    await page.mouse.wheel(0, i < 6 ? 400 : -200); await wait(250);
+    tops.push(await page.evaluate(() => { const r = document.querySelector("[data-site-chrome] header").getBoundingClientRect(); return Math.round(r.top) >= 0 && r.bottom > 20; }));
+  }
+  pass("header pinned: visible throughout scrolling down and up", tops.every(Boolean), tops.join(","));
+  const nav = await page.evaluate(() => ({ fs: parseFloat(getComputedStyle(document.querySelector("[data-index-toggle]")).fontSize), bar: document.querySelector("[data-site-chrome] header").getBoundingClientRect().height }));
+  pass("navigation compact: 12px labels, bar ≤ 64px", nav.fs <= 12 && nav.bar <= 64, JSON.stringify(nav));
+  const spin = async () => page.evaluate(() => getComputedStyle(document.querySelector("[data-logo-spinner]")).transform);
+  const s1 = await spin(); await wait(700); const s2 = await spin();
+  const ratio = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector("[data-logo]")); return parseFloat(cs.width) / parseFloat(cs.height); });
+  pass("logo rotates continuously, mark undistorted (1174:611)", s1 !== s2 && Math.abs(ratio - 1174 / 611) < 0.01, `${s1} → ${s2}; ratio ${ratio.toFixed(3)}`);
 
   await ctx.close();
 }
@@ -168,9 +174,9 @@ const browser = await chromium.launch();
   await wait(700);
   const open = await page.getAttribute("[data-index-toggle]", "aria-expanded");
   await page.screenshot({ path: `${OUT}/index-iphone13.png` });
-  await page.locator("nav[aria-label='Index'] a", { hasText: "Home" }).tap();
-  await page.waitForURL("**/home");
-  pass("touch: Index opens by tap and navigates", open === "true" && page.url().endsWith("/home"));
+  await page.locator("nav[aria-label='Index'] a", { hasText: "Homeware" }).tap();
+  await page.waitForURL("**/homeware");
+  pass("touch: Index opens by tap and navigates", open === "true" && page.url().endsWith("/homeware"));
   await ctx.close();
 }
 
@@ -266,23 +272,25 @@ for (const [name, opts] of [["desktop", { viewport: { width: 1440, height: 900 }
     return {
       playing: !v.paused && v.currentTime > 0, muted: v.muted, loop: v.loop,
       audio: v.mozHasAudio ?? (v.webkitAudioDecodedByteCount ?? 0) > 0,
-      square: Math.abs(r.width - r.height) < 1, belowHeader: r.top >= chrome.bottom - 1,
+      wide: Math.abs(r.width / r.height - 16 / 9) < 0.01, gap: Math.round(r.top - chrome.bottom),
+      widthFill: r.width / innerWidth,
       fill: r.height / (innerHeight - chrome.bottom), overflowX: document.documentElement.scrollWidth > innerWidth,
       emptyBelow: Math.round(sec.bottom - r.bottom),
       text: document.querySelector("[data-campaign]").innerText.replace(/\s+/g, " ").trim(),
     };
   });
   pass(`${name}: entrance film autoplays muted, loops, no audio`, f.playing && f.muted && f.loop && !f.audio, JSON.stringify(f));
-  pass(`${name}: film keeps 1:1, sits below the header, no page overflow`, f.square && f.belowHeader && !f.overflowX);
-  pass(`${name}: film fills the space (no excessive empty space)`, name === "desktop" ? f.fill > 0.99 : f.fill > 0.6 && f.emptyBelow < 120, `fill=${f.fill.toFixed(2)} below=${f.emptyBelow}`);
-  pass(`${name}: no headline or promotional text over the film (only hidden page title, film control, Shop)`, /^DONKOR (Pause|Play) Shop$/.test(f.text), f.text);
-  await page.locator("[data-campaign-film] button").click();
+  pass(`${name}: widescreen film keeps 16:9, separated from the header (8–40px), no page overflow`, f.wide && f.gap >= 8 && f.gap <= 40 && !f.overflowX, JSON.stringify(f));
+  pass(`${name}: film at immersive scale, little empty space`, (name === "desktop" ? f.fill > 0.9 : f.widthFill > 0.99) && f.emptyBelow < 40, `fill=${f.fill.toFixed(2)} width=${f.widthFill.toFixed(2)} below=${f.emptyBelow}`);
+  pass(`${name}: no headline or promotional text over the film`, /^DONKOR (Pause|Play) campaign film$/.test(f.text), f.text);
+  const hiddenCtl = await page.evaluate(() => { const r = document.querySelector("[data-film-toggle]").getBoundingClientRect(); return r.width <= 1 && r.height <= 1; });
+  await page.focus("[data-film-toggle]"); await page.keyboard.press("Enter"); await wait(200);
   const paused = await page.evaluate(() => document.querySelector("[data-campaign-film] video").paused);
-  pass(`${name}: film pause control`, paused);
+  pass(`${name}: no visible pause button; keyboard control still pauses`, hiddenCtl && paused);
 
-  const seq = await page.evaluate(() => [...document.querySelector("[data-sequence-track]").querySelectorAll(":scope > [data-sequence-item]")].map((i) => i.querySelector("[data-campaign-photo]")?.dataset.campaignPhoto ?? (i.querySelector("[data-placeholder]") ? "placeholder" : "jacket")));
+  const seq = await page.evaluate(() => [...document.querySelector("section[aria-label='Editorial'] [data-sequence-track]").querySelectorAll(":scope > [data-sequence-item]")].map((i) => i.querySelector("[data-campaign-photo]")?.dataset.campaignPhoto ?? (i.querySelector("[data-placeholder]") ? "placeholder" : "jacket")));
   pass(`${name}: editorial order — profile, white outfit, jacket rotation, brown jacket`, seq.join(",") === "leather-profile,placeholder,jacket,brown-jacket", seq.join(","));
-  const sizes = await page.evaluate(() => [...document.querySelector("[data-sequence-track]").querySelectorAll(":scope > [data-sequence-item]")].map((i) => Math.round(i.getBoundingClientRect().width)));
+  const sizes = await page.evaluate(() => [...document.querySelector("section[aria-label='Editorial'] [data-sequence-track]").querySelectorAll(":scope > [data-sequence-item]")].map((i) => Math.round(i.getBoundingClientRect().width)));
   pass(`${name}: contrasting image sizes`, new Set(sizes).size === sizes.length, sizes.join(","));
   const imgs = await page.evaluate(async () => {
     const out = [];

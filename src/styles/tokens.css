@@ -59,6 +59,7 @@
   /* Moderate, not oversized. */
   --fs-annotation: 0.75rem;                                 /* 12px label */
   --fs-small: 0.8125rem;                                    /* 13px */
+  --fs-nav: 0.75rem;                                        /* 12px — navigation (Rev 03 §01) */
   --fs-body: 1rem;                                          /* 16px */
   --fs-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
   --fs-h3: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
@@ -86,7 +87,9 @@
   /* Top chrome = announcement strip + transparent header bar (Rev 02 §08–§09).
      --header-height is the TOTAL so existing page offsets stay correct. */
   --announcement-height: 1.75rem;
-  --header-bar-height: clamp(3.25rem, 2.9rem + 1.2vw, 4.25rem);
+  /* Rev 03 §01: compact pinned bar; the logo turns inside a square. */
+  --logo-size: clamp(2.75rem, 2.4rem + 1vw, 3.5rem);
+  --header-bar-height: calc(var(--logo-size) + 0.5rem);
   --header-height: calc(var(--announcement-height) + var(--header-bar-height));
   --purchase-panel-width: 18.5rem;  /* floating purchase panel (≥1024px) */
   --purchase-bar-height: 4.5rem;    /* collapsed mobile purchase bar */

@@ -4,12 +4,12 @@
  * Top chrome — announcement strip, transparent header bar and Index
  * (Creative Revision 02 §08–§10, D-058).
  *
- * Header: left Index · Shop, centre logo, right Bag (n). No solid
- * background: each item samples the surface beneath it and sets its own
- * foreground tone (src/lib/surface/tone.ts). It slides away while scrolling
- * down and returns on scrolling up; the announcement strip moves with it.
- * It never hides while the Index is open, while focus is inside it, or near
- * the top of the page.
+ * Header (Revision 03 §01): pinned — visible throughout scrolling — and
+ * compact. Left Index · Shop, centre the continuously rotating logo, right
+ * Bag (n). No solid background: each item samples the surface beneath it,
+ * sets its own foreground tone and a tight knockout in that surface colour
+ * so page content passing underneath never collides with the labels
+ * (src/lib/surface/tone.ts).
  *
  * Index: a disclosure, not a modal. Entries appear directly over the page —
  * no overlay, no darkening, no blur, no scroll lock — so the artwork behind
@@ -29,12 +29,8 @@ import { Logo } from "@/components/brand/Logo";
 import { Announcement } from "./Announcement";
 import styles from "./SiteHeader.module.css";
 
-const HIDE_AFTER_PX = 120;
-const SCROLL_DELTA_PX = 6;
-
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const pathname = usePathname();
   const indexId = useId();
   const chromeRef = useRef<HTMLDivElement>(null);
@@ -63,43 +59,24 @@ export function SiteHeader() {
     // Re-sample after route content and media have laid out.
     const t = window.setTimeout(sample, 250);
     return () => window.clearTimeout(t);
-  }, [pathname, open, hidden, sample]);
+  }, [pathname, open, sample]);
 
-  // ---- Hide on scroll down, return on scroll up.
+  // ---- Re-sample tones as the page moves under the pinned header.
   useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const delta = y - last;
-      if (Math.abs(delta) >= SCROLL_DELTA_PX) {
-        // Keyboard users keep the header while they are in it.
-        const holding = !!chromeRef.current?.querySelector(":focus-visible");
-        if (y < HIDE_AFTER_PX || delta < 0) setHidden(false);
-        else if (!holding) setHidden(true);
-        last = y;
-      }
-      sample();
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scroll", sample, { passive: true });
     window.addEventListener("resize", sample);
     return () => {
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", sample);
       window.removeEventListener("resize", sample);
       if (frame.current) cancelAnimationFrame(frame.current);
       frame.current = 0;
     };
   }, [sample]);
 
-  // Close the Index and show the header on navigation.
+  // Close the Index on navigation.
   useEffect(() => {
     setOpen(false);
-    setHidden(false);
   }, [pathname]);
-
-  // Keep the header visible while the Index is open.
-  useEffect(() => {
-    if (open) setHidden(false);
-  }, [open]);
 
   // ---- Index: focus, Escape, outside interaction.
   useEffect(() => {
@@ -150,10 +127,8 @@ export function SiteHeader() {
     <div
       ref={chromeRef}
       className={styles.chrome}
-      data-hidden={hidden || undefined}
       data-open={open || undefined}
       data-site-chrome
-      onFocus={() => setHidden(false)}
     >
       <Announcement />
 
@@ -182,7 +157,11 @@ export function SiteHeader() {
         </div>
 
         <Link href="/" className={styles.logoLink} aria-label="DONKOR — home" data-tone-probe>
-          <Logo className={styles.logo} label="" />
+          {/* Two faces so the turntable variant reads correctly from behind. */}
+          <span className={styles.spinner} data-logo-spinner>
+            <Logo className={styles.logo} label="" />
+            <Logo className={`${styles.logo} ${styles.logoBack}`} label="" />
+          </span>
         </Link>
 
         <div className={styles.right}>

@@ -18,7 +18,7 @@ const pass = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const ROUTES = ["/archive", "/home", "/information", "/checkout"];
+const ROUTES = ["/archive", "/homeware", "/information", "/checkout", "/supply", "/ready-to-wear"];
 const JACKET = `${BASE}/product/jacket-001`;
 const browser = await chromium.launch();
 
@@ -76,7 +76,7 @@ async function addJacket(page, size) {
   pass("Archive reachable from footer and Index", paths.every((n) => n >= 1), paths.join(","));
 
   // Revision 02: Design Studies removed, Objects renamed Home (redirects).
-  for (const [from, to] of [["/design-studies", "/archive"], ["/design-studies/experiments", "/archive"], ["/objects", "/home"]]) {
+  for (const [from, to] of [["/design-studies", "/archive"], ["/design-studies/experiments", "/archive"], ["/objects", "/homeware"], ["/home", "/homeware"]]) {
     await page.goto(`${BASE}${from}`, { waitUntil: "networkidle" });
     pass(`${from} redirects to ${to}`, new URL(page.url()).pathname === to);
   }

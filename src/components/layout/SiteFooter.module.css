@@ -1,17 +1,22 @@
+/* Compact, understated (Revision 03 §06): one band on wide screens —
+   navigation, review controls, notice — small type, little padding. */
 .footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-6);
-  padding: var(--space-7) var(--gutter) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-6);
+  padding: var(--space-2) var(--gutter);
   background: var(--c-black);
   color: var(--c-chalk);
+  font-size: var(--fs-nav);
 }
 
 .list {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
-  font-size: var(--fs-small);
+  gap: 0 var(--space-4);
+  font-size: var(--fs-nav);
 }
 
 .list a {
@@ -28,6 +33,10 @@
 
 .notice {
   color: var(--c-industrial-silver);
+  font-size: var(--fs-nav);
+  min-height: var(--touch-target);
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Prototype review controls — functional, small, Chalk on Phantom Black. */
@@ -35,8 +44,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-6);
-  font-size: var(--fs-small);
+  gap: 0 var(--space-5);
+  font-size: var(--fs-nav);
 }
 
 .controls button {
@@ -48,7 +57,7 @@
 .cursorChoice {
   display: none;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: 0;
   padding: 0;
   border: 0;

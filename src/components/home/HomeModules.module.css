@@ -1,79 +1,55 @@
-/* ---- 1 · Campaign: entrance film under the transparent header ----------
-   Brief §01: original 1:1 aspect ratio, immersive scale on Phantom Black,
-   face and garment always visible. The film sits below the header so the
-   centred logo never covers the model; its own dark border meets the black.
-   No added zoom, drift or filter. */
+/* ---- 1 · Campaign: widescreen film (Rev 03 §03) ---------------------------
+   Original 16:9, never cropped. As wide as the screen allows while the whole
+   frame stays in view below the pinned header, with a clear gap under the
+   logo. Black band only where the screen is narrower than 16:9. */
 .campaign {
-  --film: min(calc(100svh - var(--header-height)), 100vw);
+  --film-gap: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+  --film-w: min(100vw, calc((100svh - var(--header-height) - 2 * var(--film-gap)) * 16 / 9));
   position: relative;
-  overflow: hidden;
-  height: 100svh;
-  min-height: 32rem;
+  padding-top: calc(var(--header-height) + var(--film-gap));
+  padding-bottom: var(--film-gap);
   background: var(--c-black);
   color: var(--c-chalk);
 }
 
 .film {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: var(--film-w);
+  margin-inline: auto;
 }
 
 .filmVideo {
-  position: absolute;
-  top: var(--header-height);
-  left: 50%;
-  width: var(--film);
-  max-width: none;
-  height: var(--film);
-  translate: -50% 0;
-  object-fit: contain;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
   background: var(--c-black);
 }
 
+/* Keyboard-only motion control: invisible in the composition until focused. */
 .filmToggle {
   position: absolute;
-  right: var(--gutter);
-  bottom: var(--space-6);
+  left: var(--gutter);
+  bottom: var(--space-4);
   min-height: var(--touch-target);
-  min-width: var(--touch-target);
   padding-inline: var(--space-3);
-  background: transparent;
+  background: var(--c-black);
   color: var(--c-chalk);
   border: var(--rule-width) solid var(--c-chalk);
+  font-size: var(--fs-nav);
+}
+
+.filmToggle:not(:focus-visible) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
 }
 
 .filmToggle:focus-visible {
-  outline-color: var(--c-chalk);
-}
-
-/* Portrait screens: a square at full width would leave most of the screen
-   empty, so the film is enlarged to 130% of the width and centred. Only the
-   outer edges are cropped (face and jacket stay in view); controls sit on a
-   black row beneath it. */
-@media (orientation: portrait) and (max-width: 1023px) {
-  .campaign {
-    --film: min(calc(100svh - var(--header-height) - 6rem), 130vw);
-    height: calc(var(--header-height) + var(--film) + 6rem);
-    min-height: 0;
-  }
-}
-
-.campaignShop {
-  position: absolute;
-  left: var(--gutter);
-  bottom: var(--space-6);
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  color: var(--c-chalk);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
-
-.campaignShop:focus-visible {
   outline-color: var(--c-chalk);
 }
 
@@ -83,7 +59,7 @@
    every photograph is shown whole at any desktop size. */
 .juxtaposition {
   --stage: calc(100svh - var(--header-height));
-  padding-block: var(--space-7);
+  padding-block: 0;
 }
 
 .track {
@@ -94,7 +70,7 @@
 
 /* Photograph 1 — large, top-aligned: texture, silhouette, hardware. */
 .feature {
-  width: calc(var(--stage) * 0.86 * 910 / 1418);
+  width: calc(var(--stage) * 0.94 * 910 / 1418);
   align-self: flex-start;
 }
 
@@ -109,6 +85,7 @@
 .quiet {
   width: calc(var(--stage) * 0.62 * 1206 / 1595);
   margin-left: 8vw;
+  align-self: flex-end; /* sits on the base line, leading into Homeware */
 }
 
 .garment {
@@ -157,7 +134,11 @@
 
 /* ---- 3 · Collection discovery ------------------------------------------- */
 .collection {
-  padding-block: var(--space-8);
+  padding-block: var(--space-6) var(--space-4);
+}
+
+.homeware {
+  padding-block: var(--space-6);
 }
 
 .collectionHead {
@@ -167,7 +148,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding-inline: var(--gutter);
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-4);
 }
 
 .collectionTitle {

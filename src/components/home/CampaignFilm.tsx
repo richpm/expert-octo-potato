@@ -1,15 +1,16 @@
 "use client";
 
 /**
- * Homepage entrance film (brief §01): muted, looping, autoplaying, original
- * aspect ratio, no audio track, no added zoom, filters or camera movement.
+ * Homepage campaign film (Revision 03 §03): widescreen, original 16:9,
+ * muted, autoplaying, looping; no audio track, no added zoom, filter or
+ * camera movement.
  *
- * - Plays only while on screen (saves battery; resumes on return).
- * - Pausable: the site-wide ambient control (Rev 02 §13) and a local
- *   Pause/Play button (WCAG 2.2.2).
- * - Reduced motion: does not autoplay; the still fallback is shown and the
- *   visitor may start the film explicitly.
- * - Loading fallback: the poster image, shown until the first frame is ready.
+ * - No visible control in the composition. Motion stays controllable:
+ *   the site-wide ambient control (footer) pauses it, and a keyboard-only
+ *   control appears on focus (WCAG 2.2.2).
+ * - Plays only while on screen.
+ * - Reduced motion: does not autoplay; the still (first frame) is shown.
+ * - The still loads first (high priority); the film streams on playback.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -20,8 +21,6 @@ import { entranceFilm } from "@/content/campaign";
 import styles from "./HomeModules.module.css";
 
 export function CampaignFilm() {
-  // The still is the loading fallback and the first thing seen: fetch it
-  // before anything else. The film itself streams only once playback starts.
   preload(entranceFilm.poster, { as: "image", fetchPriority: "high" });
   const ref = useRef<HTMLVideoElement>(null);
   const { reducedMotion } = useMotion();
@@ -30,7 +29,7 @@ export function CampaignFilm() {
   const [inView, setInView] = useState(true);
   const playing = userPlay ?? (!reducedMotion && ambient === "on");
 
-  // Respect a later change of the site-wide ambient control.
+  // A later change of the site-wide ambient control takes over again.
   useEffect(() => setUserPlay(null), [ambient]);
 
   useEffect(() => {
@@ -44,14 +43,9 @@ export function CampaignFilm() {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    v.muted = true; // never audible (the served file has no audio track either)
-    if (playing && inView) {
-      v.play().catch(() => {
-        /* autoplay refused (e.g. data saver): the poster remains */
-      });
-    } else {
-      v.pause();
-    }
+    v.muted = true;
+    if (playing && inView) v.play().catch(() => {});
+    else v.pause();
   }, [playing, inView]);
 
   return (
@@ -72,13 +66,12 @@ export function CampaignFilm() {
       />
       <button
         type="button"
-        className={`${styles.filmToggle} t-annotation`}
+        className={styles.filmToggle}
         aria-pressed={!playing}
-        aria-label={`${playing ? "Pause" : "Play"} campaign film`}
         onClick={() => setUserPlay(!playing)}
-        data-tone="light"
+        data-film-toggle
       >
-        {playing ? "Pause" : "Play"}
+        {playing ? "Pause campaign film" : "Play campaign film"}
       </button>
     </div>
   );
