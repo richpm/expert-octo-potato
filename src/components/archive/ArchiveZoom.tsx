@@ -15,6 +15,7 @@
  */
 import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import type { ArchiveGroup } from "@/content/archive";
+import { useMotion } from "@/lib/motion/MotionProvider";
 import styles from "./ArchiveZoom.module.css";
 
 const LEVELS = [2, 3, 4, 6, 8, 12];
@@ -22,6 +23,7 @@ const DEFAULT = 3; // index → 6 columns
 
 export function ArchiveZoom({ groups }: { groups: ArchiveGroup[] }) {
   const [level, setLevel] = useState(DEFAULT);
+  const { scrollTo } = useMotion();
   const gridRef = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ id: string; top: number } | null>(null);
   const pinch = useRef<{ d: number; level: number } | null>(null);
@@ -52,8 +54,9 @@ export function ArchiveZoom({ groups }: { groups: ArchiveGroup[] }) {
     const el = gridRef.current?.querySelector<HTMLElement>(`[data-archive-tile="${a.id}"]`);
     if (!el) return;
     const delta = el.getBoundingClientRect().top - a.top;
-    if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: "instant" as ScrollBehavior });
-  }, [level]);
+    // Through the motion layer so smooth scrolling (Lenis) agrees.
+    if (Math.abs(delta) > 1) scrollTo(window.scrollY + delta, { immediate: true });
+  }, [level, scrollTo]);
 
   // Trackpad pinch arrives as wheel + ctrlKey; plain wheel scrolls normally.
   useLayoutEffect(() => {

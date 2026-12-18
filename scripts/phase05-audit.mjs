@@ -13,7 +13,7 @@ const BASE = process.env.BASE_URL ?? "http://localhost:3000";
 const OUT = "review/phase-05";
 mkdirSync(OUT, { recursive: true });
 const ROUTES = [
-  "/", "/collection", "/shop", "/product/jacket-001", "/product/placeholder-02", "/homeware", "/supply", "/ready-to-wear", "/archive", "/information", "/checkout", "/foundation", "/prototype/chandelier",
+  "/", "/shop", "/shop/exclusive", "/shop/ready-to-wear", "/shop/supply/home", "/product/leather-jacket", "/product/number-3-wool-sweater", "/product/dog-bowl-set", "/archive", "/information", "/checkout", "/foundation", "/prototype/chandelier",
 ];
 const results = [];
 const pass = (name, ok, detail = "") => {
@@ -43,10 +43,10 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   }
   if (w === 1440) {
     // States: directory open, bag open, size guide open, checkout errors.
-    await page.goto(BASE + "/product/jacket-001", { waitUntil: "networkidle" });
-    await page.locator("[data-index-toggle]").click();
-    await page.waitForTimeout(700);
-    await axe(page, "Index open");
+    await page.goto(BASE + "/product/leather-jacket", { waitUntil: "networkidle" });
+    await page.locator("[data-shop-toggle]").click();
+    await page.waitForTimeout(500);
+    await axe(page, "Shop menu open");
     await page.keyboard.press("Escape");
     await page.locator("[data-bag-button]").click();
     await page.waitForTimeout(300);
@@ -57,7 +57,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
     await page.waitForTimeout(300);
     await axe(page, "size guide open");
     await page.keyboard.press("Escape");
-    await page.evaluate(() => localStorage.setItem("donkor-prototype:bag:v1", JSON.stringify({ lines: [{ id: "jacket-001:M", slug: "jacket-001", name: "Charcoal-grey distressed jacket", size: "M", sizeIsDemonstration: true, quantity: 1, unitPrice: null, href: "/product/jacket-001" }] })));
+    await page.evaluate(() => localStorage.setItem("donkor-prototype:bag:v1", JSON.stringify({ lines: [{ id: "leather-jacket:M", slug: "leather-jacket", name: "Leather jacket", size: "M", sizeIsDemonstration: true, quantity: 1, unitPrice: null, href: "/product/leather-jacket" }] })));
     await page.goto(BASE + "/checkout", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "Complete prototype checkout" }).click();
     await axe(page, "checkout with errors");
@@ -69,7 +69,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
-  for (const r of ["/", "/product/jacket-001", "/checkout", "/archive"]) {
+  for (const r of ["/", "/product/leather-jacket", "/checkout", "/archive"]) {
     await page.goto(BASE + r, { waitUntil: "networkidle" });
     let invisible = 0;
     let steps = 0;
@@ -98,8 +98,7 @@ for (const [w, h] of [[1440, 900], [390, 844]]) {
   const bad = [];
   for (const w of [375, 1440]) {
     await page.setViewportSize({ width: w, height: 900 });
-    for (let i = 1; i <= 8; i++) {
-      const slug = i === 1 ? "jacket-001" : `placeholder-0${i}`;
+    for (const slug of ["leather-jacket", "leather-trousers", "spaghetti-button-down-shirt", "waxed-all-over-print-denim", "waxed-denim-cropped-jacket", "number-3-wool-sweater", "eagle-eye-ski-bomber", "dog-bowl-set"]) {
       await page.goto(`${BASE}/product/${slug}`, { waitUntil: "networkidle" });
       await page.waitForTimeout(200);
       const r = await page.evaluate(() => {
@@ -135,8 +134,8 @@ async function vitals(route, { mobile }) {
   });
   await page.goto(BASE + route, { waitUntil: "load" });
   await page.waitForTimeout(3000);
-  // Interactions for INP: open/close the Index, click the first in-page button.
-  await page.locator("[data-index-toggle]").click();
+  // Interactions for INP: open/close the Shop menu, click the first in-page button.
+  await page.locator("[data-shop-toggle]").click();
   await page.waitForTimeout(500);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(500);
@@ -152,7 +151,7 @@ async function vitals(route, { mobile }) {
   return v;
 }
 for (const mobile of [false, true]) {
-  for (const r of ["/", "/collection", "/shop", "/product/jacket-001", "/archive", "/checkout"]) {
+  for (const r of ["/", "/shop/ready-to-wear", "/shop", "/product/leather-jacket", "/archive", "/checkout"]) {
     const v = await vitals(r, { mobile });
     const key = `${r} ${mobile ? "mobile (slow 4G, 4× CPU)" : "desktop"}`;
     report.vitals[key] = v;
@@ -175,7 +174,7 @@ for (const mobile of [false, true]) {
       await page.goto(BASE + r, { waitUntil: "networkidle" });
       const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (o > 0) bad.push(`${r} +${o}`);
-      if (["/", "/product/jacket-001", "/shop", "/checkout"].includes(r))
+      if (["/", "/product/leather-jacket", "/shop", "/checkout"].includes(r))
         await page.screenshot({ path: `${OUT}/${w}${r.replaceAll("/", "_") || "_home"}.png` });
     }
     report.overflow[w] = bad;

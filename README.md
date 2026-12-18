@@ -11,9 +11,10 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-Routes: `/` · `/collection` · `/shop` · `/product/jacket-001` (+ 7 placeholders) · `/ready-to-wear` · `/supply` · `/homeware` · `/archive` ·
-`/information` · `/checkout` (simulated) · `/foundation` (prototype-only review) ·
-`/prototype/chandelier` (isolated proof of concept). `/home`, `/objects` → `/homeware`; `/design-studies*` → `/archive`.
+Routes (Revision 04): `/` · `/shop` · `/shop/exclusive` (`/one-of-one`, `/limited`) · `/shop/ready-to-wear` (`/collections`, `/standalone`) ·
+`/shop/supply/home` · `/product/{slug}` (18 line-sheet products) · `/archive` · `/information` · `/checkout` (simulated) ·
+`/foundation` (prototype-only review) · `/prototype/chandelier` (isolated proof of concept).
+Former routes redirect: `/collection`, `/ready-to-wear`, `/supply`, `/homeware`, `/home`, `/objects`, `/product/jacket-001`, `/design-studies*`.
 
 ## Private review preview (Vercel)
 

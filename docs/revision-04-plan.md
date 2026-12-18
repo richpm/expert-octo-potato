@@ -78,3 +78,44 @@ Final background artwork; chandelier asset, emblem and timing; Monument Grotesk 
 3. **Shop and product pages**: unified catalogue, division layouts, real-category filters, blur rules, product page variants.
 4. **Auction and Archive prototypes**; a note on Shopify/auction provider research (no sign-up, no cost).
 5. **Integration review**: full test run, vitals, desktop/mobile captures, push to `revision-04` only.
+
+## 7. Result (2026-12-18)
+
+Implemented on `revision-04`: phases 1–4 above, plus the integration review. Decisions are recorded as D-073 to D-079.
+
+### Tests (production build, Chromium, `npm start`)
+
+| Check | Result |
+|---|---|
+| typecheck / lint / build | pass |
+| `rev04-checks` (new) | 100/100 |
+| `phase03-checks` (product world, rotation, panel, close-up) | 60/60 |
+| `phase04-checks` (bag, checkout, archive reach, redirects) | 48/48 |
+| `phase05-audit` (axe WCAG 2.2 AA incl. Shop menu / bag / size guide / checkout errors, keyboard, overflow 375–1920 on 13 routes, vitals) | 53/53 |
+
+Vitals (lab):
+- Desktop LCP is at most 108 ms.
+- Mobile at slow 4G with 4× CPU: `/` 1584 ms, `/shop` 1252 ms, `/product/leather-jacket` 1444 ms.
+- CLS is at most 0.003 and INP at most 72 ms everywhere.
+
+Retired suites (`scripts/retired/`) covered behaviour this brief replaced.
+
+### Known limitations
+
+- Auctions are a front-end demonstration on test data (clock and state live in the browser session). This is **not** an auction system: no server validation, no payment, no notifications.
+- The typeface is a fallback. The background is a concept proof. Most product media are labelled placeholders, and the Archive is mostly placeholders.
+- Only Chromium was exercised. Safari/Firefox and real touch devices are still to be checked in the protected preview.
+- Mobile header: Archive and Information sit in the menu panel (pragmatic choice, to be shown).
+- The reverse of the coin shows the mark mirrored, as a physical coin would. Confirm this reading of "reverse visible".
+- Payment failure with an expired recovery window has no defined outcome (founder decision).
+
+### Platform notes (no service connected, nothing purchased)
+
+Shopify remains the long-term platform. Before any binding service, compare three routes:
+1. A Shopify auction app from the App Store.
+2. A dedicated auction provider integrated with Shopify.
+3. A custom implementation: Shopify for catalogue and checkout, plus a small server for bids with server time, and a payment provider's verified payment method and off-session charge.
+
+Each must support per-piece opening/increment/duration, the 2-minute extended close, verified payment before bidding, hidden bidder identity and count, the 24-hour recovery rule without second-place charging, and transactional notifications only.
+
+Costs, plan requirements and terms were **not verified** from this environment, because the network allowlist blocks vendor sites. They need checking directly, with professional (legal/payments) review before launch.

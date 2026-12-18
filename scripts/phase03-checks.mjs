@@ -17,8 +17,8 @@ const pass = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const JACKET = `${BASE}/product/jacket-001`;
-const SLUGS = ["jacket-001", ...Array.from({ length: 7 }, (_, i) => `placeholder-0${i + 2}`)];
+const JACKET = `${BASE}/product/leather-jacket`;
+const SLUGS = ["leather-jacket", "leather-trousers", "spaghetti-button-down-shirt", "baby-ringer-tee", "wool-shimmer-scarf", "leather-belt", "corset"];
 const manifest = JSON.parse(readFileSync("src/content/rotation/jacket-001.json", "utf8"));
 const viewer = (page) =>
   page.evaluate(() => {
@@ -61,7 +61,7 @@ const browser = await chromium.launch();
   for (const w of [375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width: w, height: w < 768 ? 844 : 900 });
     const bad = [];
-    for (const s of ["jacket-001", "placeholder-02", "placeholder-07"]) {
+    for (const s of ["leather-jacket", "leather-trousers", "leather-belt"]) {
       await page.goto(`${BASE}/product/${s}`, { waitUntil: "networkidle" });
       const o = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (o > 0) bad.push(`${s} +${o}px`);
@@ -102,7 +102,7 @@ const browser = await chromium.launch();
   const p2 = await viewer(page);
   pass("pause control stops rotation", !p2.playing && p1.index === p2.index);
 
-  const stage = await page.locator("[data-rotation-viewer] [data-cursor=rotate]").boundingBox();
+  const stage = await page.locator("[data-rotation-viewer] [data-rotation-stage]").boundingBox();
   const before = (await viewer(page)).index;
   await page.mouse.move(stage.x + stage.width * 0.4, stage.y + stage.height / 2);
   await page.mouse.down();
@@ -163,7 +163,7 @@ const browser = await chromium.launch();
   await page.waitForFunction(() => +document.querySelector("[data-rotation-viewer]").dataset.loaded === 120);
   await page.mouse.move(2, 400);
   const png = (await page.screenshot()).toString("base64");
-  const r = await page.locator("[data-rotation-viewer] [data-cursor=rotate]").boundingBox();
+  const r = await page.locator("[data-rotation-viewer] [data-rotation-stage]").boundingBox();
   const seams = await page.evaluate(
     async ({ png, r }) => {
       const img = new Image();
@@ -205,7 +205,7 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   await page.goto(JACKET, { waitUntil: "networkidle" });
   const res = await page.evaluate(() => {
     const panel = document.querySelector("[data-purchase-panel]").getBoundingClientRect();
-    const stage = document.querySelector("[data-rotation-viewer] [data-cursor=rotate]").getBoundingClientRect();
+    const stage = document.querySelector("[data-rotation-viewer] [data-rotation-stage]").getBoundingClientRect();
     // Garment occupies x 188–708 of 910 across all frames (measured).
     const gRight = stage.left + stage.width * (708 / 910);
     const content = [...document.querySelectorAll("[data-spread-slot], [data-product-information]")].map(
@@ -247,21 +247,20 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   const closed = await page.evaluate(() => ({ open: !!document.querySelector("dialog[open]"), focus: document.activeElement?.textContent }));
   pass("Escape closes the size guide and returns focus", !closed.open && closed.focus === "Size guide", closed.focus);
 
-  // Revision 02: the transparent Index opens beside the floating panel and
-  // never covers it; both stay usable.
-  await page.locator("[data-index-toggle]").click();
-  await wait(700);
+  // Revision 04: the compact Shop menu never covers the purchase panel.
+  await page.locator("[data-shop-toggle]").click();
+  await wait(400);
   const clear = await page.evaluate(() => {
     const p = document.querySelector("[data-purchase-panel]").getBoundingClientRect();
-    const links = [...document.querySelectorAll("nav[aria-label='Index'] a")].map((a) => a.getBoundingClientRect());
-    return links.every((l) => l.right <= p.left || l.left >= p.right || l.bottom <= p.top || l.top >= p.bottom);
+    const m = document.querySelector("[data-shop-menu]").getBoundingClientRect();
+    return m.right <= p.left || m.left >= p.right || m.bottom <= p.top || m.top >= p.bottom;
   });
-  pass("Index does not cover the purchase panel", clear);
+  pass("Shop menu does not cover the purchase panel", clear);
   await page.keyboard.press("Escape");
 
-  await page.goto(`${BASE}/product/placeholder-03`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE}/product/corset`, { waitUntil: "networkidle" });
   const ph = page.locator("[data-purchase-panel]");
-  pass("placeholder product is not purchasable", await ph.getByRole("button", { name: "Add to Bag" }).isDisabled());
+  pass("coming-soon product is not purchasable", await ph.getByRole("button", { name: "Add to Bag" }).isDisabled());
   await ctx.close();
 }
 
@@ -285,9 +284,9 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   const removed = await page.evaluate(() => !document.querySelector("[data-material-lens], [data-material-typography], [data-deconstructed], nav[aria-label='Product sections']"));
   pass("Under the Surface, Material Typography, Deconstruction and section index removed", removed);
   const h1 = await page.locator("h1").textContent();
-  pass("product name is the page title (not 'The Artwork')", h1 === "Charcoal-grey distressed jacket", h1);
+  pass("product name is the page title (not 'The Artwork')", h1 === "Leather jacket", h1);
 
-  const frame = page.locator("[data-close-up] [data-cursor=inspect]");
+  const frame = page.locator("[data-close-up] [data-closeup-frame]");
   await frame.scrollIntoViewIfNeeded();
   await wait(1200);
   const box = await frame.boundingBox();
@@ -305,7 +304,7 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   pass("close-up: keyboard moves the magnifier", l1 !== l2, `${l1}→${l2}`);
 
   const groups = await page.$$eval("[data-info-group] summary", (ss) => ss.map((s) => s.textContent.trim()));
-  pass("product information: Product Details · Size & Fit · Shipping & Returns", groups.join("|") === "Product Details|Size & Fit|Shipping & Returns", groups.join("|"));
+  pass("product information (Rev 04 §07): Product Details · Size & Fit · Care · Shipping & Returns", groups.join("|") === "Product Details|Size & Fit|Care|Shipping & Returns", groups.join("|"));
   const sf = page.locator("[data-info-group='size-fit'] summary");
   await sf.focus();
   await page.keyboard.press("Enter");
@@ -338,7 +337,7 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   await page.screenshot({ path: `${OUT}/mobile-panel-open.png` });
   await bar.getByRole("button", { name: "Close" }).tap();
   // Touch drag rotates (horizontal), vertical swipe remains page scroll (touch-action: pan-y).
-  const ta = await page.evaluate(() => getComputedStyle(document.querySelector("[data-rotation-viewer] [data-cursor=rotate]")).touchAction);
+  const ta = await page.evaluate(() => getComputedStyle(document.querySelector("[data-rotation-viewer] [data-rotation-stage]")).touchAction);
   pass("mobile: rotation stage keeps vertical page scroll (touch-action pan-y)", ta === "pan-y");
   await page.screenshot({ path: `${OUT}/product-artwork-mobile.png` });
   await ctx.close();

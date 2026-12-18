@@ -45,6 +45,11 @@ Served copies and technical derivatives live in `public/media/` (or alongside or
 | Garment visibility | Top clearance ≥ 19 px; sleeve cuff touches bottom edge in frames 213–233; left/right ≥ 188 px |
 | Background | Temporally stable (< 1 unit); spatially non-uniform (≈ #B8D6ED corners → #C1DEF8 top-centre; mean #BEDBF3) |
 | Audio | Silent AAC track (max −84 dB) |
+| `public/media/texture/background-proof.svg` | Homepage background artwork — **CONCEPT PROOF** (Rev 04 §03), not final | Generated in-project by `scripts/assets/background-proof.py` (deterministic; original geometry: vault ribs springing from two columns; no clip art, labels, grids or noise) | Proposal — final artwork pending (founder) | Shown at 7% opacity on the homepage only, behind content; never over photography or film; Shop stays clean. 3.3 KB. | DONKOR prototype | regenerate with the script |
+
+## Revision 04 asset check (2026-12-18)
+
+Verified on disk, not assumed: film X8fhT (in use), SSQQD (superseded, original kept), jacket rotation (approved, unchanged), IMG_9849 and IMG_9725 present. **Not received:** `55CB1783-…jpeg` (garage, crossed arms), `IMG_0806(2).webp` (white outfit), logo reference `IMG_9837(1).png` (the mark in use remains `donkor-logo.jpg`, unchanged), chandelier references `IMG_0044–0048.webp`, `DONKOR_Bold_Type_Comparison.png`, ABC Monument Grotesk webfonts/licence, final background artwork, chandelier emblem. IMG_9725 is used in Archive context (discontinued brown textured jacket) only.
 
 ## Missing assets
 
@@ -52,9 +57,11 @@ Served copies and technical derivatives live in `public/media/` (or alongside or
 - **Campaign photograph — grey leather outfit, crossed arms, garage** (brief §01 film fallback, §03 product on-body). Labelled placeholder on the product page; film first frame stands in as fallback.
 - Higher-resolution exports of the campaign photographs (supplied files are 910 px and 1206 px wide) and of the film (960 × 960).
 - Vector logo master (SVG/AI/PDF).
-- Licensed font files: Monument Extended, Editorial New (Italic), Neue Montreal.
+- Licensed ABC Monument Grotesk webfonts (Black, Bold, Medium, Regular) and licence (Rev 04 §03). Earlier font requests are superseded.
 - Jacket: ~9 supporting photographs; high-resolution material close-ups; construction/deconstruction documentation; product data (name, price, sizes, stock, composition, care, delivery, measurements).
 - Assembly figures (none exist; male/female model identities not approved).
-- Homepage artwork (unresolved).
+- Final homepage background artwork (concept proof in use); chandelier asset, emblem and timing (Rev 04 §05).
+- Photography and product data for every line-sheet product except the leather jacket rotation (Rev 04 §10).
+- Manufacturing email address; shipping, returns, privacy and auction terms.
 - Design Studies / Archive / Objects content.
 - Sound recordings (optional).

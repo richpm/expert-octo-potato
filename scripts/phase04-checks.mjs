@@ -18,8 +18,8 @@ const pass = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? " — " + detail : ""}`);
 };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const ROUTES = ["/archive", "/homeware", "/information", "/checkout", "/supply", "/ready-to-wear"];
-const JACKET = `${BASE}/product/jacket-001`;
+const ROUTES = ["/archive", "/information", "/checkout", "/shop/supply/home", "/shop/ready-to-wear", "/shop/exclusive"];
+const JACKET = `${BASE}/product/leather-jacket`;
 const browser = await chromium.launch();
 
 const count = (page) => page.locator("[data-bag-count]").textContent();
@@ -56,33 +56,18 @@ async function addJacket(page, size) {
   pass("no console errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  let unlabelled = 0;
-  let total = 0;
-  for (const r of ["/archive"]) {
-    await page.goto(BASE + r, { waitUntil: "networkidle" });
-    const res = await page.$$eval("[data-editorial-entry]", (els) =>
-      els.map((e) => /placeholder/i.test(e.textContent) && e.textContent.includes("Awaiting founder-approved content")),
-    );
-    total += res.length;
-    unlabelled += res.filter((x) => !x).length;
-  }
-  pass("every editorial entry is a labelled placeholder (no invented work)", total > 0 && unlabelled === 0, `${total} entries`);
-
-  // Archive: reachable from footer and Index (Revision 02).
-  const paths = [];
+  // Archive: reachable from the header (Revision 04 §04).
   await page.goto(`${BASE}/`, { waitUntil: "networkidle" });
-  paths.push(await page.locator("#site-footer a[href='/archive']").count());
-  paths.push(await page.locator("nav[aria-label='Index'] a[href='/archive']").count());
-  pass("Archive reachable from footer and Index", paths.every((n) => n >= 1), paths.join(","));
+  pass("Archive reachable from the header", (await page.locator("[data-site-chrome] header a[href='/archive']").count()) >= 1);
 
-  // Revision 02: Design Studies removed, Objects renamed Home (redirects).
-  for (const [from, to] of [["/design-studies", "/archive"], ["/design-studies/experiments", "/archive"], ["/objects", "/homeware"], ["/home", "/homeware"]]) {
+  // Revision 04: former routes redirect into Shop departments.
+  for (const [from, to] of [["/design-studies", "/archive"], ["/design-studies/experiments", "/archive"], ["/objects", "/shop/supply/home"], ["/home", "/shop/supply/home"]]) {
     await page.goto(`${BASE}${from}`, { waitUntil: "networkidle" });
     pass(`${from} redirects to ${to}`, new URL(page.url()).pathname === to);
   }
-  await page.goto(`${BASE}/home`, { waitUntil: "networkidle" });
-  const objs = await page.$$eval("[data-category]", (els) => els.map((e) => e.dataset.category));
-  pass("Home lists only Home products", objs.length > 0 && objs.every((c) => c === "home"), objs.join(","));
+  await page.goto(`${BASE}/shop/supply/home`, { waitUntil: "networkidle" });
+  const objs = await page.$$eval("[data-division]", (els) => els.map((e) => e.dataset.division));
+  pass("Supply › Home lists only Supply products", objs.length > 0 && objs.every((c) => c === "supply"), objs.join(","));
   await page.screenshot({ path: `${OUT}/home.png` });
   await ctx.close();
 }
@@ -129,13 +114,13 @@ async function addJacket(page, size) {
   pass("bag lists two lines", dlg.lines === 2);
   await page.screenshot({ path: `${OUT}/bag-panel.png` });
 
-  const line = page.locator("[data-bag-line='jacket-001:M']");
+  const line = page.locator("[data-bag-line='leather-jacket:M']");
   await line.getByRole("button", { name: "Increase quantity" }).click();
   pass("quantity increases", (await line.locator("output").textContent()) === "3");
   await line.getByRole("button", { name: "Decrease quantity" }).click();
   pass("quantity decreases", (await line.locator("output").textContent()) === "2");
   pass("subtotal stays 'To be confirmed' without a confirmed price", (await page.locator("[data-bag-subtotal]").textContent()) === "To be confirmed");
-  await page.locator("[data-bag-line='jacket-001:L']").getByRole("button", { name: /Remove/ }).click();
+  await page.locator("[data-bag-line='leather-jacket:L']").getByRole("button", { name: /Remove/ }).click();
   pass("remove deletes a line", (await page.locator("[data-bag-line]").count()) === 1 && (await count(page)) === "(2)");
 
   await page.keyboard.press("Escape");
