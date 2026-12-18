@@ -4,7 +4,7 @@
  * Fixed chrome (header items, Index entries) samples the page region
  * directly beneath it and reads that region's `data-surface`:
  *
- *   chalk | glacier | media  → "dark"   (Phantom Black foreground)
+ *   chalk | media            → "dark"   (Phantom Black foreground)
  *   black | media-dark       → "light"  (Chalk foreground)
  *   blue                     → "assist" (Phantom Black on a Chalk chip —
  *                                        small text is never set on Blue)

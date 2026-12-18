@@ -13,22 +13,24 @@
   --c-black: #000000;           /* Phantom Black — primary dark (D-056) */
   --c-chalk: #f1f0ea;           /* primary light */
   --c-donkor-blue: #0066ed;     /* selective accent — final (D-015) */
-  --c-glacier-blue: #d9edff;    /* product environments, transitions */
+  --c-burgundy: #6b303b;        /* complementary — studio strip, accents (Rev 05 §03) */
   --c-industrial-silver: #b5b5b5; /* supporting */
 
   /* ---- Colour: semantic roles ------------------------------------------ */
-  /* Contrast ratios (WCAG): black/chalk 18.1 · black/glacier 17.3 ·
-     silver/black 10.3 · blue/chalk 4.46 · blue/glacier 4.25 · blue/black 4.12.
+  /* Revision 05 §03: Glacier Blue removed from the palette; Burgundy added.
+     Contrast ratios (WCAG): black/chalk 18.1 · chalk/burgundy 8.7 ·
+     silver/black 10.3 · blue/chalk 4.46 · blue/black 4.12.
      DONKOR Blue is NOT small-text-safe against any palette colour (AA needs
      4.5). Use it for large text (≥24px, or ≥18.66px bold; AA-large 3.0),
      surfaces, focus rings and other non-text UI (3.0). Never set small
      functional text in or on DONKOR Blue.
-     Industrial Silver is NOT text-safe on Chalk/Glacier (≤1.8) — rules,
+     Industrial Silver is NOT text-safe on Chalk (≤1.8) — rules,
      borders and disabled states only. Silver on Black is text-safe.
      There is no grey text on light surfaces: hierarchy comes from size and
      weight, not from tint. */
   --c-surface: var(--c-chalk);
-  --c-surface-still: var(--c-glacier-blue);
+  --c-surface-dark: var(--c-black);
+  --c-panel-dark: rgb(0 0 0 / 0.72); /* translucent drawer / bar */
   --c-surface-inverse: var(--c-black);
   --c-text: var(--c-black);
   --c-text-secondary: var(--c-black);
@@ -61,16 +63,16 @@
   --fw-confident: var(--fw-bold); /* legacy alias: product names */
   --fw-black: 900;       /* department and editorial headings */
 
-  /* Moderate, not oversized. */
+  /* Rev 05 §04: heavyweight but COMPACT — bold is not oversized. */
   --fs-annotation: 0.75rem;                                 /* 12px label */
   --fs-small: 0.8125rem;                                    /* 13px */
   --fs-nav: 0.75rem;                                        /* 12px — navigation (Rev 03 §01) */
   --fs-body: 1rem;                                          /* 16px */
   --fs-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-  --fs-h3: clamp(1.25rem, 1.05rem + 0.8vw, 1.75rem);
-  --fs-h2: clamp(1.75rem, 1.2rem + 2.2vw, 3rem);
-  --fs-h1: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
-  --fs-monument: clamp(2.75rem, 1.5rem + 5.5vw, 7rem);
+  --fs-h3: clamp(1.125rem, 1rem + 0.5vw, 1.5rem);
+  --fs-h2: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  --fs-h1: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  --fs-monument: clamp(2rem, 1.4rem + 2.6vw, 3.75rem);
 
   --lh-tight: 0.92;
   --lh-display: 0.98;
@@ -89,10 +91,12 @@
   --space-8: clamp(4rem, 3rem + 4vw, 7rem);
   --space-9: clamp(6rem, 4rem + 8vw, 12rem);
   --gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
-  /* Top chrome = the pinned header bar only (Rev 04 §04: announcement
-     removed). --header-height stays the total so page offsets hold. */
-  --logo-size: clamp(2.75rem, 2.4rem + 1vw, 3.5rem);
-  --header-bar-height: calc(var(--logo-size) + 0.5rem);
+  /* Top chrome (Rev 05 §05): a thin translucent bar; on the homepage a
+     very thin Burgundy studio strip above it. --header-height is the total
+     (globals.css adds the strip on the homepage) so page offsets hold. */
+  --logo-w: clamp(3.75rem, 3.3rem + 1.2vw, 4.75rem);  /* metal coin width */
+  --strip-height: 1.375rem;
+  --header-bar-height: 2.75rem;
   --header-height: var(--header-bar-height);
   --purchase-panel-width: 18.5rem;  /* floating purchase panel (≥1024px) */
   --purchase-bar-height: 4.5rem;    /* collapsed mobile purchase bar */

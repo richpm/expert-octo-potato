@@ -1,10 +1,10 @@
-/* Rev 04 §06 — per-division layouts, square containers, media contained. */
+/* Rev 05 §08–§09 — Chalk squares on the Phantom Black shop ground. */
 .catalogue {
   display: grid;
   gap: var(--space-6);
 }
 
-/* ---- Style filters (generated from real categories) ---------------------- */
+/* ---- Style filters -------------------------------------------------------- */
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -15,19 +15,18 @@
   min-height: var(--touch-target);
   font-size: var(--fs-nav);
   font-weight: var(--fw-bold);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-industrial-silver);
 }
 
+.filter:hover,
 .filter[aria-pressed="true"] {
-  color: var(--c-donkor-blue);
+  color: var(--c-chalk);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
-
-.filter:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  text-decoration-color: var(--c-donkor-blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
 }
 
 /* ---- Grids ---------------------------------------------------------------- */
@@ -38,37 +37,57 @@
   padding: 0;
 }
 
+/* All: four per row, smaller squares, generous gaps. */
 .grid {
   display: grid;
-  gap: var(--space-6) clamp(1rem, 2vw, 2rem);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-7) clamp(1.5rem, 3vw, 3.5rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 [data-layout="exclusive"] .grid {
-  grid-template-columns: minmax(0, min(100%, 46rem));
+  grid-template-columns: minmax(0, min(100%, 40rem));
   justify-content: center;
   gap: var(--space-8);
 }
 
 [data-layout="rtw"] .grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-7) clamp(1.5rem, 4vw, 3.5rem);
 }
 
-[data-layout="supply"] .grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+/* RTW: one centred measure for the featured row and the grid. */
+.catalogue[data-layout="rtw"] {
+  max-width: 54rem;
+  margin-inline: auto;
+  width: 100%;
 }
 
-/* RTW featured row: native horizontal scrolling (no scroll hijack). */
+.group {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 40rem);
+  margin-inline: auto;
+}
+
+/* Compact sub-heading aligned with its column (Black, uppercase). */
+.groupHead {
+  font-size: var(--fs-h3);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+/* RTW featured row: native horizontal scrolling, next item visibly previewed. */
 .featured {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(16rem, 30%);
-  gap: clamp(1rem, 2vw, 2rem);
+  grid-auto-columns: minmax(14rem, 38%);
+  gap: clamp(1rem, 2.5vw, 2.5rem);
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
   padding-bottom: var(--space-3);
   scrollbar-width: thin;
+  scrollbar-color: var(--c-industrial-silver) transparent;
 }
 
 .featured > .tile {
@@ -77,17 +96,30 @@
 
 @media (max-width: 1023px) {
   .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  [data-layout="supply"] .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .featured {
-    grid-auto-columns: minmax(14rem, 45%);
+    grid-auto-columns: minmax(14rem, 42%);
   }
 }
 
-@media (max-width: 599px) {
+/* Mobile: compact two columns, equal squares, minimal wasted space. */
+@media (max-width: 767px) {
+  /* Filters: one horizontally scrolling line, never wrapping. */
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    gap: 0 var(--space-3);
+  }
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+  .filter {
+    flex: none;
+  }
   .grid,
   [data-layout="rtw"] .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -95,10 +127,14 @@
   }
   [data-layout="exclusive"] .grid {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-7);
+    gap: var(--space-6);
   }
-  .featured {
-    grid-auto-columns: 78%;
+  .featured.featured {
+    grid-auto-columns: 80%; /* the next item stays visibly previewed */
+    gap: var(--space-3);
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
   }
 }
 
@@ -117,19 +153,27 @@
   text-decoration: none;
 }
 
+.link:focus-visible {
+  outline-color: var(--c-chalk);
+  outline-offset: 4px;
+}
+
 .frame {
   display: block;
   overflow: hidden;
-}
-
-/* Sold out / ended unsold: blurred, and it STAYS blurred on hover and
-   focus (no state clears it). Status is plain text in the caption. */
-.tile[data-blurred] .frame > * {
-  filter: blur(9px);
-}
-
-.tile[data-blurred] .frame {
   clip-path: inset(0);
+}
+
+/* Blur applies to the imagery inside the square, not the Chalk ground. */
+.tile[data-blurred] .frame > * > * {
+  filter: blur(10px);
+  transition: filter 500ms var(--ease-weighted);
+}
+
+/* Sold out: sharpens temporarily on hover / focus; leaving restores it. */
+.tile[data-blurred="sold-out"] .link:hover .frame > * > *,
+.tile[data-blurred="sold-out"] .link:focus-visible .frame > * > * {
+  filter: none;
 }
 
 .caption {
@@ -140,18 +184,22 @@
 }
 
 .name {
-  font-size: var(--fs-small);
+  font-size: var(--fs-nav);
   font-weight: var(--fw-bold);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }
 
 [data-layout="exclusive"] .name {
-  font-size: var(--fs-body);
+  font-size: var(--fs-small);
 }
 
 .link:hover .name,
 .link:focus-visible .name {
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--c-donkor-blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 
 .meta {
@@ -159,11 +207,7 @@
   flex-wrap: wrap;
   gap: 0 var(--space-3);
   font-size: var(--fs-annotation);
-}
-
-.action {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  color: var(--c-industrial-silver);
 }
 
 .add {
@@ -171,14 +215,20 @@
   min-height: var(--touch-target);
   font-size: var(--fs-nav);
   font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: underline;
-  text-underline-offset: 0.3em;
+  text-decoration-color: var(--c-donkor-blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
 }
 
 .empty {
   font-size: var(--fs-small);
 }
 
-.frame :global([data-hover-spin]) {
-  transition: opacity var(--dur-feedback) var(--ease-settle);
+@media (prefers-reduced-motion: reduce) {
+  .tile[data-blurred] .frame > * > * {
+    transition: none;
+  }
 }

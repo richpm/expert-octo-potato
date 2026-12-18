@@ -3,8 +3,8 @@
 /**
  * Page transition (Rev 02 §13 "transitional motion").
  *
- * On client-side navigation a Glacier Blue panel (palette role:
- * transitions) lifts away from the new page — weighted, no bounce. It is
+ * On client-side navigation a Phantom Black panel (Rev 05 §03: Glacier
+ * removed) lifts away from the new page — weighted, no bounce. It is
  * NOT shown on the first load (nothing to transition from), never blocks
  * input (pointer-events: none) and only animates transform, so it adds no
  * layout shift and does not hide content from LCP measurement. Reduced

@@ -14,13 +14,13 @@ export function EditorialPage({
   title: string;
   intro?: ReactNode;
   crumbs?: { href: string; label: string }[];
-  surface?: "chalk" | "glacier";
+  surface?: "chalk";
   /** Full-width content placed directly under the title (outside the gutters). */
   bleed?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div className={`${styles.page} ${surface === "glacier" ? styles.glacier : ""}`} data-surface={surface}>
+    <div className={styles.page} data-surface={surface}>
       {crumbs && (
         <nav aria-label="Breadcrumb" className={styles.crumbs}>
           <ol>

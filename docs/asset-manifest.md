@@ -51,7 +51,23 @@ Served copies and technical derivatives live in `public/media/` (or alongside or
 
 Verified on disk, not assumed: film X8fhT (in use), SSQQD (superseded, original kept), jacket rotation (approved, unchanged), IMG_9849 and IMG_9725 present. **Not received:** `55CB1783-…jpeg` (garage, crossed arms), `IMG_0806(2).webp` (white outfit), logo reference `IMG_9837(1).png` (the mark in use remains `donkor-logo.jpg`, unchanged), chandelier references `IMG_0044–0048.webp`, `DONKOR_Bold_Type_Comparison.png`, ABC Monument Grotesk webfonts/licence, final background artwork, chandelier emblem. IMG_9725 is used in Archive context (discontinued brown textured jacket) only.
 
+## Revision 05 assets (2026-12-18)
+
+| Served file | Source (read-only original) | Treatment | Status |
+| --- | --- | --- | --- |
+| `public/media/products/jacket-001/jacket-001-still-cutout.webp` (524 × 464, 47 KB) | Frame 1 of `assets/products/jacket-001/originals/jacket-001-rotation-approved.mov` | Technical derivative (D-087): baked light-blue ground removed only; garment pixels not edited; edge un-mixing; trimmed; WebP q92 + lossless alpha. Reproducible: `scripts/assets/jacket-still-cutout.py`. Inspected at 3× on Chalk and black: clean edge, no blue fringe. | Temporary until isolated product photography arrives |
+| `public/media/texture/background-proof-chalk.svg` | Generated (`scripts/assets/background-proof.py`) | Same concept-proof geometry as `background-proof.svg`, Chalk strokes for the black homepage | Concept proof — NOT final artwork |
+| 3D logo (CSS, no new file) | `public/media/brand/derivatives/donkor-logo-mask-800.webp` (approved mask of `donkor-logo.jpg`) | 21 stacked copies, CSS materials (satin silver faces, gunmetal edge). No new logo file was drawn or generated. | Proposed finish — production master outstanding |
+| On-model alternate (no new file) | `campaign-photo-01-*.webp` (IMG_9849) | Square `object-fit: cover` crop at 50% 28% (face + jacket visible); no edit | Supplied |
+
+**Revision 05 asset check:** the reference package (ZIP, 15 visual references, `DONKOR_Revision_05_Master_Brief.md`) was not available; nothing from it is used. Neither campaign photograph carries GPS or a capture date, so no Archive location tag is shown.
+
 ## Missing assets
+
+- **Revision 05 reference package** (ZIP + master brief) — implementation followed the founder's written instructions.
+- **Production-quality logo master** for the metal coin (vector or a rendered 3D / transparent image sequence).
+- **Verified Archive metadata** (where and when each photograph was taken) for the location tags.
+- **Authentic isolated + on-model photography** for every product except the leather jacket.
 
 - **Campaign photograph — female model in white outfit, seated in a white chair** (brief 2026-12-11 §02 Photograph 2, §04). Labelled placeholder in the homepage sequence.
 - **Campaign photograph — grey leather outfit, crossed arms, garage** (brief §01 film fallback, §03 product on-body). Labelled placeholder on the product page; film first frame stands in as fallback.

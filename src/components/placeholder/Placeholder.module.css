@@ -19,11 +19,6 @@
   color: var(--c-black);
 }
 
-.glacier {
-  background-color: var(--c-glacier-blue);
-  color: var(--c-black);
-}
-
 .black {
   background-color: var(--c-black);
   color: var(--c-chalk);

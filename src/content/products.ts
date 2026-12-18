@@ -60,8 +60,8 @@ const jacketWorld: ProductWorld = {
   sizes: { labels: ["XS", "S", "M", "L", "XL"], source: "demonstration" },
 };
 
-/** Products without photography: Glacier environment, labelled placeholder media. */
-const pendingWorld: ProductWorld = { environment: { base: "#D9EDFF" }, sizes: null };
+/** Products without photography: Chalk environment (Rev 05 §09), labelled placeholder media. */
+const pendingWorld: ProductWorld = { environment: { base: "#F1F0EA" }, sizes: null };
 
 const pendingMedia = (subject: string) =>
   ({ kind: "placeholder", status: "placeholder", subject }) as const;
@@ -125,12 +125,32 @@ export const products: Product[] = [
     sizes: { labels: ["XS", "S", "M", "L", "XL"], source: "demonstration" },
     media: jacketRotation,
     world: jacketWorld,
+    stills: [
+      {
+        kind: "isolated",
+        // Technical derivative (D-087): frame 1 of the approved rotation with
+        // only the baked light-blue ground removed — garment pixels unchanged.
+        src: "/media/products/jacket-001/jacket-001-still-cutout.webp",
+        width: 524,
+        height: 464,
+        alt: "The charcoal-grey distressed leather jacket, front view",
+      },
+      {
+        kind: "on-model",
+        src: "/media/campaign/campaign-photo-01-480.webp",
+        srcSet: "/media/campaign/campaign-photo-01-480.webp 480w, /media/campaign/campaign-photo-01-720.webp 720w, /media/campaign/campaign-photo-01-910.webp 910w",
+        width: 910,
+        height: 1418,
+        alt: "The leather jacket worn — model in profile against a white tiled wall",
+        focus: "50% 28%",
+      },
+    ],
   },
   pending({ slug: "leather-trousers", workingName: "Leather trousers", division: "ready-to-wear", group: "collection", collection: LEATHER_COLLECTION, edition: "standard", style: "pants", status: "available", note: "Matching the leather jacket." }),
-  pending({ slug: "spaghetti-button-down-shirt", workingName: "Spaghetti button-down shirt", division: "ready-to-wear", group: "standalone", edition: "standard", style: "tops", status: "available", note: "Not part of the leather collection." }),
-  pending({ slug: "baby-ringer-tee", workingName: "Baby ringer tee", division: "ready-to-wear", group: "standalone", edition: "standard", style: "tops", status: "available" }),
-  pending({ slug: "wool-shimmer-scarf", workingName: "Wool shimmer scarf", division: "ready-to-wear", group: "standalone", edition: "standard", style: "accessories", status: "available", note: "Accessories: proposed RTW filter." }),
-  pending({ slug: "leather-belt", workingName: "Leather belt", division: "ready-to-wear", group: "standalone", edition: "standard", style: "accessories", status: "available", note: "Accessories: proposed RTW filter." }),
+  pending({ slug: "spaghetti-button-down-shirt", workingName: "Spaghetti button-down shirt", division: "ready-to-wear", edition: "standard", style: "tops", status: "available", note: "Not part of the leather collection." }),
+  pending({ slug: "baby-ringer-tee", workingName: "Baby ringer tee", division: "ready-to-wear", edition: "standard", style: "tops", status: "available" }),
+  pending({ slug: "wool-shimmer-scarf", workingName: "Wool shimmer scarf", division: "ready-to-wear", edition: "standard", style: "accessories", status: "available", note: "Accessories: proposed RTW filter." }),
+  pending({ slug: "leather-belt", workingName: "Leather belt", division: "ready-to-wear", edition: "standard", style: "accessories", status: "available", note: "Accessories: proposed RTW filter." }),
 
   pending({ slug: "waxed-all-over-print-denim", workingName: "Waxed all-over print denim", division: "exclusive", edition: "limited", style: "pants", status: "available" }),
   pending({ slug: "alpaca-wool-hoodie", workingName: "Alpaca wool hoodie", division: "exclusive", edition: "limited", style: "knitwear", status: "available", historicalPrice: { amount: 159, currency: "USD", note: "Historical — not the current price" } }),

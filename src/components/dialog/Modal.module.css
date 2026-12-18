@@ -21,8 +21,33 @@
   background: var(--c-chalk);
 }
 
-.glacier {
-  background: var(--c-glacier-blue);
+/* Dark, subtly blurred translucent drawer (Rev 05 §13): the page beneath
+   stays recognisable. Opaque fallback where backdrop blur is unsupported. */
+.dark {
+  background: var(--c-panel-dark);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  backdrop-filter: blur(18px) saturate(1.1);
+  color: var(--c-chalk);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .dark {
+    background: rgb(0 0 0 / 0.94);
+  }
+}
+
+.dark .head,
+.dark .foot {
+  border-color: rgb(241 240 234 / 0.14);
+}
+
+.dark :focus-visible {
+  outline-color: var(--c-chalk);
+}
+
+/* Light veil only, so the page stays recognisable behind the drawer. */
+.dark::backdrop {
+  background: rgb(0 0 0 / 0.18);
 }
 
 .inner {
@@ -84,9 +109,10 @@
   translate: 0 0;
 }
 
-/* Side: the sliding bag. */
+/* Side: the bag drawer — ≈ 1/3 of the viewport on desktop, ≈ 88% on
+   mobile (Rev 05 §13). */
 .side {
-  width: min(30rem, 100vw);
+  width: clamp(22rem, 33.333vw, 34rem);
   height: 100dvh;
   max-height: 100dvh;
   margin: 0 0 0 auto;
@@ -96,4 +122,10 @@
 
 .side[data-state="open"] {
   translate: 0 0;
+}
+
+@media (max-width: 767px) {
+  .side {
+    width: 88vw;
+  }
 }

@@ -21,6 +21,13 @@ export type ArchiveEntry = {
   height?: number;
   /** Accessible description (no visible captions under tiles). */
   alt: string;
+  /**
+   * Where the photograph was taken (Rev 05 §11) — VERIFIED metadata only
+   * (founder-confirmed or embedded capture GPS). null = unknown: no tag is
+   * shown. Never inferred from the image. The supplied originals carry no
+   * GPS and no capture date, so every entry is null for now.
+   */
+  location: string | null;
 };
 
 const brown = brownJacket.status === "supplied" ? brownJacket : null;
@@ -37,6 +44,7 @@ export const archiveEntries: ArchiveEntry[] = [
           width: brown.width,
           height: brown.height,
           alt: `${brown.alt} (discontinued)`,
+          location: null,
         },
       ]
     : []),
@@ -45,6 +53,7 @@ export const archiveEntries: ArchiveEntry[] = [
     date: null,
     kind: "placeholder" as const,
     alt: "Archive placeholder — awaiting material",
+    location: null,
   })),
 ];
 

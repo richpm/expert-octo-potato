@@ -17,7 +17,7 @@ const COLORS = [
   { name: "Phantom Black", hex: "#000000", role: "Primary dark (replaces Carbon)", surface: "black" },
   { name: "Chalk", hex: "#F1F0EA", role: "Primary light", surface: "chalk" },
   { name: "DONKOR Blue", hex: "#0066ED", role: "Selective accent · final (D-015)", surface: "blue" },
-  { name: "Glacier Blue", hex: "#D9EDFF", role: "Product environments · transitions", surface: "glacier" },
+  { name: "Burgundy", hex: "#6B303B", role: "Complementary · studio strip (Rev 05)", surface: "black" },
   { name: "Industrial Silver", hex: "#B5B5B5", role: "Supporting", surface: "chalk" },
 ];
 
@@ -33,7 +33,7 @@ export default function FoundationPage() {
   return (
     <div className={styles.page}>
       <header className={styles.intro}>
-        <p className="t-annotation">Prototype-only review route · Revision 04</p>
+        <p className="t-annotation">Prototype-only review route · Revision 05</p>
         <h1 className={`${styles.title} t-display`}>Foundation review</h1>
         <p className={styles.lead}>
           Palette, typography and motion. Inter Tight is the private-preview fallback for ABC Monument Grotesk
@@ -61,7 +61,7 @@ export default function FoundationPage() {
           <div data-surface="blue" className={styles.dualityBlue}>
             <span className="t-display">Expression</span>
           </div>
-          <div data-surface="glacier" className={styles.dualityGlacier}>
+          <div data-surface="black" className={styles.dualityBurgundy}>
             <span className="t-editorial">Stillness</span>
           </div>
         </div>

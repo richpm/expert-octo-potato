@@ -145,17 +145,25 @@
   text-underline-offset: 0.25em;
 }
 
+/* Rev 05 §03: purchasing controls in DONKOR Blue. Label is LARGE text
+   (19px Black): Chalk on blue 4.46:1 passes only at this size. */
 .add {
-  min-height: 3rem;
-  background: var(--c-black);
+  min-height: 3.25rem;
+  background: var(--c-donkor-blue);
   color: var(--c-chalk);
-  font-size: var(--fs-small);
-  letter-spacing: 0.04em;
-  transition: background-color var(--dur-feedback) var(--ease-weighted);
+  font-size: 1.1875rem;
+  font-weight: var(--fw-black);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  transition: filter var(--dur-feedback) var(--ease-weighted);
 }
 
 .add:hover:not(:disabled) {
-  background: var(--c-text-secondary);
+  filter: brightness(1.12);
+}
+
+.add:focus-visible {
+  outline-offset: 3px;
 }
 
 .add:disabled {

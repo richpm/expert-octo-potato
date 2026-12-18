@@ -8,3 +8,8 @@ They are kept unchanged for history. Their still-valid concerns are covered by:
 - `scripts/phase05-audit.mjs`: axe WCAG 2.2 AA, keyboard, overflow and vitals.
 
 They are not part of `npm run test:e2e`.
+
+- `rev04-checks.mjs` — Revision 04 suite, superseded by `scripts/rev05-checks.mjs`
+  (Rev 05 replaced the header, logo, homepage order, catalogue hover spin,
+  Standalone garments and the Glacier Blue bag). Every Rev 04 rule Rev 05
+  kept is still asserted in the Rev 05 suite.

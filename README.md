@@ -1,6 +1,6 @@
 # DONKOR — website prototype
 
-Independent website prototype — Creative Revision 02 (branch `revision-02`). **Not for public release.** No real transactions.
+Independent website prototype — Revision 05 (branch `revision-05`; earlier revisions preserved on their own branches). **Not for public release.** No real transactions.
 
 Read `CLAUDE.md` first. Sources of truth live in `docs/`.
 
@@ -11,10 +11,10 @@ npm install
 npm run dev            # http://localhost:3000
 ```
 
-Routes (Revision 04): `/` · `/shop` · `/shop/exclusive` (`/one-of-one`, `/limited`) · `/shop/ready-to-wear` (`/collections`, `/standalone`) ·
+Routes (Revision 05): `/` · `/shop` · `/shop/exclusive` (`/one-of-one`, `/limited`) · `/shop/ready-to-wear` (`/collections`) ·
 `/shop/supply/home` · `/product/{slug}` (18 line-sheet products) · `/archive` · `/information` · `/checkout` (simulated) ·
 `/foundation` (prototype-only review) · `/prototype/chandelier` (isolated proof of concept).
-Former routes redirect: `/collection`, `/ready-to-wear`, `/supply`, `/homeware`, `/home`, `/objects`, `/product/jacket-001`, `/design-studies*`.
+Former routes redirect: `/shop/ready-to-wear/standalone`, `/collection`, `/ready-to-wear`, `/supply`, `/homeware`, `/home`, `/objects`, `/product/jacket-001`, `/design-studies*`.
 
 ## Private review preview (Vercel)
 

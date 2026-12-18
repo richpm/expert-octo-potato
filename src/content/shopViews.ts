@@ -1,5 +1,6 @@
 /**
- * Shop views (Rev 04 §06). Every view filters the one canonical product
+ * Shop views (Rev 05 §08, from Rev 04 §06). "Standalone garments" is
+ * removed: independent RTW garments stay in their style categories. Every view filters the one canonical product
  * list; no product is duplicated across departments.
  */
 import type { Product } from "@/lib/products/types";
@@ -39,8 +40,7 @@ export const shopViews: ShopView[] = [
     items: rtw.filter((p) => p.group === "collection"),
     featured: rtw.filter((p) => p.collection === LEATHER_COLLECTION).map((p) => p.slug),
   },
-  { path: ["ready-to-wear", "standalone"], title: "Standalone garments", department: "Ready-to-wear", layout: "rtw", items: rtw.filter((p) => p.group === "standalone") },
-  { path: ["supply", "home"], title: "Home", department: "Supply", layout: "supply", items: listed.filter((p) => p.division === "supply") },
+  { path: ["supply", "home"], title: "Home Supply", department: "Supply", layout: "supply", items: listed.filter((p) => p.division === "supply") },
 ];
 
 export const getShopView = (path: string[] = []) => shopViews.find((v) => v.path.join("/") === path.join("/"));

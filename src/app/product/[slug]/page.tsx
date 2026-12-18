@@ -94,8 +94,8 @@ function Exclusive({ p }: { p: Product }) {
   return (
     <article className={page.page} data-surface="chalk" data-product-variant="exclusive" data-status={p.status}>
       <AuctionBlur slug={p.slug} config={p.auction} fallback={p.status === "ended-unsold" || p.status === "sold-out"} className={page.media}>
-        <Placeholder subject={`${name} — editorial photograph`} reason="Awaiting photography" ratio="4 / 5" surface="media" />
-        <Placeholder subject={`${name} — detail`} reason="Awaiting photography" ratio="4 / 5" surface="media" />
+        <Placeholder subject={`${name} — editorial photograph`} reason="Awaiting photography" ratio="1 / 1" surface="chalk" />
+        <Placeholder subject={`${name} — detail`} reason="Awaiting photography" ratio="1 / 1" surface="chalk" />
       </AuctionBlur>
       <aside className={page.aside}>
         <h1 className={`${page.name} t-name`}>{name}</h1>
@@ -124,7 +124,7 @@ function Exclusive({ p }: { p: Product }) {
   );
 }
 
-/* ---- Supply / Home: shop-first, compact purchase ----------------------- */
+/* ---- Home Supply (Rev 05 §08): shop-first, compact purchase ----------------------- */
 function SupplyHome({ p }: { p: Product }) {
   const name = displayName(p);
   return (
@@ -159,7 +159,7 @@ function SupplyHome({ p }: { p: Product }) {
         )}
         <ProductInformation groups={information(p)} />
         <p className={page.back}>
-          <Link href="/shop/supply/home">Supply · Home</Link>
+          <Link href="/shop/supply/home">Home Supply</Link>
         </p>
       </aside>
     </article>
@@ -200,7 +200,7 @@ function ReadyToWear({ p }: { p: Product }) {
   return (
     <>
       <WorldSections sections={sections}>
-        <section id="product" className={`${styles.section} ${styles.product}`} aria-labelledby="product-title" data-surface="glacier" data-product-variant="rtw">
+        <section id="product" className={`${styles.section} ${styles.product}`} aria-labelledby="product-title" data-surface="media" data-product-variant="rtw">
           <div className={styles.ident}>
             <h1 id="product-title" className={`${styles.name} t-name`}>
               {name}

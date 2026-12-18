@@ -3,12 +3,12 @@
  * (GSAP timelines, Lenis). Keep both files in sync.
  */
 
-/** Revision 02 palette (D-056). */
+/** Revision 05 palette (§03): Glacier Blue removed, Burgundy added. */
 export const colors = {
   black: "#000000", // Phantom Black
   chalk: "#F1F0EA",
   donkorBlue: "#0066ED", // final — D-015
-  glacierBlue: "#D9EDFF",
+  burgundy: "#6B303B",
   industrialSilver: "#B5B5B5",
 } as const;
 

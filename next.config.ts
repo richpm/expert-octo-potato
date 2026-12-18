@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
       { source: "/objects", destination: supplyHome, permanent: false },
       { source: "/ready-to-wear", destination: "/shop/ready-to-wear", permanent: false },
       { source: "/collection", destination: "/shop/ready-to-wear/collections", permanent: false },
+      // Rev 05 §08: "Standalone garments" removed.
+      { source: "/shop/ready-to-wear/standalone", destination: "/shop/ready-to-wear", permanent: false },
       // One canonical record and URL per product (Rev 04 §07).
       { source: "/product/jacket-001", destination: "/product/leather-jacket", permanent: false },
       { source: "/design-studies", destination: "/archive", permanent: false },

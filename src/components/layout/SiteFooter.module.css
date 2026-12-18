@@ -1,4 +1,4 @@
-/* Greatly reduced (Rev 04 §04): one band — service links, motion stop,
+/* Dramatically reduced (Rev 05 §07): one thin band — service links, motion stop,
    copyright — small type, little padding. */
 .footer {
   display: flex;
@@ -6,10 +6,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 0 var(--space-6);
-  padding: var(--space-2) var(--gutter);
+  padding: 0 var(--gutter);
+  border-top: 1px solid rgb(241 240 234 / 0.08);
   background: var(--c-black);
   color: var(--c-chalk);
-  font-size: var(--fs-nav);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .list {
@@ -22,7 +25,7 @@
 .list a {
   display: inline-flex;
   align-items: center;
-  min-height: var(--touch-target);
+  min-height: 2.25rem;
   text-decoration: none;
   border-bottom: var(--rule-width) solid transparent;
 }
@@ -34,7 +37,7 @@
 .notice {
   color: var(--c-industrial-silver);
   font-size: var(--fs-nav);
-  min-height: var(--touch-target);
+  min-height: 2.25rem;
   display: inline-flex;
   align-items: center;
 }
@@ -47,7 +50,7 @@
 }
 
 .motion {
-  min-height: var(--touch-target);
+  min-height: 2.25rem;
   font-size: var(--fs-nav);
   color: var(--c-industrial-silver);
   text-decoration: underline;
@@ -56,4 +59,17 @@
 
 .motion:hover {
   color: var(--c-chalk);
+}
+
+.list a,
+.notice,
+.motion {
+  font-size: 0.6875rem;
+}
+
+@media (pointer: coarse) {
+  .list a,
+  .motion {
+    min-height: var(--touch-target);
+  }
 }

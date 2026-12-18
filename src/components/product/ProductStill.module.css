@@ -1,4 +1,4 @@
-/* Square container in the product's environment colour (A-01). */
+/* Uniform Chalk square (Rev 05 §09). */
 .square {
   position: relative;
   display: grid;
@@ -6,11 +6,110 @@
   aspect-ratio: 1 / 1;
   overflow: hidden;
   isolation: isolate;
-  background: var(--env, var(--c-glacier-blue));
+  background: var(--env, var(--c-chalk));
 }
 
-/* Frame box at the media's own aspect; the field extends 2W × 3H around it
-   (ellipse radii fitted to the frame, see RotationViewer.module.css). */
+/* ---- Isolated still + on-model alternate --------------------------------- */
+.track {
+  position: absolute;
+  inset: 0;
+  display: grid;
+}
+
+.slide {
+  grid-area: 1 / 1;
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+/* Whole garment, never cropped or stretched; breathing room inside the square. */
+.isolated {
+  position: absolute;
+  inset: 9%;
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+/* Authentic photograph: square crop only (face + garment kept in view). */
+.onModel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.alt {
+  opacity: 0;
+  transition: opacity 600ms var(--ease-weighted);
+}
+
+.dots {
+  display: none;
+}
+
+/* Desktop: hover (or keyboard focus on the tile link) cross-fades. */
+@media (hover: hover) and (pointer: fine) {
+  .hasAlt:hover .alt,
+  :global(a:focus-visible) .alt {
+    opacity: 1;
+  }
+}
+
+/* Touch: swipe between the images. */
+@media (hover: none) {
+  .hasAlt .track {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .hasAlt .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hasAlt .slide {
+    flex: 0 0 100%;
+    height: 100%;
+    scroll-snap-align: start;
+  }
+
+  .hasAlt .alt {
+    opacity: 1;
+  }
+
+  .hasAlt .dots {
+    position: absolute;
+    bottom: var(--space-2);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  .dots > span {
+    width: 5px;
+    height: 5px;
+    background: var(--c-industrial-silver);
+  }
+
+  .dots > span:first-child {
+    background: var(--c-black);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alt {
+    transition: none;
+  }
+}
+
+/* ---- Legacy: video poster on its A-01 environment ------------------------ */
 .frame {
   position: relative;
   width: 100%;
@@ -25,9 +124,7 @@
   pointer-events: none;
 }
 
-/* Whole image; only the left/right edges feather into the field. */
-.img,
-.frame > :global(video) {
+.img {
   display: block;
   width: 100%;
   height: auto;
@@ -36,6 +133,7 @@
   mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
 }
 
+/* ---- Placeholder --------------------------------------------------------- */
 .pending {
   display: block;
 }
@@ -43,9 +141,4 @@
 .placeholder {
   width: 100%;
   height: 100%;
-}
-
-.frame > :global(video) {
-  position: absolute;
-  inset: 0;
 }

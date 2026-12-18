@@ -185,3 +185,9 @@ body {
     background-image: none;
   }
 }
+
+/* Rev 05 §05: on the homepage the thin Burgundy studio strip sits above the
+   bar, so the total top chrome is taller there. */
+html:has([data-site-chrome][data-home]) {
+  --header-height: calc(var(--header-bar-height) + var(--strip-height));
+}

@@ -1,167 +1,127 @@
-/* ---- Chrome: the pinned header only (Rev 04 §04) -------------------------- */
+/* ---- Chrome (Rev 05 §05): Burgundy strip (homepage) + thin bar ---------- */
 .chrome {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: var(--z-header);
-  pointer-events: none; /* only the real controls take input */
+  transition: transform var(--dur-panel) var(--ease-settle);
 }
 
-.chrome > * {
-  pointer-events: auto;
+/* Hides while scrolling down; returns on scrolling up. */
+.chrome[data-hidden] {
+  transform: translate3d(0, -100%, 0);
 }
 
-/* ---- Header bar: transparent, three columns ------------------------------ */
+/* One thin, translucent Phantom Black bar. The page stays legible through
+   it; Chalk labels stay legible on it (the bar is ≥ 62% black). */
 .bar {
   height: var(--header-bar-height);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-3);
-  padding-inline: calc(var(--gutter) - var(--space-3));
-  pointer-events: none;
-}
-
-.bar > * {
-  pointer-events: auto;
-}
-
-.left {
-  justify-self: start;
-  display: flex;
-  align-items: center;
-}
-
-.right {
-  justify-self: end;
-  display: flex;
-  align-items: center;
-}
-
-/* Foreground tones (src/lib/surface/tone.ts). */
-.chrome [data-tone="dark"],
-.chrome [data-tone="assist"] {
-  color: var(--c-black);
-}
-
-.chrome [data-tone="light"] {
+  padding-inline: calc(var(--gutter) - var(--space-2));
+  background: rgb(0 0 0 / 0.66);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
   color: var(--c-chalk);
+  border-bottom: 1px solid rgb(241 240 234 / 0.08);
 }
 
-.item {
-  min-height: var(--touch-target);
-  min-width: var(--touch-target);
-  padding-inline: var(--space-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.3em;
-  font-size: var(--fs-nav);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0.02em;
-  text-decoration: none;
-  white-space: nowrap;
-  background: transparent;
-  transition:
-    color var(--dur-feedback) var(--ease-settle),
-    background-color var(--dur-feedback) var(--ease-settle);
-}
-
-.item > span:first-of-type {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Pinned over moving content: a tight knockout in the colour of the surface
-   beneath, so page text never collides with a label. Same colour as the
-   page → invisible on empty areas. Over media the label stays clear. */
-.item[data-under="chalk"] { background: var(--c-chalk); }
-.item[data-under="glacier"] { background: var(--c-glacier-blue); }
-.item[data-under="black"] { background: var(--c-black); }
-/* Over photographs (light or dark) the label carries its own Chalk ground,
-   since a photograph's tone varies under a pinned header. Over the dark
-   campaign film (media-dark) Chalk labels stay clear. */
-.item[data-under="media"] { background: var(--c-chalk); }
-
-/* Contrast assistance — only over DONKOR Blue, where small text is never
-   allowed: a tight Chalk chip behind the label (no blur, no darkening). */
-.item[data-tone="assist"] {
-  background: var(--c-chalk);
-}
-
-.item:hover,
-.item[aria-current="page"],
-.item[aria-expanded="true"] {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
-}
-
-.chrome [data-tone="light"]:focus-visible {
-  outline-color: var(--c-chalk);
-}
-
-.chrome [data-tone="assist"]:focus-visible {
-  outline-color: var(--c-black);
-}
-
-.logoLink {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  /* Square: room for the mark to turn without touching anything. */
-  width: var(--logo-size);
-  height: var(--logo-size);
-  transition: color var(--dur-feedback) var(--ease-settle);
-}
-
-.logoLink[data-tone="assist"] {
-  background: none;
-}
-
-/* Same knockout as the labels, so content passing under the pinned logo
-   never collides with it. */
-.logoLink[data-under="chalk"] { background: var(--c-chalk); }
-.logoLink[data-under="glacier"] { background: var(--c-glacier-blue); }
-.logoLink[data-under="black"] { background: var(--c-black); }
-
-/* Upright coin (Rev 04 §04): the unaltered mark turns a full 360° about its
-   vertical axis, reverse face visible. No perspective → pure horizontal
-   foreshortening, no keystone distortion. Slow, linear, unhurried. Paused
-   by the motion stop; still for reduced motion. */
-.coin {
-  display: block;
-  width: 100%;
-  animation: logo-coin 16s linear infinite;
-  will-change: transform;
-}
-
-:global(html[data-ambient="paused"]) .coin {
-  animation-play-state: paused;
-}
-
-.logo {
-  width: 100%;
-}
-
-@keyframes logo-coin {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .coin {
-    animation: none;
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .bar {
+    background: rgb(0 0 0 / 0.9);
   }
 }
 
-/* ---- Shop: compact dropdown (not full-screen) ----------------------------- */
-.shop {
-  position: relative;
+.left,
+.right {
+  display: flex;
+  align-items: center;
 }
 
-.item[data-current] .wide {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+/* Compact buttons, bold small text. */
+.item {
+  position: relative;
+  min-height: var(--touch-target);
+  padding-inline: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--c-chalk);
+  background: transparent;
+}
+
+/* Active / hover: a DONKOR Blue rule under the label (non-text, 4.1:1 on
+   black). Small text itself never turns blue on black (contrast). */
+.item::after {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  right: var(--space-2);
+  bottom: 0.7rem;
+  height: 2px;
+  background: var(--c-donkor-blue);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-feedback) var(--ease-settle);
+}
+
+.item:hover::after,
+.item[aria-current="page"]::after,
+.item[data-current]::after,
+.item[aria-expanded="true"]::after {
+  transform: none;
+}
+
+.item:focus-visible {
+  outline-color: var(--c-chalk);
+  outline-offset: -4px;
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Logo: independent of the bar, always visible ----------------------- */
+.logoLink {
+  --coin-w: var(--logo-w);
+  position: fixed;
+  z-index: calc(var(--z-header) + 1);
+  left: 50%;
+  top: calc((var(--header-bar-height) - var(--coin-w) * 611 / 1174) / 2);
+  width: var(--coin-w);
+  translate: -50% 0;
+  display: block;
+  transition: top var(--dur-panel) var(--ease-settle);
+}
+
+/* Homepage: below the strip while the chrome shows; to the very top once
+   the bar has hidden. */
+.logoLink[data-home]:not([data-bar-hidden]) {
+  top: calc(var(--strip-height) + (var(--header-bar-height) - var(--coin-w) * 611 / 1174) / 2);
+}
+
+.logoLink:focus-visible {
+  outline-color: var(--c-donkor-blue);
+  outline-offset: 4px;
+}
+
+/* A soft shadow keeps the silver legible over Chalk once the bar has gone
+   (filter sits outside the 3D context, so the depth is kept). */
+.coin {
+  width: 100%;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
+}
+
+/* ---- Shop: compact dropdown --------------------------------------------- */
+.shop {
+  position: relative;
 }
 
 .narrow,
@@ -171,13 +131,16 @@
 
 .panel {
   position: absolute;
-  top: calc(100% + var(--space-1));
+  top: calc(100% + 1px);
   left: 0;
-  min-width: 15rem;
+  min-width: 13.5rem;
   padding: var(--space-3) var(--space-4) var(--space-4);
-  background: var(--c-chalk);
-  color: var(--c-black);
-  border: var(--rule-width) solid var(--c-industrial-silver);
+  background: rgb(0 0 0 / 0.86);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--c-chalk);
+  border: 1px solid rgb(241 240 234 / 0.1);
+  border-top: 0;
   visibility: hidden;
   opacity: 0;
   transform: translate3d(0, -0.25rem, 0);
@@ -206,26 +169,34 @@
 .sub {
   display: flex;
   align-items: center;
-  min-height: 2rem;
+  min-height: 1.875rem;
   font-size: var(--fs-nav);
   font-weight: var(--fw-bold);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-decoration: none;
+  color: var(--c-chalk);
 }
 
 .sub {
   padding-left: var(--space-4);
-  font-weight: var(--fw-regular);
+  color: var(--c-industrial-silver);
 }
 
 .department:hover,
 .sub:hover,
 .department[aria-current="page"],
 .sub[aria-current="page"] {
-  color: var(--c-donkor-blue); /* active link highlight, ≥ non-text 3:1; text also underlined */
+  color: var(--c-chalk);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+  text-decoration-color: var(--c-donkor-blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
+
+.department:focus-visible,
+.sub:focus-visible {
+  outline-color: var(--c-chalk);
 }
 
 @media (pointer: coarse) {
@@ -235,7 +206,8 @@
   }
 }
 
-/* Narrow screens: Archive and Information move into the panel. */
+/* Narrow screens: the toggle reads "Menu"; Archive / Information join the
+   panel (still one navigation system). */
 @media (max-width: 767px) {
   .wide,
   .wideItem {
@@ -250,12 +222,20 @@
     display: block;
     margin-top: var(--space-3);
     padding-top: var(--space-3);
-    border-top: var(--rule-width) solid var(--c-industrial-silver);
+    border-top: 1px solid rgb(241 240 234 / 0.14);
   }
 
   .panel {
-    left: calc(2 * var(--space-3) - var(--gutter));
-    width: calc(100vw - 2 * var(--space-3));
+    left: calc(var(--space-2) - var(--gutter));
+    width: 100vw;
     min-width: 0;
+    padding-inline: var(--gutter);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chrome,
+  .logoLink {
+    transition: none;
   }
 }

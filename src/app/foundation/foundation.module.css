@@ -89,7 +89,7 @@
 }
 
 .dualityBlue,
-.dualityGlacier {
+.dualityBurgundy {
   display: flex;
   align-items: flex-end;
   padding: var(--space-5);
@@ -97,13 +97,14 @@
 }
 
 .dualityBlue {
+  font-size: max(1.5rem, var(--fs-h3)); /* large text only on blue */
   background: var(--c-donkor-blue);
   color: var(--c-chalk);
 }
 
-.dualityGlacier {
-  background: var(--c-glacier-blue);
-  color: var(--c-black);
+.dualityBurgundy {
+  background: var(--c-burgundy);
+  color: var(--c-chalk);
   justify-content: flex-end;
   font-size: calc(var(--fs-h3) * 1.2);
 }

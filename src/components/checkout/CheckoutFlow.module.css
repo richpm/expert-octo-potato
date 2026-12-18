@@ -8,7 +8,7 @@
 .banner {
   padding: var(--space-4);
   border: 1px solid var(--c-black);
-  background: var(--c-glacier-blue);
+  background: var(--c-chalk);
   margin-bottom: var(--space-7);
   font-size: var(--fs-small);
   line-height: 1.5;
@@ -192,7 +192,7 @@
 
 .order {
   padding: var(--space-5);
-  background: var(--c-glacier-blue);
+  border: var(--rule-width) solid var(--c-industrial-silver);
 }
 
 .order h2 {

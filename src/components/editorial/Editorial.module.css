@@ -4,9 +4,6 @@
   background: var(--c-chalk);
 }
 
-.glacier {
-  background: var(--c-glacier-blue);
-}
 
 .crumbs ol {
   list-style: none;

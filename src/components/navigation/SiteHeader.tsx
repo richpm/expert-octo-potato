@@ -1,26 +1,23 @@
 "use client";
 
 /**
- * Header — Revision 04 §04 (D-074).
+ * Header — Revision 05 §05 (D-081).
  *
- * Only the main header is pinned (no announcement). Compact bar, small
- * bold type: Shop · Archive · Information — centred mark — Bag (n).
- * No solid background: each item samples the surface beneath it and sets a
- * tight knockout in that colour (src/lib/surface/tone.ts), so moving page
- * content never collides with a label.
- *
- * Shop opens a COMPACT dropdown (not full-screen) listing every selling
- * department. It opens on hover (fine pointers) and on click/tap/Enter/
- * Space; closes on Escape (focus returns to Shop), click or tap outside,
- * focus leaving it, pointer leaving it (hover-opened only) and navigation.
- * ArrowUp/ArrowDown/Home/End move between its links.
- * On narrow screens Archive and Information move into the same panel and
- * the toggle reads "Menu" (they remain outside the Shop group).
- *
- * Logo: the unaltered mark turns like an upright coin about its vertical
- * axis — a full 360°, the reverse face visible — orthographic (no
- * perspective, so no keystone distortion). Still for reduced motion and
- * when motion is paused.
+ * ONE navigation system: a thin, translucent Phantom Black bar with
+ * compact bold buttons — Shop · Archive · Information … Bag (n). There is
+ * no second, departmental menu bar anywhere on the site.
+ * - Hides while scrolling down; returns on scrolling up (and whenever a
+ *   control inside it has keyboard focus or the Shop menu is open).
+ * - The logo is INDEPENDENT of the bar: a 3D metal coin that stays visible.
+ * - Homepage only: a very thin, centred Burgundy strip above the bar with
+ *   the studio's date, live time and "Atlanta, GA" (America/New_York,
+ *   provisional). It moves with the bar.
+ * - Shop opens a compact dropdown (All · Exclusive [1/1, Limited] ·
+ *   Ready-to-wear [Collections] · Supply [Home Supply]) on hover, click,
+ *   tap and keyboard; it closes when a department is chosen, on Escape,
+ *   click outside, focus leaving and pointer leaving. Narrow screens: the
+ *   toggle reads "Menu" and Archive / Information join the panel.
+ * No announcement, no custom cursor.
  */
 
 import Link from "next/link";
@@ -28,17 +25,19 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { primaryLinks, shopDepartments } from "@/content/navigation";
 import { bagUi, itemCount, useBag } from "@/lib/bag/store";
-import { updateTones } from "@/lib/surface/tone";
-import { Logo } from "@/components/brand/Logo";
+import { MetalCoin } from "@/components/brand/MetalCoin";
+import { StudioClock } from "./StudioClock";
 import styles from "./SiteHeader.module.css";
 
 const HOVER_CLOSE_DELAY = 220;
+const HIDE_AFTER = 80; // px scrolled before the bar may hide
 
 export function SiteHeader() {
   const [open, setOpen] = useState<false | "hover" | "click">(false);
+  const [hidden, setHidden] = useState(false);
   const pathname = usePathname();
+  const home = pathname === "/";
   const menuId = useId();
-  const chromeRef = useRef<HTMLDivElement>(null);
   const shopRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -51,36 +50,33 @@ export function SiteHeader() {
     if (restoreFocus) toggleRef.current?.focus();
   }, []);
 
-  // ---- Adaptive tone: sample on scroll/resize/route, one rAF per frame.
-  const frame = useRef(0);
-  const sample = useCallback(() => {
-    if (frame.current) return;
-    frame.current = requestAnimationFrame(() => {
-      frame.current = 0;
-      if (chromeRef.current) updateTones([chromeRef.current]);
-    });
+  // ---- Hide on scroll down, show on scroll up (one rAF per frame).
+  useEffect(() => {
+    let last = window.scrollY;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY;
+        const dy = y - last;
+        if (y < HIDE_AFTER) setHidden(false);
+        else if (dy > 4) setHidden(true);
+        else if (dy < -4) setHidden(false);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
   }, []);
 
-  useEffect(() => {
-    sample();
-    const t = window.setTimeout(sample, 250);
-    return () => window.clearTimeout(t);
-  }, [pathname, sample]);
-
-  useEffect(() => {
-    window.addEventListener("scroll", sample, { passive: true });
-    window.addEventListener("resize", sample);
-    return () => {
-      window.removeEventListener("scroll", sample);
-      window.removeEventListener("resize", sample);
-      if (frame.current) cancelAnimationFrame(frame.current);
-      frame.current = 0;
-    };
-  }, [sample]);
-
-  // Close on navigation.
+  // Close and reveal on navigation.
   useEffect(() => {
     setOpen(false);
+    setHidden(false);
   }, [pathname]);
 
   // ---- Escape and outside interaction while open.
@@ -104,13 +100,11 @@ export function SiteHeader() {
     };
   }, [open, close]);
 
-  // Keyboard/click opening moves focus to the first link.
   const openWithFocus = () => {
     setOpen("click");
     requestAnimationFrame(() => panelRef.current?.querySelector<HTMLElement>("a")?.focus({ preventScroll: true }));
   };
 
-  // ---- Hover (fine pointers only; touch uses click/tap).
   const onPointerEnter = (e: React.PointerEvent) => {
     if (e.pointerType !== "mouse") return;
     window.clearTimeout(closeTimer.current);
@@ -125,7 +119,7 @@ export function SiteHeader() {
 
   const onBlur = (e: React.FocusEvent) => {
     const next = e.relatedTarget as Node | null;
-    if (!next) return; // a click on the page body — handled by pointerdown
+    if (!next) return;
     if (shopRef.current?.contains(next)) return;
     setOpen(false);
   };
@@ -144,130 +138,102 @@ export function SiteHeader() {
     }
   };
 
+  // Choosing a department always closes the menu (also for the current page).
+  const choose = () => close(false);
+
   const isCurrent = (href: string) => pathname === href;
   const inShop = pathname === "/shop" || pathname?.startsWith("/shop/") || pathname?.startsWith("/product/");
+  const isHidden = hidden && !open;
 
   return (
-    <div ref={chromeRef} className={styles.chrome} data-open={open ? "" : undefined} data-site-chrome>
-      <header className={styles.bar}>
-        <div className={styles.left}>
-          <div
-            ref={shopRef}
-            className={styles.shop}
-            onPointerEnter={onPointerEnter}
-            onPointerLeave={onPointerLeave}
-            onBlur={onBlur}
-          >
-            <button
-              ref={toggleRef}
-              type="button"
-              className={styles.item}
-              aria-expanded={!!open}
-              aria-controls={menuId}
-              data-current={inShop || undefined}
-              onClick={() => (open === "click" ? close(false) : openWithFocus())}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowDown" && !open) {
-                  e.preventDefault();
-                  openWithFocus();
-                }
-              }}
-              data-tone-probe
-              data-shop-toggle
-            >
-              <span className={styles.wide}>Shop</span>
-              <span className={styles.narrow}>Menu</span>
-            </button>
+    <>
+      <div className={styles.chrome} data-hidden={isHidden || undefined} data-home={home || undefined} data-site-chrome>
+        {home ? <StudioClock className={styles.strip} /> : null}
+        <header className={styles.bar} onFocus={() => setHidden(false)} data-nav-bar>
+          <div className={styles.left}>
+            <div ref={shopRef} className={styles.shop} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onBlur={onBlur}>
+              <button
+                ref={toggleRef}
+                type="button"
+                className={styles.item}
+                aria-expanded={!!open}
+                aria-controls={menuId}
+                data-current={inShop || undefined}
+                onClick={() => (open === "click" ? close(false) : openWithFocus())}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" && !open) {
+                    e.preventDefault();
+                    openWithFocus();
+                  }
+                }}
+                data-shop-toggle
+              >
+                <span className={styles.wide}>Shop</span>
+                <span className={styles.narrow}>Menu</span>
+              </button>
 
-            <div
-              ref={panelRef}
-              id={menuId}
-              className={styles.panel}
-              data-open={open ? "" : undefined}
-              data-surface="chalk"
-              onKeyDown={onPanelKeyDown}
-              data-shop-menu
-            >
-              <nav aria-label="Shop">
-                <ul role="list" className={styles.departments}>
-                  {shopDepartments.map((d) => (
-                    <li key={d.id}>
-                      <Link
-                        href={d.href}
-                        className={styles.department}
-                        aria-current={isCurrent(d.href) ? "page" : undefined}
-                        tabIndex={open ? undefined : -1}
-                      >
-                        {d.label}
+              <div ref={panelRef} id={menuId} className={styles.panel} data-open={open ? "" : undefined} onKeyDown={onPanelKeyDown} data-shop-menu>
+                <nav aria-label="Shop">
+                  <ul role="list" className={styles.departments}>
+                    {shopDepartments.map((d) => (
+                      <li key={d.id}>
+                        <Link href={d.href} className={styles.department} aria-current={isCurrent(d.href) ? "page" : undefined} tabIndex={open ? undefined : -1} onClick={choose}>
+                          {d.label}
+                        </Link>
+                        {d.children ? (
+                          <ul role="list" className={styles.subs}>
+                            {d.children
+                              .filter((c) => c.href !== d.href || c.label !== d.label)
+                              .map((c) => (
+                                <li key={c.id}>
+                                  <Link href={c.href} className={styles.sub} aria-current={isCurrent(c.href) ? "page" : undefined} tabIndex={open ? undefined : -1} onClick={choose}>
+                                    {c.label}
+                                  </Link>
+                                </li>
+                              ))}
+                          </ul>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <ul role="list" className={styles.more} aria-label="More">
+                  {primaryLinks.map((l) => (
+                    <li key={l.id}>
+                      <Link href={l.href} className={styles.department} tabIndex={open ? undefined : -1} onClick={choose}>
+                        {l.label}
                       </Link>
-                      {d.children ? (
-                        <ul role="list" className={styles.subs}>
-                          {d.children
-                            .filter((c) => c.href !== d.href)
-                            .map((c) => (
-                              <li key={c.id}>
-                                <Link
-                                  href={c.href}
-                                  className={styles.sub}
-                                  aria-current={isCurrent(c.href) ? "page" : undefined}
-                                  tabIndex={open ? undefined : -1}
-                                >
-                                  {c.label}
-                                </Link>
-                              </li>
-                            ))}
-                        </ul>
-                      ) : null}
                     </li>
                   ))}
                 </ul>
-              </nav>
-              {/* Narrow screens only: the independent entries, outside the Shop group. */}
-              <ul role="list" className={styles.more} aria-label="More">
-                {primaryLinks.map((l) => (
-                  <li key={l.id}>
-                    <Link href={l.href} className={styles.department} tabIndex={open ? undefined : -1}>
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              </div>
             </div>
+
+            {primaryLinks.map((l) => (
+              <Link
+                key={l.id}
+                href={l.href}
+                className={`${styles.item} ${styles.wideItem}`}
+                aria-current={pathname === l.href || pathname?.startsWith(`${l.href}/`) ? "page" : undefined}
+              >
+                {l.label}
+              </Link>
+            ))}
           </div>
 
-          {primaryLinks.map((l) => (
-            <Link
-              key={l.id}
-              href={l.href}
-              className={`${styles.item} ${styles.wideItem}`}
-              aria-current={pathname === l.href || pathname?.startsWith(`${l.href}/`) ? "page" : undefined}
-              data-tone-probe
-            >
-              {l.label}
-            </Link>
-          ))}
-        </div>
+          <div className={styles.right}>
+            <button type="button" className={styles.item} aria-haspopup="dialog" onClick={bagUi.open} data-bag-button>
+              Bag <span className={styles.count} data-bag-count>({count})</span>
+              <span className="visually-hidden"> {count === 1 ? "item" : "items"}</span>
+            </button>
+          </div>
+        </header>
+      </div>
 
-        <Link href="/" className={styles.logoLink} aria-label="DONKOR — home" data-tone-probe>
-          <span className={styles.coin} data-logo-spinner>
-            <Logo className={styles.logo} label="" />
-          </span>
-        </Link>
-
-        <div className={styles.right}>
-          <button
-            type="button"
-            className={styles.item}
-            aria-haspopup="dialog"
-            onClick={bagUi.open}
-            data-bag-button
-            data-tone-probe
-          >
-            Bag <span data-bag-count>({count})</span>
-            <span className="visually-hidden"> {count === 1 ? "item" : "items"}</span>
-          </button>
-        </div>
-      </header>
-    </div>
+      {/* Independent of the bar: stays visible while the bar hides. */}
+      <Link href="/" className={styles.logoLink} aria-label="DONKOR — home" data-home={home || undefined} data-bar-hidden={isHidden || undefined} data-logo-link>
+        <MetalCoin className={styles.coin} />
+      </Link>
+    </>
   );
 }

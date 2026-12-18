@@ -1,0 +1,72 @@
+/* 3D metal coin — see MetalCoin.tsx. Size comes from the stage width. */
+.stage {
+  --thickness: 0.11; /* of the width — visible, substantial thickness */
+  display: block;
+  aspect-ratio: 1174 / 611;
+  perspective: 900px;
+}
+
+.spin {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: coin 18s linear infinite;
+  will-change: transform;
+}
+
+:global(html[data-ambient="paused"]) .spin {
+  animation-play-state: paused;
+}
+
+@keyframes coin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--src) center / 100% 100% no-repeat;
+  mask: var(--src) center / 100% 100% no-repeat;
+  /* Spread the layers evenly through the thickness (in px of the width). */
+  transform: translateZ(calc(var(--z) * var(--thickness) * var(--coin-w, 4.5rem) / 20));
+  backface-visibility: visible;
+}
+
+/* Gunmetal edge: dark, slightly varied so the side reads as machined. */
+.edge {
+  background: linear-gradient(90deg, #1d1f23, #3b3f46 30%, #5a5e66 50%, #34373d 70%, #1a1c20);
+}
+
+/* Satin industrial-silver faces with a slow travelling sheen. */
+.face {
+  background:
+    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.55) 45%, transparent 60%) 0 0 / 300% 100% no-repeat,
+    linear-gradient(160deg, #e9e9e6 0%, #c4c5c3 28%, #b5b5b5 46%, #8f9196 68%, #cfd0ce 100%);
+  animation: sheen 9s linear infinite;
+}
+
+:global(html[data-ambient="paused"]) .face {
+  animation-play-state: paused;
+}
+
+@keyframes sheen {
+  from { background-position: 120% 0, 0 0; }
+  to { background-position: -120% 0, 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin,
+  .face {
+    animation: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .layer {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}

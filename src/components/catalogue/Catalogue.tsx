@@ -1,21 +1,23 @@
 "use client";
 
 /**
- * Catalogue — Revision 04 §06 (D-076).
+ * Catalogue — Revision 05 §08–§09 (D-085; from Rev 04 D-076).
  *
- * Square product containers; media contained; no scale legend. Desktop
- * layouts by division:
- * - all        — unified catalogue, uniform grid.
- * - exclusive  — one large square per row; minimal name + type + status /
- *                auction (current bid, time remaining). No spin.
- * - rtw        — a horizontal featured row, then two per row; name, price,
- *                size/availability, action. Alternate view: the 360° spin
- *                where real media exists.
- * - supply     — four per row; no price in the grid; compact purchase.
+ * Uniform Chalk squares on the Phantom Black shop ground. Layouts:
+ * - all        — four per row on desktop (smaller, more breathing room),
+ *                two on mobile.
+ * - exclusive  — one large square per row, grouped 1/1 then Limited;
+ *                minimal details; no rotation, no alternate. Auctions only
+ *                on eligible 1/1 pieces; Limited is fixed-price.
+ * - rtw        — horizontal featured row, then two per row; purchase-ready
+ *                details; on-model alternate on hover / swipe.
+ * - supply     — "Home Supply": four per row (compact two on mobile); no
+ *                prices in the grid; compact purchase.
  * Style filters are generated from the styles actually present.
- * Sold-out and ended-unsold imagery is blurred and STAYS blurred on hover
- * and focus, with plain status text. No backorders, waitlists or restock
- * notices exist anywhere.
+ * Blur: sold-out imagery is blurred and sharpens temporarily on hover /
+ * focus (Rev 05 §09); auctions that ended unsold or whose payment was not
+ * recovered STAY blurred (D-080) — a closed listing, not a sold-out one.
+ * No rotation anywhere in the catalogue (rotation lives on RTW product pages).
  */
 
 import Link from "next/link";
@@ -26,8 +28,6 @@ import { displayName, editionLabel, isBlurred, isPurchasable, priceLabel, status
 import { ProductStill } from "@/components/product/ProductStill";
 import { AuctionSummary } from "@/components/auction/AuctionSummary";
 import { CompactPurchase } from "@/components/product/CompactPurchase";
-import { useMediaQuery } from "@/lib/motion/useReducedMotion";
-import { HoverSpin } from "./HoverSpin";
 import { useAuctionBlurred } from "@/components/auction/AuctionBlur";
 import styles from "./Catalogue.module.css";
 
@@ -41,6 +41,13 @@ type Props = {
   label?: string;
 };
 
+const SIZES: Record<CatalogueLayout, string> = {
+  all: "(min-width: 1024px) 22vw, 48vw",
+  exclusive: "(min-width: 1024px) 40rem, 92vw",
+  rtw: "(min-width: 1024px) 34vw, 48vw",
+  supply: "(min-width: 1024px) 22vw, 48vw",
+};
+
 export function Catalogue({ products, layout, featured = [], label = "Products" }: Props) {
   const [style, setStyle] = useState<Style | "all">("all");
   const styles_ = useMemo(() => {
@@ -52,19 +59,22 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
   const featuredItems = layout === "rtw" ? shown.filter((p) => featured.includes(p.slug)) : [];
   const rest = layout === "rtw" ? shown.filter((p) => !featured.includes(p.slug)) : shown;
 
+  // Exclusive: 1/1 and Limited as visible sub-sections (no extra menu).
+  const groups =
+    layout === "exclusive"
+      ? ([
+          ["1/1", rest.filter((p) => p.edition === "one-of-one")],
+          ["Limited", rest.filter((p) => p.edition === "limited")],
+        ] as const).filter(([, items]) => items.length > 0)
+      : null;
+  const showGroupHeads = !!groups && groups.length > 1;
+
   return (
     <div className={styles.catalogue} data-layout={layout}>
-      {styles_.length > 1 ? (
+      {styles_.length > 1 && layout !== "exclusive" ? (
         <div className={styles.filters} role="group" aria-label="Filter by style">
           {(["all", ...styles_] as const).map((s) => (
-            <button
-              key={s}
-              type="button"
-              className={styles.filter}
-              aria-pressed={style === s}
-              onClick={() => setStyle(s)}
-              data-filter={s}
-            >
+            <button key={s} type="button" className={styles.filter} aria-pressed={style === s} onClick={() => setStyle(s)} data-filter={s}>
               {s === "all" ? "All" : styleLabel[s]}
             </button>
           ))}
@@ -79,51 +89,52 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
         </ul>
       ) : null}
 
-      <ul role="list" className={styles.grid} aria-label={label}>
-        {rest.map((p, i) => (
-          <Tile key={p.slug} product={p} layout={layout} index={i} />
-        ))}
-      </ul>
+      {groups ? (
+        groups.map(([heading, items]) => (
+          <section key={heading} className={styles.group} aria-label={heading} data-edition-group={heading}>
+            {showGroupHeads ? <h2 className={`${styles.groupHead} t-display`}>{heading}</h2> : null}
+            <ul role="list" className={styles.grid} aria-label={heading}>
+              {items.map((p, i) => (
+                <Tile key={p.slug} product={p} layout={layout} index={i} />
+              ))}
+            </ul>
+          </section>
+        ))
+      ) : (
+        <ul role="list" className={styles.grid} aria-label={label}>
+          {rest.map((p, i) => (
+            <Tile key={p.slug} product={p} layout={layout} index={i} />
+          ))}
+        </ul>
+      )}
       {shown.length === 0 ? <p className={styles.empty}>Nothing in this view yet.</p> : null}
     </div>
   );
 }
 
 function Tile({ product: p, layout, index, featured = false }: { product: Product; layout: CatalogueLayout; index: number; featured?: boolean }) {
-  const [active, setActive] = useState(false);
-  const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
   const blurred = useAuctionBlurred(p.slug, p.auction, isBlurred(p));
+  const blurKind = blurred ? (p.auction ? "closed" : "sold-out") : undefined;
   const status = statusLabel(p);
   const name = displayName(p);
   const href = `/product/${p.slug}`;
-  // Spin only for Ready-to-wear with real 360° media (never Exclusive/Supply).
-  const spin = (layout === "rtw" || layout === "all") && p.division === "ready-to-wear" && !!p.world.rotation && p.media.kind === "video";
+  // On-model alternate: available Ready-to-wear only (never Exclusive / Supply / sold out).
+  const alternate = p.division === "ready-to-wear" && p.status === "available" && layout !== "exclusive";
 
   return (
     <li
       className={styles.tile}
       style={{ "--i": index } as CSSProperties}
       data-status={p.status}
-      data-blurred={blurred || undefined}
+      data-blurred={blurKind}
       data-division={p.division}
       data-style={p.style ?? undefined}
       data-featured={featured || undefined}
       data-product={p.slug}
     >
-      <Link
-        href={href}
-        className={styles.link}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setActive(true)}
-        onPointerLeave={() => setActive(false)}
-        onFocus={() => setActive(true)}
-        onBlur={() => setActive(false)}
-      >
+      <Link href={href} className={styles.link}>
         <span className={styles.frame} data-frame>
-          <ProductStill
-            product={p}
-            priority={index < 2 && (featured || layout !== "rtw")}
-            overlay={spin && p.media.kind === "video" ? <HoverSpin media={p.media} active={active && finePointer} /> : undefined}
-          />
+          <ProductStill product={p} priority={index < 2 && (featured || layout !== "rtw")} alternate={alternate} sizes={SIZES[layout]} />
         </span>
         <span className={styles.caption}>
           <span className={`${styles.name} t-name`}>{name}</span>
@@ -148,14 +159,14 @@ function Meta({ product: p, layout, status }: { product: Product; layout: Catalo
     );
   }
   if (layout === "supply") {
-    // No price in the Supply grid (§06).
+    // No price in the Home Supply grid (§08).
     return status ? <span className={`${styles.meta} t-price`}>{status}</span> : null;
   }
   if (layout === "exclusive") {
     return (
       <span className={`${styles.meta} t-price`}>
         {edition ? <span>{edition}</span> : null}
-        {status ? <span>{status}</span> : null}
+        {status ? <span>{status}</span> : <span>{priceLabel(p)}</span>}
       </span>
     );
   }
@@ -165,7 +176,6 @@ function Meta({ product: p, layout, status }: { product: Product; layout: Catalo
       {edition ? <span>{edition}</span> : null}
       {status ? <span>{status}</span> : <span>{priceLabel(p)}</span>}
       {layout === "rtw" && !status ? <span>{sizes}</span> : null}
-      {layout === "rtw" && p.status === "available" ? <span className={styles.action}>Select size</span> : null}
     </span>
   );
 }

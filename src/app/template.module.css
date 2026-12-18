@@ -2,7 +2,7 @@
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-header) - 1);
-  background: var(--c-glacier-blue);
+  background: var(--c-black);
   pointer-events: none;
   transform-origin: top;
   animation: lift var(--dur-editorial) var(--ease-weighted) forwards;

@@ -23,6 +23,7 @@ const DEFAULT = 3; // index → 6 columns
 
 export function ArchiveZoom({ groups }: { groups: ArchiveGroup[] }) {
   const [level, setLevel] = useState(DEFAULT);
+  const [selected, setSelected] = useState<string | null>(null);
   const { scrollTo } = useMotion();
   const gridRef = useRef<HTMLDivElement>(null);
   const anchor = useRef<{ id: string; top: number } | null>(null);
@@ -151,7 +152,32 @@ export function ArchiveZoom({ groups }: { groups: ArchiveGroup[] }) {
             <h2 className={styles.groupLabel}>{g.label}</h2>
             <ul role="list" className={styles.tiles}>
               {g.entries.map((e) => (
-                <li key={e.id} className={styles.tile} data-archive-tile={e.id} data-kind={e.kind}>
+                <li
+                  key={e.id}
+                  className={styles.tile}
+                  data-archive-tile={e.id}
+                  data-kind={e.kind}
+                  data-selected={selected === e.id || undefined}
+                  // Location tag (Rev 05 §11): hover, keyboard focus or tap — verified data only.
+                  tabIndex={e.location ? 0 : undefined}
+                  aria-describedby={e.location ? `loc-${e.id}` : undefined}
+                  onClick={e.location ? () => setSelected((s) => (s === e.id ? null : e.id)) : undefined}
+                  onKeyDown={
+                    e.location
+                      ? (ev) => {
+                          if (ev.key === "Enter" || ev.key === " ") {
+                            ev.preventDefault();
+                            setSelected((s) => (s === e.id ? null : e.id));
+                          }
+                        }
+                      : undefined
+                  }
+                >
+                  {e.location ? (
+                    <span id={`loc-${e.id}`} className={styles.locationTag} data-location-tag>
+                      {e.location}
+                    </span>
+                  ) : null}
                   {e.kind === "photo" && e.src ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img

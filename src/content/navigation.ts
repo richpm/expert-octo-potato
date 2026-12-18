@@ -1,5 +1,7 @@
 /**
- * Navigation — Revision 04 §04, §06 (D-074).
+ * Navigation — Revision 05 §05, §08 (D-081; from Rev 04 D-074).
+ * Standalone garments removed (independent RTW garments stay in their style
+ * categories); Supply's department is named "Home Supply".
  *
  * One Shop entry with every selling department nested beneath it; Archive
  * and Information are independent and are NOT Shop departments.
@@ -26,16 +28,14 @@ export const shopDepartments: ShopDepartment[] = [
     label: "Ready-to-wear",
     href: "/shop/ready-to-wear",
     children: [
-      { id: "rtw-all", label: "All", href: "/shop/ready-to-wear" },
       { id: "collections", label: "Collections", href: "/shop/ready-to-wear/collections" },
-      { id: "standalone", label: "Standalone garments", href: "/shop/ready-to-wear/standalone" },
     ],
   },
   {
     id: "supply",
     label: "Supply",
-    href: "/shop/supply",
-    children: [{ id: "home", label: "Home", href: "/shop/supply/home" }],
+    href: "/shop/supply/home",
+    children: [{ id: "home-supply", label: "Home Supply", href: "/shop/supply/home" }],
   },
 ];
 

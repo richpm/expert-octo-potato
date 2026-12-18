@@ -1,75 +1,99 @@
 /**
- * ProductStill — the still presentation of a product inside a square
- * container (Rev 04 §05 collection, §06 Shop).
+ * ProductStill — a product inside a uniform Chalk square (Rev 05 §09, D-087).
  *
- * Real media: the approved poster frame, whole (contain), never cropped,
- * filtered or recoloured. The container reproduces the frame's measured
- * background field (Amendment A-01) — the same 2W × 3H field and side
- * feather as the rotation viewer — so the poster's blue ground meets the
- * container with no visible rectangle.
- * No media: a clearly labelled placeholder (CLAUDE.md "Placeholders").
+ * - Isolated still (product.stills[kind=isolated]) contained whole on Chalk:
+ *   proportions, colour, construction and texture untouched.
+ * - `alternate`: when an authentic on-model photograph exists, fine-pointer
+ *   hover (and keyboard focus on the enclosing link) cross-fades smoothly
+ *   to it; on touch screens the two images become a horizontal swipe.
+ * - Legacy video media without a still: the approved poster on its A-01
+ *   environment (kept only as a fallback).
+ * - No media: a clearly labelled placeholder (CLAUDE.md "Placeholders").
  */
-import type { CSSProperties, ReactNode } from "react";
-import type { Product } from "@/lib/products/types";
+import type { CSSProperties } from "react";
+import type { Product, ProductImage } from "@/lib/products/types";
 import { Placeholder } from "@/components/placeholder/Placeholder";
 import styles from "./ProductStill.module.css";
 
 type Props = {
   product: Product;
-  /** Responsive sizes hint for the poster. */
+  /** Responsive sizes hint. */
   sizes?: string;
   priority?: boolean;
   className?: string;
-  /** Alternate view layered exactly over the still (e.g. RTW hover spin). */
-  overlay?: ReactNode;
+  /** Show the on-model alternate (hover on desktop, swipe on touch). */
+  alternate?: boolean;
 };
 
-export function ProductStill({ product, priority = false, className, overlay }: Props) {
+function Img({ image, sizes, priority, className, hidden }: { image: ProductImage; sizes?: string; priority?: boolean; className: string; hidden?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={className}
+      src={image.src}
+      srcSet={image.srcSet}
+      sizes={image.srcSet ? sizes : undefined}
+      alt={hidden ? "" : image.alt}
+      width={image.width}
+      height={image.height}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      decoding="async"
+      style={image.focus ? ({ objectPosition: image.focus } as CSSProperties) : undefined}
+    />
+  );
+}
+
+export function ProductStill({ product, sizes = "(min-width: 1024px) 25vw, 50vw", priority = false, className, alternate = false }: Props) {
+  const isolated = product.stills?.find((s) => s.kind === "isolated");
+  const onModel = alternate ? product.stills?.find((s) => s.kind === "on-model") : undefined;
   const m = product.media;
-  const env = product.world.environment;
-  if (m.kind !== "video") {
+  const cls = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
+
+  if (isolated) {
     return (
-      <span className={[styles.square, styles.pending, className].filter(Boolean).join(" ")} data-still="placeholder">
-        <Placeholder
-          subject={product.officialName ?? product.workingName}
-          reason="Awaiting photography"
-          ratio="1 / 1"
-          tone="glacier"
-          surface="media"
-          className={styles.placeholder}
-        />
+      <span className={cls(styles.square, onModel && styles.hasAlt, className)} data-surface="chalk" data-still="media" data-alternate={onModel ? "" : undefined}>
+        <span className={styles.track} data-still-track>
+          <span className={styles.slide}>
+            <Img image={isolated} priority={priority} className={styles.isolated} sizes={sizes} />
+          </span>
+          {onModel ? (
+            <span className={`${styles.slide} ${styles.alt}`} data-still-alt>
+              <Img image={onModel} sizes={sizes} className={styles.onModel} />
+            </span>
+          ) : null}
+        </span>
+        {onModel ? (
+          <span className={styles.dots} aria-hidden="true">
+            <span />
+            <span />
+          </span>
+        ) : null}
       </span>
     );
   }
-  return (
-    <span
-      className={[styles.square, className].filter(Boolean).join(" ")}
-      style={
-        {
-          "--env": env.base,
-          "--env-field": env.field ?? "none",
-          "--feather": `${(env.feather ?? 0) * 100}%`,
-          "--ratio": `${m.width} / ${m.height}`,
-        } as CSSProperties
-      }
-      data-surface="media"
-      data-still="media"
-    >
-      <span className={styles.frame}>
-        <span className={styles.field} aria-hidden="true" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={styles.img}
-          src={m.poster}
-          alt={m.alt.replace(", rotating", "")}
-          width={m.width}
-          height={m.height}
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : undefined}
-          decoding="async"
-        />
-        {overlay}
+
+  if (m.kind === "video") {
+    const env = product.world.environment;
+    return (
+      <span
+        className={cls(styles.square, className)}
+        style={{ "--env": env.base, "--env-field": env.field ?? "none", "--feather": `${(env.feather ?? 0) * 100}%`, "--ratio": `${m.width} / ${m.height}` } as CSSProperties}
+        data-surface="media"
+        data-still="media"
+      >
+        <span className={styles.frame}>
+          <span className={styles.field} aria-hidden="true" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={styles.img} src={m.poster} alt={m.alt.replace(", rotating", "")} width={m.width} height={m.height} loading={priority ? "eager" : "lazy"} decoding="async" />
+        </span>
       </span>
+    );
+  }
+
+  return (
+    <span className={cls(styles.square, styles.pending, className)} data-still="placeholder">
+      <Placeholder subject={product.officialName ?? product.workingName} reason="Awaiting photography" ratio="1 / 1" tone="chalk" surface="chalk" className={styles.placeholder} />
     </span>
   );
 }

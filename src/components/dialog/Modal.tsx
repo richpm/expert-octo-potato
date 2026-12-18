@@ -14,16 +14,19 @@ import styles from "./Modal.module.css";
 type Props = {
   open: boolean;
   onClose: () => void;
-  title: string;
+  /** Heading content (plain text for most dialogs). */
+  title: ReactNode;
   children: ReactNode;
   variant?: "centre" | "side";
-  /** Cursor surface of the dialog body. */
-  surface?: "chalk" | "glacier";
+  /** Surface of the dialog body: Chalk, or the dark translucent drawer (Rev 05 §13). */
+  surface?: "chalk" | "dark";
   footer?: ReactNode;
   className?: string;
+  /** Label of the visible close control. */
+  closeLabel?: string;
 };
 
-export function Modal({ open, onClose, title, children, variant = "centre", surface = "chalk", footer, className }: Props) {
+export function Modal({ open, onClose, title, children, variant = "centre", surface = "chalk", footer, className, closeLabel = "Close" }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const titleId = useId();
@@ -60,7 +63,7 @@ export function Modal({ open, onClose, title, children, variant = "centre", surf
       ref={ref}
       className={[styles.dialog, styles[variant], styles[surface], className].filter(Boolean).join(" ")}
       aria-labelledby={titleId}
-      data-surface={surface}
+      data-surface={surface === "dark" ? "black" : surface}
       data-lenis-prevent
       onCancel={(e) => {
         e.preventDefault();
@@ -76,8 +79,8 @@ export function Modal({ open, onClose, title, children, variant = "centre", surf
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <button type="button" className={styles.close} onClick={onClose}>
-            Close
+          <button type="button" className={styles.close} onClick={onClose} data-dialog-close>
+            {closeLabel}
           </button>
         </header>
         <div className={styles.body}>{children}</div>

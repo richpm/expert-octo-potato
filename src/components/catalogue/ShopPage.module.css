@@ -1,50 +1,37 @@
+/* Shop ground: Phantom Black, Chalk product squares (Rev 05 §03, §08). */
 .page {
+  min-height: 100svh;
   padding: calc(var(--header-height) + var(--space-6)) var(--gutter) var(--space-8);
+  background: var(--c-black);
+  color: var(--c-chalk);
 }
 
 .head {
   display: grid;
-  gap: var(--space-2);
-  margin-bottom: var(--space-6);
+  justify-items: start;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
 }
 
 .crumb {
   font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .crumb a {
+  color: var(--c-industrial-silver);
   text-decoration: none;
 }
 
+.crumb a:hover {
+  color: var(--c-chalk);
+}
+
+/* Compact heavyweight — not a large retailer heading. */
 .title {
-  font-size: var(--fs-h1);
-}
-
-.departments ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.departments a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  font-size: var(--fs-nav);
-  font-weight: var(--fw-bold);
-  text-decoration: none;
-}
-
-.sub a {
-  font-weight: var(--fw-regular);
-}
-
-.departments a:hover,
-.departments a[aria-current="page"] {
-  color: var(--c-donkor-blue);
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
+  font-size: var(--fs-h2);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
 }

@@ -79,6 +79,23 @@ export type PlaceholderMedia = {
   subject: string;
 };
 
+/**
+ * A still photograph of the product (Rev 05 §09). `isolated` = the garment
+ * alone (shown on a uniform Chalk square); `on-model` = authentic campaign
+ * photograph of the same garment worn (hover / swipe alternate).
+ * Authentic photography only — never generated.
+ */
+export type ProductImage = {
+  kind: "isolated" | "on-model";
+  src: string;
+  srcSet?: string;
+  width: number;
+  height: number;
+  alt: string;
+  /** object-position for square cropping (face + garment stay visible). */
+  focus?: string;
+};
+
 export type Media = VideoMedia | ImageSequenceMedia | ModelMedia | PlaceholderMedia;
 
 /**
@@ -133,8 +150,9 @@ export type Division = "exclusive" | "ready-to-wear" | "supply";
 /** Exclusive editions. "limited" = finite quantity, never restocked. */
 export type Edition = "one-of-one" | "limited" | "standard";
 
-/** Ready-to-wear grouping. */
-export type RtwGroup = "collection" | "standalone";
+/** Ready-to-wear grouping. Rev 05 §08: "standalone" removed — garments
+ *  outside a collection simply have no group. */
+export type RtwGroup = "collection";
 
 /** Style — filters are generated from the styles actually present. */
 export type Style = "outerwear" | "pants" | "tops" | "knitwear" | "shorts" | "accessories" | "home";
@@ -225,6 +243,8 @@ export type Product = {
   archiveDate: string | Pending;
   /** Catalogue / hero media. */
   media: Media;
+  /** Rev 05 §09: isolated still on Chalk, then authentic alternates. */
+  stills?: ProductImage[];
   /** Product environment and (RTW only) rotation. */
   world: ProductWorld;
   /** Internal line-sheet note (never displayed). */

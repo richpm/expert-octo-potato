@@ -110,7 +110,8 @@ async function addJacket(page, size) {
     };
   });
   pass("bag opens as a modal dialog with focus inside", dlg.open && dlg.focus);
-  pass("bag panel is Glacier Blue and docked right", dlg.bg === "rgb(217, 237, 255)" && dlg.right === 1440, `${dlg.bg} right=${dlg.right}`);
+  // Rev 05 §13: dark translucent drawer replaces the Glacier Blue panel.
+  pass("bag panel is the dark translucent drawer, docked right", /rgba\(0, 0, 0, 0\.[5-8]/.test(dlg.bg) && dlg.right === 1440, `${dlg.bg} right=${dlg.right}`);
   pass("bag lists two lines", dlg.lines === 2);
   await page.screenshot({ path: `${OUT}/bag-panel.png` });
 
@@ -132,9 +133,9 @@ async function addJacket(page, size) {
   await page.locator("[data-bag-button]").click();
   await wait(800);
   pass("header Bag button opens the bag", await page.evaluate(() => !!document.querySelector("dialog[open]")));
-  await page.getByRole("button", { name: "Continue exploring" }).click();
+  await page.getByRole("button", { name: "Continue shopping" }).click();
   await wait(700);
-  pass("'Continue exploring' keeps the visitor on the page", page.url() === JACKET && !(await page.evaluate(() => !!document.querySelector("dialog[open]"))));
+  pass("'Continue shopping' keeps the visitor on the page", page.url() === JACKET && !(await page.evaluate(() => !!document.querySelector("dialog[open]"))));
   await ctx.close();
 }
 
@@ -198,7 +199,7 @@ async function addJacket(page, size) {
   await page.locator("[data-bag-button]").tap();
   await wait(700);
   const w = await page.evaluate(() => Math.round(document.querySelector("dialog[open]").getBoundingClientRect().width));
-  pass("mobile: bag panel uses the full width", w === 390, `${w}px`);
+  pass("mobile: bag drawer ≈ 85–90% of the width (Rev 05 §13)", w >= 0.84 * 390 && w <= 0.92 * 390, `${w}px`);
   await page.screenshot({ path: `${OUT}/bag-mobile.png` });
   await page.getByRole("link", { name: /Checkout/ }).tap();
   await page.waitForURL("**/checkout");

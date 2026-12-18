@@ -1,0 +1,25 @@
+/* Very thin, centred Burgundy strip (Rev 05 §05). Chalk on Burgundy 8.7:1. */
+.clock {
+  height: var(--strip-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  background: var(--c-burgundy);
+  color: var(--c-chalk);
+  font-size: 0.6875rem; /* 11px */
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.time {
+  min-width: 8ch;
+  text-align: center;
+}
+
+.dot {
+  opacity: 0.6;
+}
