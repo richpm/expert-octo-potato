@@ -28,6 +28,7 @@ import { AuctionSummary } from "@/components/auction/AuctionSummary";
 import { CompactPurchase } from "@/components/product/CompactPurchase";
 import { useMediaQuery } from "@/lib/motion/useReducedMotion";
 import { HoverSpin } from "./HoverSpin";
+import { useAuctionBlurred } from "@/components/auction/AuctionBlur";
 import styles from "./Catalogue.module.css";
 
 export type CatalogueLayout = "all" | "exclusive" | "rtw" | "supply";
@@ -91,7 +92,7 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
 function Tile({ product: p, layout, index, featured = false }: { product: Product; layout: CatalogueLayout; index: number; featured?: boolean }) {
   const [active, setActive] = useState(false);
   const finePointer = useMediaQuery("(hover: hover) and (pointer: fine)");
-  const blurred = isBlurred(p);
+  const blurred = useAuctionBlurred(p.slug, p.auction, isBlurred(p));
   const status = statusLabel(p);
   const name = displayName(p);
   const href = `/product/${p.slug}`;

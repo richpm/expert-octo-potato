@@ -17,6 +17,7 @@ import { AddToBagPanel } from "@/components/product/AddToBagPanel";
 import { ProductStill } from "@/components/product/ProductStill";
 import { CompactPurchase } from "@/components/product/CompactPurchase";
 import { AuctionPanel } from "@/components/auction/AuctionPanel";
+import { AuctionBlur } from "@/components/auction/AuctionBlur";
 import type { PurchaseSummary } from "@/components/product/PurchasePanel";
 import styles from "@/components/product/ProductWorld.module.css";
 import page from "@/components/product/ProductPage.module.css";
@@ -92,10 +93,10 @@ function Exclusive({ p }: { p: Product }) {
   const status = statusLabel(p);
   return (
     <article className={page.page} data-surface="chalk" data-product-variant="exclusive" data-status={p.status}>
-      <div className={page.media} data-blurred={p.status === "ended-unsold" || p.status === "sold-out" || undefined}>
+      <AuctionBlur slug={p.slug} config={p.auction} fallback={p.status === "ended-unsold" || p.status === "sold-out"} className={page.media}>
         <Placeholder subject={`${name} — editorial photograph`} reason="Awaiting photography" ratio="4 / 5" surface="media" />
         <Placeholder subject={`${name} — detail`} reason="Awaiting photography" ratio="4 / 5" surface="media" />
-      </div>
+      </AuctionBlur>
       <aside className={page.aside}>
         <h1 className={`${page.name} t-name`}>{name}</h1>
         <p className={`${page.meta} t-price`}>

@@ -9,7 +9,7 @@
  */
 import { useId, useState } from "react";
 import type { AuctionConfig } from "@/lib/products/types";
-import { nextMinimum, placeBid, settle } from "@/lib/auction/engine";
+import { RECOVERY_WINDOW, advance, nextMinimum, placeBid, settle } from "@/lib/auction/engine";
 import { auctions, useAuction } from "@/lib/auction/store";
 import { money } from "@/content/products";
 import { AuctionSummary } from "./AuctionSummary";
@@ -104,12 +104,19 @@ export function AuctionPanel({ slug, config }: { slug: string; config: AuctionCo
             Payment fails
           </button>
           {state.phase === "payment-recovery" ? (
-            <p data-recovery>24-hour recovery window open. Not relisted; the second-place bidder is never charged.</p>
+            <>
+              <p data-recovery>24-hour recovery window open. Not relisted; the second-place bidder is never charged.</p>
+              <button type="button" onClick={() => auctions.set(slug, advance(state, Date.now() + RECOVERY_WINDOW))} data-advance-24h>
+                Let 24 hours pass without payment
+              </button>
+            </>
           ) : null}
         </div>
       ) : null}
       {state?.phase === "paid-archived" ? <p data-archived>Paid — this piece moves to Archive.</p> : null}
-      {state?.phase === "payment-unresolved" ? <p>Recovery window ended. Next step pending founder decision.</p> : null}
+      {state?.phase === "payment-unresolved" ? (
+        <p data-unresolved>Payment not recovered. The listing stays closed and blurred until DONKOR relists or removes it.</p>
+      ) : null}
 
       <p className={styles.live} role="status" aria-live="polite">
         {message}

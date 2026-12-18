@@ -107,7 +107,7 @@ Retired suites (`scripts/retired/`) covered behaviour this brief replaced.
 - Only Chromium was exercised. Safari/Firefox and real touch devices are still to be checked in the protected preview.
 - Mobile header: Archive and Information sit in the menu panel (pragmatic choice, to be shown).
 - The reverse of the coin shows the mark mirrored, as a physical coin would. Confirm this reading of "reverse visible".
-- Payment failure with an expired recovery window has no defined outcome (founder decision).
+- Payment not recovered within 24 hours: the listing stays closed and blurred until manually relisted or removed (D-080). Relisting and removal are manual founder actions; the prototype has no admin for them.
 
 ### Platform notes (no service connected, nothing purchased)
 

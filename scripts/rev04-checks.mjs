@@ -381,6 +381,27 @@ async function open(path, opts = desktop) {
   pass("paid → moves to Archive", /moves to Archive/.test(await page.innerText("[data-auction-panel]")));
   await ctx.close();
 }
+{
+  // D-080: payment not recovered within 24 hours → closed and blurred until
+  // manually relisted or removed; never relisted, next bidder never charged.
+  const { ctx, page } = await open("/product/waxed-denim-cropped-jacket");
+  await page.click("text=Payment fails");
+  await page.click("[data-advance-24h]");
+  const u = await page.evaluate(() => ({
+    text: document.querySelector("[data-auction-panel]").innerText,
+    blur: getComputedStyle(document.querySelector("[data-product-variant] [data-blurred] > *")).filter,
+    bid: !!document.querySelector("[data-bid-submit]"),
+  }));
+  pass("unrecovered after 24 h: closed and blurred until manually relisted or removed", /closed and blurred until DONKOR relists or removes it/.test(u.text) && /blur/.test(u.blur) && !u.bid, u.blur);
+  await page.goto(BASE + "/shop/exclusive/one-of-one", { waitUntil: "networkidle" });
+  await page.hover("[data-product='waxed-denim-cropped-jacket'] a");
+  const t = await page.evaluate(() => {
+    const el = document.querySelector("[data-product='waxed-denim-cropped-jacket']");
+    return { blur: getComputedStyle(el.querySelector("[data-frame] > *")).filter, text: el.innerText };
+  });
+  pass("unrecovered listing stays blurred in Shop (hover included), 'Auction closed', never 'sold out'", /blur/.test(t.blur) && /Auction closed/.test(t.text) && !/sold out/i.test(t.text), t.text.replace(/\n/g, " "));
+  await ctx.close();
+}
 
 // ---- Archive -------------------------------------------------------------------
 {

@@ -9,8 +9,10 @@
  * - Close with bids → awaiting payment; paid → archived (moves to Archive).
  *   Close with no bids → ended unsold (blurred, never "sold out").
  * - Payment failure → a 24-hour recovery window. No relisting and no
- *   charging the second-place bidder. What happens after an unrecovered
- *   window is an OPEN FOUNDER DECISION (state "payment-unresolved").
+ *   charging the second-place bidder. If payment is not recovered within
+ *   24 hours the listing stays CLOSED AND BLURRED ("payment-unresolved")
+ *   until DONKOR manually relists or removes it (founder decision D-080).
+ *   Nothing here relists automatically.
  * - Public view: current bid, time remaining, next minimum, status only —
  *   no bidder identity, history or count.
  *
@@ -96,6 +98,9 @@ export function settle(state: AuctionState, paid: boolean, now: number): Auction
   if (state.phase === "awaiting-payment") return { ...state, phase: "payment-recovery", recoveryUntil: now + RECOVERY_WINDOW };
   return advance(state, now);
 }
+
+/** Listing imagery stays blurred in these phases (hover and focus included). */
+export const phaseBlurred = (phase: AuctionPhase) => phase === "ended-unsold" || phase === "payment-unresolved";
 
 export function phaseLabel(phase: AuctionPhase): string {
   switch (phase) {
