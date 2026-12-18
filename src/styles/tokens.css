@@ -39,22 +39,27 @@
   --c-focus: var(--c-donkor-blue);
   --c-placeholder-bg: #e4e3dc;  /* derived tint of Chalk for placeholder blocks only */
 
-  /* ---- Typography (Revision 02 §05 — "Confident") ---------------------
-     ONE primary family. Approved direction: Neue Haas Grotesk (preferred),
-     Suisse Int'l, Neue Montreal. Not licensed here, so the documented
-     substitute is Inter Tight (OFL-1.1, self-hosted) — D-057.
-     The four role variables are kept so components need no change when the
-     licensed family arrives; all four resolve to the same face. */
+  /* ---- Typography (Revision 04 §03) ----------------------------------
+     Selected: ABC Monument Grotesk (Dinamo), option A. Licensed webfonts
+     are NOT available in this repository, so every role resolves to the
+     PRIVATE-PREVIEW FALLBACK Inter Tight (OFL-1.1, self-hosted) — never
+     to be presented as the approved face (D-073). Roles:
+       Black   — department and editorial headings, varied scale
+       Bold    — small navigation, product names, actions
+       Medium  — prices, date / time / location
+       Regular — body text
+     The role variables stay so the licensed family drops in unchanged. */
   --font-primary: var(--font-primary-face), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: var(--font-primary);
   --font-editorial: var(--font-primary);
   --font-functional: var(--font-primary);
   --font-technical: var(--font-primary);
 
-  --fw-regular: 400;
-  --fw-medium: 500;
-  --fw-confident: 600;   /* product names */
-  --fw-bold: 700;        /* headlines */
+  --fw-regular: 400;     /* body */
+  --fw-medium: 500;      /* prices, date / time / location */
+  --fw-bold: 700;        /* navigation, product names, actions */
+  --fw-confident: var(--fw-bold); /* legacy alias: product names */
+  --fw-black: 900;       /* department and editorial headings */
 
   /* Moderate, not oversized. */
   --fs-annotation: 0.75rem;                                 /* 12px label */
@@ -84,13 +89,11 @@
   --space-8: clamp(4rem, 3rem + 4vw, 7rem);
   --space-9: clamp(6rem, 4rem + 8vw, 12rem);
   --gutter: clamp(1rem, 0.5rem + 2vw, 2.5rem);
-  /* Top chrome = announcement strip + transparent header bar (Rev 02 §08–§09).
-     --header-height is the TOTAL so existing page offsets stay correct. */
-  --announcement-height: 1.75rem;
-  /* Rev 03 §01: compact pinned bar; the logo turns inside a square. */
+  /* Top chrome = the pinned header bar only (Rev 04 §04: announcement
+     removed). --header-height stays the total so page offsets hold. */
   --logo-size: clamp(2.75rem, 2.4rem + 1vw, 3.5rem);
   --header-bar-height: calc(var(--logo-size) + 0.5rem);
-  --header-height: calc(var(--announcement-height) + var(--header-bar-height));
+  --header-height: var(--header-bar-height);
   --purchase-panel-width: 18.5rem;  /* floating purchase panel (≥1024px) */
   --purchase-bar-height: 4.5rem;    /* collapsed mobile purchase bar */
   --content-max: 120rem;
@@ -105,7 +108,6 @@
   --z-panel: 400;        /* purchase panel, bag (Phase 03/04) */
   --z-dialog: 500;
   --z-toast: 600;
-  --z-cursor: 1000;
 
   /* ---- Motion ------------------------------------------------------------
      Starting values (Technical Brief §04) — not final. No overshoot easings:

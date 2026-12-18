@@ -34,7 +34,7 @@ export const spreadSlots: SpreadSlot[] = [
  * - close-up: authentic crop of the side profile, for the magnifier
  */
 export const spreadMedia: Record<string, { slots: Partial<Record<string, CampaignImage>>; closeUp?: { src: string; alt: string } }> = {
-  "jacket-001": {
+  "leather-jacket": {
     slots: { "on-body": leatherGarage, "angle-01": leatherProfile },
     closeUp: leatherCloseUp,
   },

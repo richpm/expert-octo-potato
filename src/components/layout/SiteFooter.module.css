@@ -1,5 +1,5 @@
-/* Compact, understated (Revision 03 §06): one band on wide screens —
-   navigation, review controls, notice — small type, little padding. */
+/* Greatly reduced (Rev 04 §04): one band — service links, motion stop,
+   copyright — small type, little padding. */
 .footer {
   display: flex;
   flex-wrap: wrap;
@@ -39,51 +39,21 @@
   align-items: center;
 }
 
-/* Prototype review controls — functional, small, Chalk on Phantom Black. */
-.controls {
+.end {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--space-5);
-  font-size: var(--fs-nav);
 }
 
-.controls button {
+.motion {
   min-height: var(--touch-target);
+  font-size: var(--fs-nav);
+  color: var(--c-industrial-silver);
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 
-.cursorChoice {
-  display: none;
-  align-items: center;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.cursorChoice legend {
-  float: left;
-  margin-right: var(--space-2);
-  color: var(--c-industrial-silver);
-}
-
-.cursorChoice label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  cursor: pointer;
-}
-
-.cursorChoice input {
-  accent-color: var(--c-chalk);
-  margin: 0;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .cursorChoice {
-    display: inline-flex;
-  }
+.motion:hover {
+  color: var(--c-chalk);
 }

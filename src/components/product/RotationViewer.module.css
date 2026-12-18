@@ -105,3 +105,7 @@
   text-align: center;
   color: var(--c-text-secondary);
 }
+
+/* Native pointer (Rev 04 §04 — custom cursor retired). */
+.stage { cursor: grab; }
+.stage:active { cursor: grabbing; }

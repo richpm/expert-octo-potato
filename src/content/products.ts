@@ -1,15 +1,23 @@
 /**
- * Collection data — Phase 02.
+ * Line sheet — Revision 04 §10 (D-075). One canonical record per product.
  *
- * ONE real asset (jacket-001: approved rotation video, temporary garment-only
- * presentation) and SEVEN placeholders. Placeholders are category stand-ins
- * only: no names, prices, materials or stock are invented.
+ * Integrity: only the line sheet's placement, edition and style are used.
+ * Working names are the line-sheet descriptors; official names, SKUs,
+ * prices, sizes, edition sizes, composition, care and shipping are null
+ * ("To be confirmed") until the founder supplies them. Old prices are kept
+ * as `historicalPrice` and never displayed. The only real product media is
+ * the approved charcoal-grey leather-jacket rotation (jacket-001 assets).
  *
- * Every measurement below is a DEMONSTRATION VALUE (generic flat-lay
- * dimensions for the category), documented in docs/demonstration-values.md.
- * Replace with actual measurements when supplied; set source: "actual".
+ * Auction figures on the 1/1 pieces are deterministic TEST DATA, labelled
+ * on screen — not founder settings and not a live auction (§08).
+ *
+ * Not published (reconcile with the founder first, §10): graphic T-shirt,
+ * measuring-tape button-down, white fur-trim outerwear, sculptural
+ * silver-buckle belt (kept below as drafts); the brown textured jacket is
+ * an Archive entry (src/content/archive.ts). No Sculpt Leggings; no
+ * invented homeware.
  */
-import type { Product, ProductWorld, RotationManifest, VideoMedia } from "@/lib/products/types";
+import type { AuctionConfig, Product, ProductStatus, ProductWorld, RotationManifest, VideoMedia } from "@/lib/products/types";
 import jacketManifest from "@/content/rotation/jacket-001.json";
 
 const jacketRotation: VideoMedia = {
@@ -25,7 +33,7 @@ const jacketRotation: VideoMedia = {
   subjectHeightFraction: 0.863,
   // Mean edge tone of the video background (sampled, all frames).
   environment: "#BAD8F0",
-  alt: "Charcoal-grey distressed jacket, rotating",
+  alt: "Leather jacket, rotating",
 };
 
 /**
@@ -37,10 +45,11 @@ const jacketRotation: VideoMedia = {
  * either side). Top/bottom never feathered — the garment reaches them.
  */
 const jacketWorld: ProductWorld = {
+  // Approved charcoal-grey rotation, unchanged (Rev 04 §07).
   rotation: {
     manifest: jacketManifest as RotationManifest,
     status: "temporary",
-    alt: "Charcoal-grey distressed jacket. Interactive rotation built from the approved video.",
+    alt: "Leather jacket. Interactive rotation built from the approved video.",
   },
   environment: {
     base: "#B8D6EC",
@@ -51,155 +60,147 @@ const jacketWorld: ProductWorld = {
   sizes: { labels: ["XS", "S", "M", "L", "XL"], source: "demonstration" },
 };
 
-/** Placeholder products share the architecture on a Glacier environment. */
-const placeholderWorld: ProductWorld = {
-  environment: { base: "#D9EDFF" },
-  sizes: null,
-};
+/** Products without photography: Glacier environment, labelled placeholder media. */
+const pendingWorld: ProductWorld = { environment: { base: "#D9EDFF" }, sizes: null };
 
-const placeholderFigure = (category: string) =>
-  ({
-    kind: "placeholder",
-    status: "placeholder",
-    subject: `Collection model — wearing ${category}`,
-    note: "Awaiting approved model asset",
-  }) as const;
+const pendingMedia = (subject: string) =>
+  ({ kind: "placeholder", status: "placeholder", subject }) as const;
+
+const unknowns = {
+  officialName: null,
+  sku: null,
+  price: null,
+  sizes: null,
+  composition: null,
+  care: null,
+  shipping: null,
+  archiveDate: null,
+} as const;
+
+type Spec = Pick<Product, "slug" | "workingName" | "division" | "edition" | "style" | "status"> &
+  Partial<Pick<Product, "group" | "collection" | "historicalPrice" | "auction" | "note" | "dimensions" | "editionSize">>;
+
+const pending = (spec: Spec): Product => ({
+  ...unknowns,
+  media: pendingMedia(spec.workingName),
+  world: pendingWorld,
+  ...(spec.edition === "limited" ? { editionSize: null } : {}),
+  ...(spec.division === "supply" ? { dimensions: null } : {}),
+  ...spec,
+});
+
+/** Deterministic prototype auction (TEST DATA — §08 figures are pending). */
+const testAuction = (scenario: AuctionConfig["scenario"]): AuctionConfig => ({
+  test: true,
+  currency: "USD",
+  openingBid: 500,
+  increment: 25,
+  durationMinutes: 7 * 24 * 60,
+  extensionMinutes: 2,
+  scenario,
+});
+
+const auctionStatus = (a: AuctionConfig): ProductStatus =>
+  a.scenario.outcome === "open" ? "auction-open" : a.scenario.outcome;
+
+const auctionPiece = (spec: Omit<Spec, "status" | "division" | "edition"> & { auction: AuctionConfig }): Product =>
+  pending({ ...spec, division: "exclusive", edition: "one-of-one", status: auctionStatus(spec.auction) });
+
+/** The shared collection of the leather jacket and matching trousers (name pending). */
+export const LEATHER_COLLECTION = "leather-collection";
 
 export const products: Product[] = [
   {
-    slug: "jacket-001",
-    index: 1,
-    kind: "asset",
-    name: "Charcoal-grey distressed jacket",
-    category: "jacket",
-    categoryLabel: "Jacket",
-    measurements: { widthCm: 58, heightCm: 68, source: "demonstration", note: "Actual measurements not yet supplied" },
-    price: null,
-    availability: { state: "unknown" },
+    ...unknowns,
+    slug: "leather-jacket",
+    workingName: "Leather jacket",
+    division: "ready-to-wear",
+    group: "collection",
+    collection: LEATHER_COLLECTION,
+    edition: "standard",
+    style: "outerwear",
+    status: "available",
+    note: "First release. Approved charcoal-grey rotation (formerly jacket-001).",
+    // Demonstration size run, labelled as such until real sizing arrives.
+    sizes: { labels: ["XS", "S", "M", "L", "XL"], source: "demonstration" },
     media: jacketRotation,
-    figure: { ...jacketRotation, note: "Temporary · garment-only rotation · not a final model" },
     world: jacketWorld,
   },
-  {
-    slug: "placeholder-02",
-    index: 2,
-    kind: "placeholder",
-    name: "Trench coat",
-    category: "trench-coat",
-    categoryLabel: "Trench coat",
-    measurements: { widthCm: 60, heightCm: 118, source: "demonstration" },
-    price: null,
-    availability: { state: "available", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "Trench coat" },
-    figure: placeholderFigure("trench coat"),
-    world: placeholderWorld,
-  },
-  {
-    slug: "placeholder-03",
-    index: 3,
-    kind: "placeholder",
-    name: "Trousers",
-    category: "trousers",
-    categoryLabel: "Trousers",
-    measurements: { widthCm: 40, heightCm: 104, source: "demonstration" },
-    price: null,
-    availability: { state: "available", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "Trousers" },
-    figure: placeholderFigure("trousers"),
-    world: placeholderWorld,
-  },
-  {
-    slug: "placeholder-04",
-    index: 4,
-    kind: "placeholder",
-    name: "T-shirt",
-    category: "t-shirt",
-    categoryLabel: "T-shirt",
-    measurements: { widthCm: 54, heightCm: 72, source: "demonstration" },
-    price: null,
-    availability: { state: "available", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "T-shirt" },
-    figure: placeholderFigure("T-shirt"),
-    world: placeholderWorld,
-  },
-  {
-    slug: "placeholder-05",
-    index: 5,
-    kind: "placeholder",
-    name: "Hoodie",
-    category: "hoodie",
-    categoryLabel: "Hoodie",
-    measurements: { widthCm: 64, heightCm: 70, source: "demonstration" },
-    price: null,
-    // Demonstrates the approved sold-out treatment (placeholder only).
-    availability: { state: "sold-out", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "Hoodie" },
-    figure: placeholderFigure("hoodie"),
-    world: placeholderWorld,
-  },
-  {
-    slug: "placeholder-06",
-    index: 6,
-    kind: "placeholder",
-    name: "Hat",
-    category: "hat",
-    categoryLabel: "Hat",
-    measurements: { widthCm: 30, heightCm: 16, source: "demonstration" },
-    price: null,
-    availability: { state: "available", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "Hat" },
-    figure: placeholderFigure("hat"),
-    world: placeholderWorld,
-  },
-  {
-    slug: "placeholder-07",
-    index: 7,
-    kind: "placeholder",
-    name: "Belt",
-    category: "belt",
-    categoryLabel: "Belt",
-    measurements: { widthCm: 120, heightCm: 4, source: "demonstration", note: "Displayed laid flat, horizontal" },
-    price: null,
-    availability: { state: "available", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "Belt" },
-    figure: placeholderFigure("belt"),
-    world: placeholderWorld,
-  },
-  {
-    slug: "placeholder-08",
-    index: 8,
-    kind: "placeholder",
-    name: "Home object",
-    category: "home",
-    categoryLabel: "Home",
-    measurements: { widthCm: 24, heightCm: 36, source: "demonstration" },
-    price: null,
-    availability: { state: "available", source: "demonstration" },
-    media: { kind: "placeholder", status: "placeholder", subject: "Home object" },
-    figure: placeholderFigure("home"),
-    world: placeholderWorld,
-  },
+  pending({ slug: "leather-trousers", workingName: "Leather trousers", division: "ready-to-wear", group: "collection", collection: LEATHER_COLLECTION, edition: "standard", style: "pants", status: "available", note: "Matching the leather jacket." }),
+  pending({ slug: "spaghetti-button-down-shirt", workingName: "Spaghetti button-down shirt", division: "ready-to-wear", group: "standalone", edition: "standard", style: "tops", status: "available", note: "Not part of the leather collection." }),
+  pending({ slug: "baby-ringer-tee", workingName: "Baby ringer tee", division: "ready-to-wear", group: "standalone", edition: "standard", style: "tops", status: "available" }),
+  pending({ slug: "wool-shimmer-scarf", workingName: "Wool shimmer scarf", division: "ready-to-wear", group: "standalone", edition: "standard", style: "accessories", status: "available", note: "Accessories: proposed RTW filter." }),
+  pending({ slug: "leather-belt", workingName: "Leather belt", division: "ready-to-wear", group: "standalone", edition: "standard", style: "accessories", status: "available", note: "Accessories: proposed RTW filter." }),
+
+  pending({ slug: "waxed-all-over-print-denim", workingName: "Waxed all-over print denim", division: "exclusive", edition: "limited", style: "pants", status: "available" }),
+  pending({ slug: "alpaca-wool-hoodie", workingName: "Alpaca wool hoodie", division: "exclusive", edition: "limited", style: "knitwear", status: "available", historicalPrice: { amount: 159, currency: "USD", note: "Historical — not the current price" } }),
+  pending({ slug: "printed-donkorduroy", workingName: "Printed Donkorduroy", division: "exclusive", edition: "limited", style: null, status: "available", note: "Style not stated on the line sheet." }),
+
+  auctionPiece({ slug: "wool-turtleneck-sweater", workingName: "Wool turtleneck sweater", style: "knitwear", auction: testAuction({ minutesRemaining: 2 * 24 * 60 + 5 * 60, currentBid: 600, outcome: "open" }) }),
+  auctionPiece({ slug: "number-3-wool-sweater", workingName: "Number 3 wool sweater", style: "knitwear", historicalPrice: { amount: 150, currency: "USD", note: "Old price — not current" }, auction: testAuction({ minutesRemaining: 3, currentBid: 525, outcome: "open" }) }),
+  auctionPiece({ slug: "wool-yarn-shorts", workingName: "Wool yarn shorts", style: "shorts", historicalPrice: { amount: 120, currency: "USD", note: "Old price — not current" }, auction: testAuction({ minutesRemaining: 0, currentBid: null, outcome: "ended-unsold" }) }),
+  auctionPiece({ slug: "waxed-denim-cropped-jacket", workingName: "Waxed denim cropped jacket", style: "outerwear", auction: testAuction({ minutesRemaining: 0, currentBid: 900, outcome: "awaiting-payment" }) }),
+
+  pending({ slug: "dog-bowl-set", workingName: "Dog bowl set", division: "supply", edition: "standard", style: "home", status: "available" }),
+
+  // Coming soon — listed, never purchasable. Division placement proposed (RTW).
+  pending({ slug: "womens-leather-pants", workingName: "Women\u2019s leather pants", division: "ready-to-wear", edition: "standard", style: "pants", status: "coming-soon" }),
+  pending({ slug: "corset", workingName: "Corset", division: "ready-to-wear", edition: "standard", style: "tops", status: "coming-soon" }),
+  pending({ slug: "eagle-eye-ski-bomber", workingName: "Eagle Eye ski bomber", division: "ready-to-wear", edition: "standard", style: "outerwear", status: "coming-soon" }),
+  pending({ slug: "ski-dress-pants", workingName: "Ski dress pants", division: "ready-to-wear", edition: "standard", style: "pants", status: "coming-soon" }),
+
+  // To reconcile with the founder — NOT published (§10).
+  pending({ slug: "graphic-t-shirt", workingName: "Graphic T-shirt", division: "ready-to-wear", edition: "standard", style: "tops", status: "draft" }),
+  pending({ slug: "measuring-tape-button-down", workingName: "Measuring-tape button-down", division: "ready-to-wear", edition: "standard", style: "tops", status: "draft" }),
+  pending({ slug: "white-fur-trim-outerwear", workingName: "White fur-trim outerwear", division: "ready-to-wear", edition: "standard", style: "outerwear", status: "draft" }),
+  pending({ slug: "sculptural-silver-buckle-belt", workingName: "Sculptural silver-buckle belt", division: "ready-to-wear", edition: "standard", style: "accessories", status: "draft" }),
 ];
+
+/** Everything a visitor may see in Shop (drafts and archived pieces excluded). */
+export const listed = products.filter((p) => p.status !== "draft" && p.status !== "archived");
 
 export function getProduct(slug: string): Product | undefined {
   return products.find((p) => p.slug === slug);
 }
 
-/** Labels used wherever a product value is shown. */
-export function availabilityLabel(p: Product): string {
-  const a = p.availability;
-  if (a.state === "unknown") return "Availability to be confirmed";
-  const base = a.state === "sold-out" ? "Sold out" : "Available";
-  return a.source === "demonstration" ? `${base} — demonstration` : base;
+export const displayName = (p: Product) => p.officialName ?? p.workingName;
+
+export const isAuction = (p: Product) => !!p.auction;
+
+/** Shop-facing status text. Ended unsold 1/1 is never "sold out". */
+export function statusLabel(p: Product): string | null {
+  switch (p.status) {
+    case "coming-soon":
+      return "Coming soon";
+    case "sold-out":
+      return "Sold out";
+    case "auction-open":
+      return "Auction open";
+    case "auction-closed":
+    case "awaiting-payment":
+      return "Auction closed";
+    case "ended-unsold":
+      return "Ended";
+    default:
+      return null;
+  }
 }
+
+/** Imagery stays blurred (hover and focus included) for these states. */
+export const isBlurred = (p: Product) => p.status === "sold-out" || p.status === "ended-unsold";
+
+export const isPurchasable = (p: Product) => p.status === "available" && !p.auction;
+
+export const money = (amount: number, currency = "USD") =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 
 export function priceLabel(p: Product): string {
   if (!p.price) return "Price to be confirmed";
-  const amount = new Intl.NumberFormat("en-US", { style: "currency", currency: p.price.currency }).format(p.price.amount);
+  const amount = money(p.price.amount, p.price.currency);
   return p.price.source === "demonstration" ? `${amount} (demonstration)` : amount;
 }
 
-export function measurementLabel(p: Product): string {
-  const m = p.measurements;
-  return `W ${m.widthCm} × H ${m.heightCm} cm`;
-}
+export const editionLabel = (p: Product) =>
+  p.edition === "one-of-one" ? "1/1" : p.edition === "limited" ? "Limited" : null;
+
+export const TBC = "To be confirmed";

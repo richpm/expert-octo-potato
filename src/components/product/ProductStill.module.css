@@ -1,0 +1,51 @@
+/* Square container in the product's environment colour (A-01). */
+.square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--env, var(--c-glacier-blue));
+}
+
+/* Frame box at the media's own aspect; the field extends 2W × 3H around it
+   (ellipse radii fitted to the frame, see RotationViewer.module.css). */
+.frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--ratio);
+}
+
+.field {
+  position: absolute;
+  inset: -100% -50%;
+  z-index: -1;
+  background: var(--env-field);
+  pointer-events: none;
+}
+
+/* Whole image; only the left/right edges feather into the field. */
+.img,
+.frame > :global(video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
+}
+
+.pending {
+  display: block;
+}
+
+.placeholder {
+  width: 100%;
+  height: 100%;
+}
+
+.frame > :global(video) {
+  position: absolute;
+  inset: 0;
+}

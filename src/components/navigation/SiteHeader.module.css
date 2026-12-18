@@ -1,4 +1,4 @@
-/* ---- Chrome: announcement + bar + Index, pinned (Rev 03 §01) ------------- */
+/* ---- Chrome: the pinned header only (Rev 04 §04) -------------------------- */
 .chrome {
   position: fixed;
   inset: 0 0 auto 0;
@@ -56,7 +56,7 @@
   justify-content: center;
   gap: 0.3em;
   font-size: var(--fs-nav);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-bold);
   letter-spacing: 0.02em;
   text-decoration: none;
   white-space: nowrap;
@@ -123,134 +123,139 @@
 .logoLink[data-under="glacier"] { background: var(--c-glacier-blue); }
 .logoLink[data-under="black"] { background: var(--c-black); }
 
-/* Continuous, controlled rotation of the unaltered mark (Rev 03 §01, §10).
-   Plane (default): turns flat — shape and proportion never change.
-   Turntable (review variant): spins about its vertical axis; a second face
-   keeps the mark reading correctly from behind. Linear, unhurried, no
-   easing pulses. Paused by the ambient control; still for reduced motion. */
-.spinner {
-  position: relative;
+/* Upright coin (Rev 04 §04): the unaltered mark turns a full 360° about its
+   vertical axis, reverse face visible. No perspective → pure horizontal
+   foreshortening, no keystone distortion. Slow, linear, unhurried. Paused
+   by the motion stop; still for reduced motion. */
+.coin {
   display: block;
   width: 100%;
-  transform-style: preserve-3d;
-  animation: logo-plane 28s linear infinite;
+  animation: logo-coin 16s linear infinite;
+  will-change: transform;
 }
 
-:global(html[data-logo-motion="turntable"]) .spinner {
-  animation: logo-turntable 14s linear infinite;
-}
-
-:global(html[data-ambient="paused"]) .spinner {
+:global(html[data-ambient="paused"]) .coin {
   animation-play-state: paused;
 }
 
 .logo {
   width: 100%;
-  backface-visibility: hidden;
 }
 
-.logoBack {
-  position: absolute;
-  inset: 0;
-  transform: rotateY(180deg);
-}
-
-@keyframes logo-plane {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes logo-turntable {
-  from { transform: perspective(600px) rotateY(0deg); }
-  to { transform: perspective(600px) rotateY(360deg); }
+@keyframes logo-coin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spinner,
-  :global(html[data-logo-motion="turntable"]) .spinner {
+  .coin {
     animation: none;
   }
 }
 
-/* ---- Index: transparent, over the page ----------------------------------- */
-.index {
+/* ---- Shop: compact dropdown (not full-screen) ----------------------------- */
+.shop {
+  position: relative;
+}
+
+.item[data-current] .wide {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.narrow,
+.more {
+  display: none;
+}
+
+.panel {
   position: absolute;
-  top: var(--header-height);
+  top: calc(100% + var(--space-1));
   left: 0;
-  padding: var(--space-3) var(--gutter) var(--space-5);
-  pointer-events: none;
+  min-width: 15rem;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  background: var(--c-chalk);
+  color: var(--c-black);
+  border: var(--rule-width) solid var(--c-industrial-silver);
   visibility: hidden;
-  transition: visibility 0s linear var(--dur-panel);
+  opacity: 0;
+  transform: translate3d(0, -0.25rem, 0);
+  transition:
+    opacity var(--dur-feedback) var(--ease-settle),
+    transform var(--dur-feedback) var(--ease-settle),
+    visibility 0s linear var(--dur-feedback);
 }
 
-.index[data-open] {
+.panel[data-open] {
   visibility: visible;
-  transition: visibility 0s linear 0s;
+  opacity: 1;
+  transform: none;
+  transition-delay: 0s;
 }
 
-.list {
-  display: grid;
-  justify-items: start;
-  gap: 0;
+.departments,
+.subs,
+.more {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.entry {
-  opacity: 0;
-  transform: translate3d(0, 0.5em, 0);
-  transition:
-    opacity var(--dur-feedback) var(--ease-settle),
-    transform var(--dur-feedback) var(--ease-settle);
-}
-
-.index[data-open] .entry {
-  opacity: 1;
-  transform: none;
-  transition-duration: var(--dur-panel), var(--dur-panel);
-  transition-delay: calc(var(--i) * 55ms);
-}
-
-.entryLink {
-  display: inline-flex;
+.department,
+.sub {
+  display: flex;
   align-items: center;
-  min-height: var(--touch-target);
-  padding-block: 0.04em;
-  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3.25rem);
+  min-height: 2rem;
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
   text-decoration: none;
-  pointer-events: auto;
-  transition: color var(--dur-feedback) var(--ease-settle);
 }
 
-/* Contrast assistance (Rev 02 §10): a tight knockout in the colour of the
-   surface beneath each entry, so page text behind it never collides with
-   the label. Same colour as the page → invisible on empty areas; no
-   darkening, no blur. Over artwork/media the entry stays clear. */
-.entryLink {
-  margin-left: -0.12em;
-  padding-inline: 0.12em;
+.sub {
+  padding-left: var(--space-4);
+  font-weight: var(--fw-regular);
 }
 
-.entryLink[data-under="chalk"] { background: var(--c-chalk); }
-.entryLink[data-under="glacier"] { background: var(--c-glacier-blue); }
-.entryLink[data-under="black"] { background: var(--c-black); }
-.entryLink[data-under="blue"] { background: var(--c-donkor-blue); }
-
-.index:not([data-open]) .entryLink {
-  pointer-events: none;
-}
-
-.entryLink:hover,
-.entryLink[aria-current="page"] {
+.department:hover,
+.sub:hover,
+.department[aria-current="page"],
+.sub[aria-current="page"] {
+  color: var(--c-donkor-blue); /* active link highlight, ≥ non-text 3:1; text also underlined */
   text-decoration: underline;
-  text-decoration-thickness: 0.06em;
-  text-underline-offset: 0.12em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .entry,
-  .index[data-open] .entry {
-    transform: none;
-    transition-delay: 0ms;
+@media (pointer: coarse) {
+  .department,
+  .sub {
+    min-height: var(--touch-target);
+  }
+}
+
+/* Narrow screens: Archive and Information move into the panel. */
+@media (max-width: 767px) {
+  .wide,
+  .wideItem {
+    display: none;
+  }
+
+  .narrow {
+    display: inline;
+  }
+
+  .more {
+    display: block;
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    border-top: var(--rule-width) solid var(--c-industrial-silver);
+  }
+
+  .panel {
+    left: calc(2 * var(--space-3) - var(--gutter));
+    width: calc(100vw - 2 * var(--space-3));
+    min-width: 0;
   }
 }

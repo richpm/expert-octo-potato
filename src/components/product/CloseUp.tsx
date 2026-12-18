@@ -68,7 +68,6 @@ export function CloseUp({ src, alt, ratio, note, placeholderSubject }: Props) {
         role="img"
         aria-label={`${alt}. Use arrow keys to magnify.`}
         data-surface="media"
-        data-cursor="inspect"
         onPointerMove={(e) => e.pointerType === "mouse" && moveTo(e.clientX, e.clientY)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setPos(null)}
         onClick={(e) => {

@@ -1,22 +1,114 @@
-/* Uniform grid (Rev 03 §05): equal containers, consistent alignment. */
-.floor {
+/* Rev 04 §06 — per-division layouts, square containers, media contained. */
+.catalogue {
+  display: grid;
+  gap: var(--space-6);
+}
+
+/* ---- Style filters (generated from real categories) ---------------------- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-4);
+}
+
+.filter {
+  min-height: var(--touch-target);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+}
+
+.filter[aria-pressed="true"] {
+  color: var(--c-donkor-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.filter:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+/* ---- Grids ---------------------------------------------------------------- */
+.grid,
+.featured {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-  gap: var(--space-6) clamp(1rem, 2vw, 2rem);
 }
 
-@media (max-width: 767px) {
-  .floor {
+.grid {
+  display: grid;
+  gap: var(--space-6) clamp(1rem, 2vw, 2rem);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+[data-layout="exclusive"] .grid {
+  grid-template-columns: minmax(0, min(100%, 46rem));
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+[data-layout="rtw"] .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+[data-layout="supply"] .grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* RTW featured row: native horizontal scrolling (no scroll hijack). */
+.featured {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(16rem, 30%);
+  gap: clamp(1rem, 2vw, 2rem);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding-bottom: var(--space-3);
+  scrollbar-width: thin;
+}
+
+.featured > .tile {
+  scroll-snap-align: start;
+}
+
+@media (max-width: 1023px) {
+  .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-3);
+  }
+  [data-layout="supply"] .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .featured {
+    grid-auto-columns: minmax(14rem, 45%);
   }
 }
 
+@media (max-width: 599px) {
+  .grid,
+  [data-layout="rtw"] .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-3);
+  }
+  [data-layout="exclusive"] .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+  .featured {
+    grid-auto-columns: 78%;
+  }
+}
+
+/* ---- Tile ----------------------------------------------------------------- */
 .tile {
+  position: relative;
   min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
 }
 
 .link {
@@ -25,78 +117,19 @@
   text-decoration: none;
 }
 
-.frameZone {
-  position: relative;
-  display: block;
-}
-
-/* The container: one size for every product, in the product's environment
-   colour so the image's own background meets it seamlessly. */
 .frame {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  background: var(--env, var(--c-glacier-blue));
-}
-
-.float {
   display: block;
-  width: 100%;
-  animation: float calc(8s + var(--i) * 0.9s) var(--ease-weighted) infinite alternate;
-  animation-delay: calc(var(--i) * -1.7s);
-  transition: translate var(--dur-panel) var(--ease-weighted);
+  overflow: hidden;
 }
 
-:global(html[data-ambient="paused"]) .float {
-  animation-play-state: paused;
+/* Sold out / ended unsold: blurred, and it STAYS blurred on hover and
+   focus (no state clears it). Status is plain text in the caption. */
+.tile[data-blurred] .frame > * {
+  filter: blur(9px);
 }
 
-@keyframes float {
-  from { transform: translate3d(0, -4px, 0); }
-  to { transform: translate3d(0, 4px, 0); }
-}
-
-/* Whole media, original proportions — never cropped or stretched. */
-.media {
-  width: 100%;
-  aspect-ratio: auto;
-}
-
-.media video,
-.media img {
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-}
-
-.tile[data-kind="placeholder"] .float {
-  height: 100%;
-}
-
-.tile[data-kind="placeholder"] .media {
-  height: 100%;
-}
-
-.link:hover .float,
-.link:focus-visible .float {
-  translate: 0 -6px;
-}
-
-/* Approved sold-out treatment: controlled blur on the imagery only, with a
-   clear text label that is never blurred. */
-.tile[data-sold-out] .frame {
-  filter: blur(7px) grayscale(0.2);
-  opacity: 0.85;
-}
-
-.soldOutTag {
-  position: absolute;
-  left: var(--space-2);
-  bottom: var(--space-2);
-  padding: 2px 6px;
-  background: var(--c-black);
-  color: var(--c-chalk);
+.tile[data-blurred] .frame {
+  clip-path: inset(0);
 }
 
 .caption {
@@ -108,7 +141,11 @@
 
 .name {
   font-size: var(--fs-small);
-  font-weight: 500;
+  font-weight: var(--fw-bold);
+}
+
+[data-layout="exclusive"] .name {
+  font-size: var(--fs-body);
 }
 
 .link:hover .name,
@@ -118,17 +155,30 @@
 }
 
 .meta {
-  color: var(--c-text-secondary);
-  text-transform: none;
-  letter-spacing: 0.02em;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
+  font-size: var(--fs-annotation);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .float {
-    animation: none;
-  }
-  .link:hover .float,
-  .link:focus-visible .float {
-    translate: none;
-  }
+.action {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.add {
+  justify-self: start;
+  min-height: var(--touch-target);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.empty {
+  font-size: var(--fs-small);
+}
+
+.frame :global([data-hover-spin]) {
+  transition: opacity var(--dur-feedback) var(--ease-settle);
 }

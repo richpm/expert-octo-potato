@@ -1,0 +1,8 @@
+.page {
+  padding: calc(var(--header-height) + var(--space-5)) var(--gutter) var(--space-8);
+}
+
+.title {
+  font-size: var(--fs-h1);
+  margin-bottom: var(--space-3);
+}

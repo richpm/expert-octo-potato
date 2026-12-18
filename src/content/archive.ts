@@ -1,70 +1,69 @@
 /**
- * Archive — editorial entries (Rev 02 §18: portfolio and historical record,
- * not a shop). Design Studies, In Development and Experiments were removed
- * in Revision 02 (§19); their code is preserved in Git (prototype-v01).
+ * Archive — Revision 04 §09 (D-079). Past collections, one-of-one pieces,
+ * discontinued products and past campaigns; not a shop.
  *
- * Only founder-approved content may be presented as authentic DONKOR work
- * (Tech Brief §18). None has been supplied, so every entry is a labelled
- * placeholder that demonstrates the module type only: no titles, dates or
- * descriptions are invented. Division descriptions are the Creative Brief's.
+ * Chronology: only verified dates group an entry (year → month). Nothing
+ * is dated by guesswork: entries with `date: null` stay ungrouped.
+ * The brown textured jacket (IMG_9725) is discontinued and lives here.
+ * Labelled placeholders demonstrate density until more archive material is
+ * supplied; they carry no titles or dates.
  */
+import { brownJacket, srcSet } from "./campaign";
 
-export type EditorialMedia =
-  | "photograph"
-  | "video"
-  | "sketch"
-  | "material-study"
-  | "technical-annotation"
-  | "experimental-typography";
-
-export const mediaLabel: Record<EditorialMedia, string> = {
-  photograph: "Photograph",
-  video: "Video",
-  sketch: "Sketch",
-  "material-study": "Material study",
-  "technical-annotation": "Technical annotation",
-  "experimental-typography": "Experimental typography",
-};
-
-export type EditorialEntry = {
+export type ArchiveEntry = {
   id: string;
-  media: EditorialMedia;
-  /** What the slot is for (placeholder copy, never a project title). */
-  slot: string;
-  /** Approved title — null until supplied. */
-  title: string | null;
-  /** Approved project date — null until supplied. */
+  /** Verified "YYYY-MM" or "YYYY", else null (ungrouped). */
   date: string | null;
-  /** Approved description — null until supplied. */
-  description: string | null;
-  approved: boolean;
-  /** Layout: column span of 12 and aspect ratio. */
-  span: 4 | 5 | 6 | 7 | 8;
-  ratio: string;
-  /** Vertical offset step for the asymmetric grid. */
-  drop?: 0 | 1 | 2;
+  kind: "photo" | "placeholder";
+  src?: string;
+  srcSet?: string;
+  width?: number;
+  height?: number;
+  /** Accessible description (no visible captions under tiles). */
+  alt: string;
 };
 
-const ph = (id: string, media: EditorialMedia, slot: string, span: EditorialEntry["span"], ratio: string, drop: EditorialEntry["drop"] = 0): EditorialEntry => ({
-  id,
-  media,
-  slot,
-  title: null,
-  date: null,
-  description: null,
-  approved: false,
-  span,
-  ratio,
-  drop,
-});
+const brown = brownJacket.status === "supplied" ? brownJacket : null;
 
-/** Creative Brief §13 wording for the Archive's scope (internal reference, not displayed). */
-export const archiveScope = "Previous collections, one-of-one garments, discontinued products and past campaigns.";
-
-/** Only supplied or verified names and dates may replace these (Rev 02 §18). */
-export const archiveEntries: EditorialEntry[] = [
-  ph("arc-01", "photograph", "Previous collection", 8, "3 / 2"),
-  ph("arc-02", "photograph", "One-of-one garment", 4, "3 / 4", 2),
-  ph("arc-03", "photograph", "Discontinued product", 5, "4 / 5"),
-  ph("arc-04", "video", "Past campaign", 7, "16 / 9", 1),
+export const archiveEntries: ArchiveEntry[] = [
+  ...(brown
+    ? [
+        {
+          id: "brown-textured-jacket",
+          date: null,
+          kind: "photo" as const,
+          src: brown.src[0].url,
+          srcSet: srcSet(brown),
+          width: brown.width,
+          height: brown.height,
+          alt: `${brown.alt} (discontinued)`,
+        },
+      ]
+    : []),
+  ...Array.from({ length: 23 }, (_, i) => ({
+    id: `archive-placeholder-${String(i + 1).padStart(2, "0")}`,
+    date: null,
+    kind: "placeholder" as const,
+    alt: "Archive placeholder — awaiting material",
+  })),
 ];
+
+export type ArchiveGroup = { key: string; label: string; entries: ArchiveEntry[] };
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/** Chronological groups (newest first), then the ungrouped entries. */
+export function groupArchive(entries: ArchiveEntry[]): ArchiveGroup[] {
+  const dated = new Map<string, ArchiveEntry[]>();
+  const undated: ArchiveEntry[] = [];
+  for (const e of entries) {
+    if (e.date && /^\d{4}(-\d{2})?$/.test(e.date)) dated.set(e.date, [...(dated.get(e.date) ?? []), e]);
+    else undated.push(e);
+  }
+  const groups = [...dated.keys()].sort().reverse().map((k) => {
+    const [y, m] = k.split("-");
+    return { key: k, label: m ? `${MONTHS[Number(m) - 1]} ${y}` : y, entries: dated.get(k)! };
+  });
+  if (undated.length) groups.push({ key: "undated", label: "Undated", entries: undated });
+  return groups;
+}

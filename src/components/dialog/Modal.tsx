@@ -76,7 +76,7 @@ export function Modal({ open, onClose, title, children, variant = "centre", surf
           <h2 id={titleId} className={styles.title}>
             {title}
           </h2>
-          <button type="button" className={styles.close} onClick={onClose} data-cursor="close">
+          <button type="button" className={styles.close} onClick={onClose}>
             Close
           </button>
         </header>

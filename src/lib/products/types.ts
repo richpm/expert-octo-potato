@@ -123,35 +123,110 @@ export type ProductWorld = {
   sizes: { labels: string[]; source: DataSource } | null;
 };
 
-export type Category =
-  | "jacket"
-  | "trench-coat"
-  | "hoodie"
-  | "t-shirt"
-  | "trousers"
-  | "hat"
-  | "belt"
-  | "home";
+/* ==========================================================================
+   Revision 04 §06–§10 — one canonical record per product (D-075).
+   ========================================================================== */
+
+/** Selling departments under Shop. Archive and Information are not departments. */
+export type Division = "exclusive" | "ready-to-wear" | "supply";
+
+/** Exclusive editions. "limited" = finite quantity, never restocked. */
+export type Edition = "one-of-one" | "limited" | "standard";
+
+/** Ready-to-wear grouping. */
+export type RtwGroup = "collection" | "standalone";
+
+/** Style — filters are generated from the styles actually present. */
+export type Style = "outerwear" | "pants" | "tops" | "knitwear" | "shorts" | "accessories" | "home";
+
+export const styleLabel: Record<Style, string> = {
+  outerwear: "Outerwear",
+  pants: "Pants",
+  tops: "Tops",
+  knitwear: "Knitwear",
+  shorts: "Shorts",
+  accessories: "Accessories",
+  home: "Home",
+};
+
+/**
+ * The ONE authoritative status model (Rev 04 §10).
+ * - draft: never listed.
+ * - coming-soon: listed, not purchasable.
+ * - available / sold-out: fixed-price items. No backorders, waitlists or
+ *   restock notices exist.
+ * - auction-*: 1/1 only. Paid auctions become `archived`; auctions with no
+ *   bids become `ended-unsold` (blurred, never called "sold out").
+ * - archived: shown in Archive only.
+ */
+export type ProductStatus =
+  | "draft"
+  | "coming-soon"
+  | "available"
+  | "sold-out"
+  | "auction-open"
+  | "auction-closed"
+  | "awaiting-payment"
+  | "ended-unsold"
+  | "archived";
+
+/** Per-piece auction configuration (Rev 04 §08). Founder-set; pending until supplied. */
+export type AuctionConfig = {
+  /** True = deterministic prototype figures, labelled on screen. */
+  test: boolean;
+  currency: "USD";
+  openingBid: number;
+  increment: number;
+  /** Planned duration in minutes. */
+  durationMinutes: number;
+  /** Extended close: a bid within this window moves the close to bid + window. */
+  extensionMinutes: number;
+  /** Prototype scenario: minutes remaining when the page loads (test data only). */
+  scenario: {
+    minutesRemaining: number;
+    /** Highest accepted bid so far, or null for no bids. */
+    currentBid: number | null;
+    /** Outcome to show once closed. */
+    outcome: "open" | "ended-unsold" | "awaiting-payment";
+  };
+};
+
+export type Pending = null;
 
 export type Product = {
+  /** Canonical URL: /product/{slug}. */
   slug: string;
-  /** Exhibition index, 1-based. */
-  index: number;
-  /** "asset" = real approved asset (temporary presentation); "placeholder" = no product yet. */
-  kind: "asset" | "placeholder";
-  /** Display name. Placeholders use their category only — never an invented name. */
-  name: string;
-  category: Category;
-  categoryLabel: string;
-  measurements: Measurements;
+  /** Line-sheet descriptor, used until the official name is supplied. */
+  workingName: string;
+  /** Official product name — null until supplied by the founder. */
+  officialName: string | null;
+  sku: string | Pending;
+  division: Division;
+  edition: Edition;
+  /** Ready-to-wear only. */
+  group?: RtwGroup;
+  /** Shared collection id (e.g. leather jacket + trousers). */
+  collection?: string;
+  /** null = not stated on the line sheet (no filter generated). */
+  style: Style | null;
+  status: ProductStatus;
+  /** Edition size for limited pieces; null = to be confirmed. */
+  editionSize?: number | Pending;
   price: Price;
-  availability: Availability;
-  /** Catalogue / product-page media. */
+  /** Old prices are recorded for reference and NEVER displayed as current. */
+  historicalPrice?: { amount: number; currency: "USD"; note: string };
+  auction?: AuctionConfig;
+  sizes: { labels: string[]; source: DataSource } | Pending;
+  /** Supply/Home only: physical dimensions. */
+  dimensions?: string | Pending;
+  composition: string | Pending;
+  care: string | Pending;
+  shipping: string | Pending;
+  archiveDate: string | Pending;
+  /** Catalogue / hero media. */
   media: Media;
-  /** The Assembly figure. Permanent direction: miniature realistic human models. */
-  figure: Media & { note: string };
-  /** Product World configuration (Phase 03). */
+  /** Product environment and (RTW only) rotation. */
   world: ProductWorld;
-  /** Authentic enlarged garment texture for the Collection lineup (Rev 02 §14). Absent until supplied. */
-  texture?: string;
+  /** Internal line-sheet note (never displayed). */
+  note?: string;
 };

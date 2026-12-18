@@ -282,8 +282,6 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
         role="img"
         aria-label={`${alt} Showing approximately ${Math.round(shown.estDeg)}°.`}
         data-surface="media"
-        data-cursor="rotate"
-        data-cursor-label="Drag"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}

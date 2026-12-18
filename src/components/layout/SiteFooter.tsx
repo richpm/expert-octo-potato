@@ -1,25 +1,36 @@
 import Link from "next/link";
-import { indexEntries } from "@/content/navigation";
-import { PrototypeControls } from "./PrototypeControls";
+import { MotionControl } from "./MotionControl";
 import styles from "./SiteFooter.module.css";
 
-/** Conventional navigation alternative + prototype notice. No brand statement (Rev 02 §06). */
+/**
+ * Footer, greatly reduced (Rev 04 §04): contact, information, shipping,
+ * returns, privacy, copyright and the compact motion stop. No brand
+ * statement, no division list (navigation lives in the header).
+ */
+const links = [
+  { label: "Contact", href: "/information#contact" },
+  { label: "Information", href: "/information" },
+  { label: "Shipping", href: "/information#shipping" },
+  { label: "Returns", href: "/information#returns" },
+  { label: "Privacy", href: "/information#privacy" },
+];
+
 export function SiteFooter() {
   return (
     <footer id="site-footer" className={styles.footer} data-surface="black">
       <nav aria-label="Footer" className={styles.nav}>
         <ul role="list" className={styles.list}>
-          {indexEntries.map((d) => (
-            <li key={d.id}>
-              <Link href={d.href}>{d.label}</Link>
+          {links.map((l) => (
+            <li key={l.label}>
+              <Link href={l.href}>{l.label}</Link>
             </li>
           ))}
         </ul>
       </nav>
-      <PrototypeControls />
-      <p className={`${styles.notice} t-annotation`}>
-        Independent prototype — not for public release. No real transactions.
-      </p>
+      <div className={styles.end}>
+        <MotionControl className={styles.motion} />
+        <p className={styles.notice}>© {new Date().getFullYear()} DONKOR · Private preview</p>
+      </div>
     </footer>
   );
 }

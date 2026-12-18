@@ -1,13 +1,16 @@
-import { Campaign, CollectionDiscovery, HomewareIntro, Juxtaposition } from "@/components/home/HomeModules";
+import { CollectionLineup, Editorial, Entrance, HomeSupply } from "@/components/home/HomeModules";
+import styles from "@/components/home/HomeModules.module.css";
 
-/** Homepage — Revision 03 §04 order. Title: "DONKOR" (layout default). */
+/** Homepage — Revision 04 §05 order. Title: "DONKOR" (layout default). */
 export default function HomePage() {
   return (
-    <>
-      <Campaign />
-      <CollectionDiscovery />
-      <Juxtaposition />
-      <HomewareIntro />
-    </>
+    <div className={styles.home} data-surface="chalk">
+      {/* Background artwork — concept proof, not final (Rev 04 §03). */}
+      <div className={styles.artwork} aria-hidden="true" data-background-proof />
+      <Entrance />
+      <CollectionLineup />
+      <Editorial />
+      <HomeSupply />
+    </div>
   );
 }

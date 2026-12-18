@@ -31,3 +31,6 @@
   box-shadow: 0 0 0 1px var(--c-black);
   pointer-events: none;
 }
+
+/* Native pointer (Rev 04 §04 — custom cursor retired). */
+.frame { cursor: zoom-in; }

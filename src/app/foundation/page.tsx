@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { HorizontalSequence, SequenceItem } from "@/components/motion/HorizontalSequence";
 import Link from "next/link";
-import { Placeholder } from "@/components/placeholder/Placeholder";
 import { MotionDemo } from "./MotionDemo";
 import styles from "./foundation.module.css";
 
@@ -9,7 +7,7 @@ export const metadata: Metadata = { title: "Foundation review" };
 
 /**
  * Review surface (updated for Creative Revision 02) — palette, single
- * substitute type family, motion, cursor and the horizontal sequence
+ * type family, motion and the horizontal sequence
  * primitive; links to the chandelier proof of concept. Prototype-only route; it is
  * not part of the approved site architecture and will be removed before any
  * production migration.
@@ -24,22 +22,21 @@ const COLORS = [
 ];
 
 const WEIGHTS = [
-  { role: "Headline — bold, tight", cls: "t-display", sample: "Collection" },
-  { role: "Product name — confident", cls: "t-name", sample: "Charcoal-grey distressed jacket" },
-  { role: "Navigation & information — clean", cls: "t-functional", sample: "Size & Fit · Shipping & Returns · Add to Bag" },
-  { role: "Label", cls: "t-annotation", sample: "Temporary asset · Price to be confirmed" },
-];
+  { role: "Black — department & editorial headings", cls: "t-display", sample: "Ready-to-wear" },
+  { role: "Bold — navigation, product names, actions", cls: "t-name", sample: "Leather jacket · Add to bag" },
+  { role: "Medium — prices, date, time, location", cls: "t-price", sample: "Price to be confirmed · 18 Dec 2026 · Atlanta, Georgia" },
+  { role: "Regular — body", cls: "t-editorial", sample: "Shipping & Returns, Care and Size & Fit open below." },
+]
 
-const CURSOR_STATES = ["explore", "rotate", "inspect", "drag", "open", "close"] as const;
 
 export default function FoundationPage() {
   return (
     <div className={styles.page}>
       <header className={styles.intro}>
-        <p className="t-annotation">Prototype-only review route · Creative Revision 02</p>
+        <p className="t-annotation">Prototype-only review route · Revision 04</p>
         <h1 className={`${styles.title} t-display`}>Foundation review</h1>
         <p className={styles.lead}>
-          Palette, typography, motion and cursor behaviour for approval. Inter Tight substitutes for Neue Haas Grotesk
+          Palette, typography and motion. Inter Tight is the private-preview fallback for ABC Monument Grotesk
           (D-057) and is not final.
         </p>
         <p>
@@ -72,7 +69,7 @@ export default function FoundationPage() {
 
       {/* ---- Typography -------------------------------------------------- */}
       <section className={styles.section} aria-labelledby="type">
-        <h2 id="type" className={`${styles.h2} t-annotation`}>02 · Typography — one family, selected weights</h2>
+        <h2 id="type" className={`${styles.h2} t-annotation`}>02 · Typography — private-preview fallback (not ABC Monument Grotesk)</h2>
         <ul role="list" className={styles.fonts}>
           {WEIGHTS.map((f) => (
             <li key={f.role} className={styles.font}>
@@ -93,58 +90,7 @@ export default function FoundationPage() {
         </p>
       </section>
 
-      {/* ---- Cursor ------------------------------------------------------ */}
-      <section className={styles.section} aria-labelledby="cursor">
-        <h2 id="cursor" className={`${styles.h2} t-annotation`}>04 · Cursor — desktop only</h2>
-        <div className={styles.zones}>
-          <div className={styles.zone} data-surface="chalk">
-            <span className="t-annotation">Chalk · inverts</span>
-            <a href="#cursor">Interactive link</a>
-          </div>
-          <div className={styles.zone} data-surface="black" style={{ background: "var(--c-black)", color: "var(--c-chalk)" }}>
-            <span className="t-annotation">Black · inverts</span>
-            <a href="#cursor">Interactive link</a>
-          </div>
-          <div className={styles.zone} data-surface="glacier" style={{ background: "var(--c-glacier-blue)" }}>
-            <span className="t-annotation">Glacier · solid Black</span>
-            <a href="#cursor">Interactive link</a>
-          </div>
-          <div className={`${styles.zone} ${styles.zoneBlue}`} data-surface="blue">
-            <span>Blue · solid Chalk</span>
-            <a href="#cursor">Link</a>
-          </div>
-          <div className={styles.zone} data-surface="media" data-cursor="rotate">
-            <Placeholder subject="Product media" reason="Outline cursor · never inverts imagery" ratio="auto" surface="media" className={styles.zoneMedia} />
-          </div>
-          <label className={`${styles.zone} ${styles.zoneInput}`}>
-            <span className="t-annotation">Text input · native cursor</span>
-            <input type="text" placeholder="Type here" className={styles.input} />
-          </label>
-        </div>
-        <ul role="list" className={styles.states}>
-          {CURSOR_STATES.map((s) => (
-            <li key={s} className={styles.state} data-cursor={s}>
-              <span className="t-annotation">data-cursor=&quot;{s}&quot;</span>
-            </li>
-          ))}
-        </ul>
-      </section>
 
-      {/* ---- Horizontal sequence ---------------------------------------- */}
-      <section aria-labelledby="sequence" className={styles.sectionFlush}>
-        <h2 id="sequence" className={`${styles.h2} ${styles.sectionPad} t-annotation`}>
-          05 · Selective horizontal movement — primitive (placeholders)
-        </h2>
-        <HorizontalSequence label="Horizontal sequence demonstration">
-          {Array.from({ length: 6 }, (_, i) => (
-            <SequenceItem key={i} className={styles.seqItem}>
-              <a href="#sequence" className={styles.seqLink}>
-                <Placeholder subject={`Sequence item ${String(i + 1).padStart(2, "0")}`} reason="Demonstration only" ratio="3 / 4" tone={i % 2 ? "glacier" : "chalk"} />
-              </a>
-            </SequenceItem>
-          ))}
-        </HorizontalSequence>
-      </section>
 
       <section className={styles.section} aria-label="End of review">
         <p className={styles.note}>End of foundation review.</p>

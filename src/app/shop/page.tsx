@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
-import { products } from "@/content/products";
-import { Catalogue } from "@/components/catalogue/Catalogue";
-import styles from "./shop.module.css";
+import { getShopView } from "@/content/shopViews";
+import { ShopPage } from "@/components/catalogue/ShopPage";
 
 export const metadata: Metadata = { title: "Shop" };
 
-/** Shop — uniform floating presentation (Revision 03 §05). */
-export default function ShopPage() {
-  return (
-    <div className={styles.page}>
-      <header className={styles.head}>
-        <h1 className={`${styles.title} t-display`}>Shop</h1>
-      </header>
-
-      <section aria-label="Catalogue" className={styles.catalogue}>
-        <Catalogue products={products} />
-      </section>
-    </div>
-  );
+/** Shop › All — the unified catalogue (Rev 04 §06). */
+export default function Shop() {
+  return <ShopPage view={getShopView([])!} />;
 }

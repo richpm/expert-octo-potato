@@ -20,7 +20,11 @@ import styles from "./PurchasePanel.module.css";
 export type PurchaseSummary = {
   slug: string;
   name: string;
+  /** True when the product cannot be bought in this preview. */
   placeholder: boolean;
+  /** Plain reason shown when not purchasable (e.g. "Coming soon"). */
+  unavailableReason?: string;
+  /** Official name not yet supplied — the line-sheet working name is shown. */
   temporaryName: boolean;
   price: string;
   /** Confirmed unit price in market currency, or null (to be confirmed). */
@@ -69,8 +73,7 @@ export function PurchasePanel({ product, onAdd }: Props) {
           <div className={styles.ident}>
             <p className={styles.name}>
               {product.name}
-              {product.temporaryName && <span className="t-annotation"> · temporary name</span>}
-              {product.placeholder && <span className="t-annotation"> · placeholder</span>}
+              {product.temporaryName && <span className="t-annotation"> · working name</span>}
             </p>
             <p className={styles.price}>{product.price}</p>
           </div>
@@ -131,7 +134,7 @@ export function PurchasePanel({ product, onAdd }: Props) {
           </button>
           {!purchasable && (
             <p id={`${id}-why`} className="t-annotation">
-              {product.placeholder ? "Placeholder product — not available to purchase" : "Not yet available to purchase"}
+              {product.unavailableReason ?? "Not yet available to purchase"}
             </p>
           )}
           <p className={styles.message} role="status" aria-live="polite">

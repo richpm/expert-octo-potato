@@ -4,12 +4,20 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   // Prototype only — never indexed. See CLAUDE.md "Production Protection".
-  // Revision 02 (D-058): Objects → Home; Design Studies removed (code kept in Git).
+  // Revision 04 §06 (D-074): every selling department lives under /shop.
+  // Former division routes redirect so earlier preview links keep working.
   async redirects() {
+    const supplyHome = "/shop/supply/home";
     return [
-      // Rev 03 §09: Home → Homeware.
-      { source: "/objects", destination: "/homeware", permanent: false },
-      { source: "/home", destination: "/homeware", permanent: false },
+      { source: "/shop/supply", destination: supplyHome, permanent: false },
+      { source: "/supply", destination: supplyHome, permanent: false },
+      { source: "/homeware", destination: supplyHome, permanent: false },
+      { source: "/home", destination: supplyHome, permanent: false },
+      { source: "/objects", destination: supplyHome, permanent: false },
+      { source: "/ready-to-wear", destination: "/shop/ready-to-wear", permanent: false },
+      { source: "/collection", destination: "/shop/ready-to-wear/collections", permanent: false },
+      // One canonical record and URL per product (Rev 04 §07).
+      { source: "/product/jacket-001", destination: "/product/leather-jacket", permanent: false },
       { source: "/design-studies", destination: "/archive", permanent: false },
       { source: "/design-studies/:path*", destination: "/archive", permanent: false },
     ];

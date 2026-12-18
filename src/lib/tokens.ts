@@ -1,6 +1,6 @@
 /**
  * JS mirror of src/styles/tokens.css for values needed in scripts
- * (GSAP timelines, Lenis, cursor physics). Keep both files in sync.
+ * (GSAP timelines, Lenis). Keep both files in sync.
  */
 
 /** Revision 02 palette (D-056). */
@@ -41,7 +41,3 @@ export const scroll = {
   wheelMultiplier: 0.9,
 } as const;
 
-/** Cursor follow factor per frame (0–1). Lower = heavier. */
-export const cursor = {
-  follow: 0.22,
-} as const;

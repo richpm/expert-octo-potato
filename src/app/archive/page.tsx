@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { EditorialPage } from "@/components/editorial/EditorialPage";
-import { EditorialGrid } from "@/components/editorial/EditorialGrid";
-import { archiveEntries } from "@/content/archive";
+import { archiveEntries, groupArchive } from "@/content/archive";
+import { ArchiveZoom } from "@/components/archive/ArchiveZoom";
+import styles from "./archive.module.css";
 
 export const metadata: Metadata = { title: "Archive" };
 
-/** Archive — portfolio and historical record, not a shop (Rev 02 §18). */
+/** Archive — historical record, not a Shop department (Rev 04 §09). */
 export default function ArchivePage() {
   return (
-    <EditorialPage title="Archive">
-      <EditorialGrid entries={archiveEntries} label="Archive entries" />
-    </EditorialPage>
+    <div className={styles.page} data-surface="chalk">
+      <h1 className={`${styles.title} t-display`}>Archive</h1>
+      <ArchiveZoom groups={groupArchive(archiveEntries)} />
+    </div>
   );
 }

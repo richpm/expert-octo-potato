@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Homepage campaign film (Revision 03 §03): widescreen, original 16:9,
+ * Homepage campaign film (Rev 04 §05): inset, original 16:9, poster first,
  * muted, autoplaying, looping; no audio track, no added zoom, filter or
  * camera movement.
  *

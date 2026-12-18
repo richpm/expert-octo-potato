@@ -1,0 +1,94 @@
+.panel {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--fs-small);
+}
+
+.test {
+  padding: var(--space-2) var(--space-3);
+  border: var(--rule-width) solid var(--c-black);
+  font-weight: var(--fw-medium);
+}
+
+.summary dl {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.summary dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.summary dt {
+  font-weight: var(--fw-regular);
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.toggle,
+.submit {
+  min-height: var(--touch-target);
+  padding-inline: var(--space-4);
+  background: var(--c-black);
+  color: var(--c-chalk);
+  font-weight: var(--fw-bold);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.form[hidden] {
+  display: none;
+}
+
+.check {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+  min-height: var(--touch-target);
+}
+
+.amount {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.amount input {
+  min-height: var(--touch-target);
+  padding-inline: var(--space-3);
+  border: var(--rule-width) solid var(--c-black);
+  background: transparent;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.sim {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+}
+
+.sim p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.sim button {
+  min-height: var(--touch-target);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.live:empty {
+  display: none;
+}
