@@ -121,11 +121,19 @@
   padding: 0;
 }
 
+/* SHOP NEW row (D-090): sizes come from the composition, not the garment.
+   Each item's width is proportional to its own ratio (--r), so every image
+   shares one height, keeps its whole frame (no crop) and sits one gap from
+   the next — no overlap, no staggered offsets. */
 .photoRow {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr) minmax(0, 3fr);
+  display: flex;
   gap: clamp(0.75rem, 1.5vw, 1.5rem);
-  align-items: end;
+  align-items: flex-start;
+}
+
+.photoRow > li {
+  flex: var(--r, 1) 1 0;
+  min-width: 0;
 }
 
 .photoLink {
@@ -137,12 +145,6 @@
   display: block;
   width: 100%;
   height: auto;
-}
-
-.photoTall img {
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: 50% 25%;
 }
 
 .productRow {
@@ -172,9 +174,16 @@
   .row > li {
     scroll-snap-align: start;
   }
+  /* One shared height; each width follows its ratio, so nothing is
+     cropped and the next item stays visibly previewed. */
   .photoRow {
-    grid-auto-columns: 78%;
-    align-items: stretch;
+    --row-h: min(56svh, 80vw);
+    grid-auto-columns: auto;
+    align-items: start;
+  }
+  .photoRow > li {
+    width: calc(var(--row-h) * var(--r, 1));
+    height: var(--row-h);
   }
   .photoRow .photoLink,
   .photoRow .photoLink > * {
@@ -182,7 +191,7 @@
   }
   .photoRow .photoLink img {
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
   }
   .productRow {
     grid-auto-columns: 44%; /* two equal squares + the next one previewed */

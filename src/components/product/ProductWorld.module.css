@@ -70,24 +70,20 @@
   gap: var(--space-6) var(--space-5);
 }
 
+/* D-090: an even two-column composition — one gap, aligned tops, no
+   staggered offsets or overlap. Sizes follow the layout, not garment
+   measurements; photographs keep their whole frame. A final odd item is
+   centred in the same column width. */
 @media (min-width: 768px) {
   .spreadGrid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
 
-  .spreadItem {
-    grid-column: span var(--span);
-    margin-top: calc(var(--drop) * var(--space-7));
-  }
-
-  /* Alternate the dropped items to the right edge for an asymmetric rhythm. */
-  .spreadItem:nth-child(4) {
-    grid-column: 7 / span var(--span);
-  }
-
-  .spreadItem:nth-child(5) {
-    grid-column: 3 / span var(--span);
+  .spreadItem:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc((100% - var(--space-5)) / 2);
   }
 }
 

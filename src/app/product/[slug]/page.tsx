@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -219,7 +218,7 @@ function ReadyToWear({ p }: { p: Product }) {
         <section id="spread" className={`${styles.section} ${styles.spread}`} aria-label="Photography" data-surface="chalk">
           <ul role="list" className={styles.spreadGrid}>
             {spreadSlots.map((slot) => (
-              <li key={slot.id} className={styles.spreadItem} style={{ "--span": slot.span, "--drop": slot.drop ?? 0 } as CSSProperties} data-spread-slot={slot.id}>
+              <li key={slot.id} className={styles.spreadItem} data-spread-slot={slot.id}>
                 <Reveal>
                   {slot.closeUp && closeUpSrc ? (
                     <CloseUp
@@ -230,7 +229,7 @@ function ReadyToWear({ p }: { p: Product }) {
                       placeholderSubject={slot.subject}
                     />
                   ) : media?.slots[slot.id] ? (
-                    <EditorialPhoto image={media.slots[slot.id]!} sizes={`(max-width: 1023px) 100vw, ${Math.round((slot.span / 12) * 70)}vw`} drift={0} reveal={false} />
+                    <EditorialPhoto image={media.slots[slot.id]!} sizes="(max-width: 767px) 100vw, 45vw" drift={0} reveal={false} />
                   ) : (
                     <Placeholder subject={slot.subject} reason="Awaiting photography" ratio={slot.ratio} surface="media" />
                   )}

@@ -45,8 +45,8 @@ export type VideoMedia = {
   height: number;
   /**
    * Fraction of the frame height the garment occupies in the poster frame.
-   * Used to map the garment (not the frame) to the physical display scale.
-   * Measured, not estimated — see docs/asset-manifest.md.
+   * Measured, not estimated — see docs/asset-manifest.md. Descriptive only:
+   * display size never follows physical garment scale (D-090).
    */
   subjectHeightFraction: number;
   /** Measured background tone at the frame edges (product environment). */

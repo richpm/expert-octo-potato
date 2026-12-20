@@ -52,7 +52,7 @@ export function SizeGuide({ open, onClose, product }: { open: boolean; onClose: 
         )}
         <p className="t-annotation">
           Displayed dimensions: {product.dimensions}
-          {product.dimensionsDemonstration ? " — demonstration values used for the proportional catalogue" : ""}
+          {product.dimensionsDemonstration ? " — demonstration values" : ""}
         </p>
         <p className="t-annotation">Measurement points shown are a standard outerwear template, pending confirmation.</p>
       </div>

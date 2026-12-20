@@ -6,9 +6,12 @@
  *   compact footer.
  * Mobile "Editorial Flow": taller film composition centred on the garment;
  * rows swipe horizontally with the next item visibly previewed.
+ * Image sizes follow the composition (D-090): one shared height per row,
+ * whole frames, consistent gaps, no overlap.
  * No statements or slogans. No rotating garments on the homepage. The
  * chandelier is deferred (proof of concept kept at /prototype/chandelier).
  */
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { LEATHER_COLLECTION, displayName, listed, priceLabel, statusLabel } from "@/content/products";
 import { leatherCloseUp, leatherProfile, srcSet } from "@/content/campaign";
@@ -30,6 +33,12 @@ export function Entrance() {
 }
 
 /* 2 · SHOP NEW + authentic photography ------------------------------------- */
+/** Composition ratio of a row item (width / height): every image keeps its
+ *  own whole frame, and the row gives each item a width proportional to its
+ *  ratio so all items share one height (D-090: composition-led sizing, not
+ *  garment measurements; no crop, no overlap, one gap). */
+const ratio = (r: number) => ({ "--r": r }) as CSSProperties;
+
 export function ShopNew() {
   const jacket = listed.find((p) => p.slug === "leather-jacket");
   const profile = leatherProfile.status === "supplied" ? leatherProfile : null;
@@ -42,13 +51,13 @@ export function ShopNew() {
       </h2>
       <ul role="list" className={`${styles.row} ${styles.photoRow}`} aria-label="Leather jacket" data-editorial data-swipe-row>
         {profile ? (
-          <li className={styles.photoTall}>
+          <li style={ratio(profile.width / profile.height)}>
             <Link href="/product/leather-jacket" className={styles.photoLink}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={profile.src[0].url}
                 srcSet={srcSet(profile)}
-                sizes="(max-width: 767px) 78vw, 30vw"
+                sizes="(max-width: 767px) 52vw, 25vw"
                 alt={profile.alt}
                 width={profile.width}
                 height={profile.height}
@@ -59,13 +68,13 @@ export function ShopNew() {
           </li>
         ) : null}
         {jacket ? (
-          <li className={styles.photoSquare}>
+          <li style={ratio(1)}>
             <Link href="/product/leather-jacket" className={styles.photoLink}>
-              <ProductStill product={jacket} sizes="(max-width: 767px) 78vw, 34vw" />
+              <ProductStill product={jacket} sizes="(max-width: 767px) 80vw, 38vw" />
             </Link>
           </li>
         ) : null}
-        <li className={styles.photoDetail}>
+        <li style={ratio(1)}>
           <Link href="/product/leather-jacket" className={styles.photoLink}>
             {/* Authentic crop of the side profile (asset manifest). */}
             {/* eslint-disable-next-line @next/next/no-img-element */}

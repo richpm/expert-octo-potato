@@ -136,6 +136,7 @@ The customer is free to explore.
 - Motion: one clock — GSAP ticker drives Lenis (`src/lib/motion/MotionProvider.tsx`). Lenis is off for reduced motion and on `/checkout`. Scrollable panels need `data-lenis-prevent`.
 - Cursor: the custom cursor is retired (Rev 04 §04) — native pointer only. `data-surface` = `chalk | black | blue | media | media-dark` (descriptive; header tone sampling retired in Rev 05).
 - Background: paper grain on Chalk grounds only; the homepage background artwork is a CONCEPT PROOF (Chalk strokes on black, `public/media/texture/background-proof-chalk.svg`, D-084) — never over photographs or film, never on Shop.
+- Image sizing (D-090): composition-led, never physical garment scale — consistent gaps, no overlap, balanced proportions, whole garment visible (no unnecessary crop). Physical-scale / proportional-catalogue direction is withdrawn.
 - Product imagery (D-087): uniform Chalk squares (`ProductStill`); `product.stills` = isolated still + authentic on-model alternate (hover / swipe, available RTW only). Sold out blurs and sharpens on hover; closed auctions stay blurred.
 - Placeholders: always use `<Placeholder subject reason />` — never unlabelled grey boxes.
 - Originals live read-only in `assets/**/originals/`; served copies/derivatives in `public/media/`. Record every file in `docs/asset-manifest.md`.
