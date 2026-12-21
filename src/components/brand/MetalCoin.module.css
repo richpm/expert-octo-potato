@@ -42,25 +42,40 @@
 
 /* Satin industrial-silver faces with a slow travelling sheen. */
 .face {
-  background:
-    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.55) 45%, transparent 60%) 0 0 / 300% 100% no-repeat,
-    linear-gradient(160deg, #e9e9e6 0%, #c4c5c3 28%, #b5b5b5 46%, #8f9196 68%, #cfd0ce 100%);
-  animation: sheen 9s linear infinite;
+  overflow: hidden;
+  background: linear-gradient(160deg, #e9e9e6 0%, #c4c5c3 28%, #b5b5b5 46%, #8f9196 68%, #cfd0ce 100%);
 }
 
-:global(html[data-ambient="paused"]) .face {
+/* Same highlight as Rev 05 (115°, 300% wide, 120% → −120% travel), moved by
+   transform so it runs on the compositor (Rev 06 §11). For a 3W-wide layer
+   the old background positions ±120% equal translateX(∓80%). */
+.sheen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300%;
+  height: 100%;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.55) 45%, transparent 60%);
+  animation: sheen 9s linear infinite;
+  will-change: transform;
+}
+
+:global(html[data-ambient="paused"]) .sheen {
   animation-play-state: paused;
 }
 
 @keyframes sheen {
-  from { background-position: 120% 0, 0 0; }
-  to { background-position: -120% 0, 0 0; }
+  from { transform: translateX(-80%); }
+  to { transform: translateX(80%); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .spin,
-  .face {
+  .sheen {
     animation: none;
+  }
+  .sheen {
+    transform: translateX(-80%);
   }
 }
 

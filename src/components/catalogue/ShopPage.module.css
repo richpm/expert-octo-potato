@@ -35,3 +35,20 @@
   text-transform: uppercase;
   letter-spacing: -0.02em;
 }
+
+/* 1/1 exhibition (Rev 06 §06): full-bleed row above the presentations. */
+.exhibition {
+  margin-inline: calc(-1 * var(--gutter));
+  margin-bottom: var(--space-7);
+}
+
+.exhibitName {
+  font-size: var(--fs-nav);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.exhibitMeta {
+  font-size: var(--fs-annotation);
+  color: var(--c-industrial-silver);
+}

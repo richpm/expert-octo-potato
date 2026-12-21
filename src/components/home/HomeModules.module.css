@@ -21,68 +21,14 @@
   pointer-events: none;
 }
 
-/* ---- 1 · Campaign film: unframed, edge to edge --------------------------- */
-.entrance {
-  padding-top: var(--header-height);
-}
-
-.film {
-  position: relative;
-  width: 100%;
-}
-
-.filmVideo {
-  display: block;
-  width: 100%;
-  max-width: none;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  max-height: calc(100svh - var(--header-height));
-  object-fit: cover;
-  object-position: 50% 35%;
-  background: var(--c-black);
-}
-
-/* Mobile Editorial Flow: taller composition, centred on the garment (the
-   subject stands at the frame's centre — face and jacket stay in view). */
-@media (max-width: 767px) {
-  .filmVideo {
-    aspect-ratio: 4 / 5;
-    max-height: calc(100svh - var(--header-height) - 5rem);
-    object-position: 50% 40%;
-  }
-}
-
-/* Keyboard-only motion control: never visible in the composition. */
-.filmToggle {
-  position: absolute;
-  left: var(--space-3);
-  bottom: var(--space-3);
-  min-height: var(--touch-target);
-  padding-inline: var(--space-3);
-  background: var(--c-black);
-  color: var(--c-chalk);
-  border: var(--rule-width) solid var(--c-chalk);
-  font-size: var(--fs-nav);
-}
-
-.filmToggle:not(:focus-visible) {
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  min-height: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-}
-
-.filmToggle:focus-visible {
-  outline-color: var(--c-chalk);
-}
-
 /* ---- 2 · SHOP NEW --------------------------------------------------------- */
 .shopNew {
-  padding: var(--space-4) var(--gutter) var(--space-6);
+  padding: var(--space-7) var(--gutter) var(--space-6);
+}
+
+/* Slide Swipe sits on the black ground (D-090 row: one height, whole frames). */
+.swipe {
+  color: var(--c-chalk);
 }
 
 /* Compact heavyweight: substantial, tightly set — not oversized. */
@@ -91,7 +37,7 @@
   line-height: 0.9;
   letter-spacing: -0.04em;
   text-transform: uppercase;
-  margin-bottom: var(--space-4);
+  margin: 0;
 }
 
 .shopNewLink {
@@ -121,32 +67,6 @@
   padding: 0;
 }
 
-/* SHOP NEW row (D-090): sizes come from the composition, not the garment.
-   Each item's width is proportional to its own ratio (--r), so every image
-   shares one height, keeps its whole frame (no crop) and sits one gap from
-   the next — no overlap, no staggered offsets. */
-.photoRow {
-  display: flex;
-  gap: clamp(0.75rem, 1.5vw, 1.5rem);
-  align-items: flex-start;
-}
-
-.photoRow > li {
-  flex: var(--r, 1) 1 0;
-  min-width: 0;
-}
-
-.photoLink {
-  display: block;
-  text-decoration: none;
-}
-
-.photoLink img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
 .productRow {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -173,25 +93,6 @@
   }
   .row > li {
     scroll-snap-align: start;
-  }
-  /* One shared height; each width follows its ratio, so nothing is
-     cropped and the next item stays visibly previewed. */
-  .photoRow {
-    --row-h: min(56svh, 80vw);
-    grid-auto-columns: auto;
-    align-items: start;
-  }
-  .photoRow > li {
-    width: calc(var(--row-h) * var(--r, 1));
-    height: var(--row-h);
-  }
-  .photoRow .photoLink,
-  .photoRow .photoLink > * {
-    height: 100%;
-  }
-  .photoRow .photoLink img {
-    height: 100%;
-    object-fit: contain;
   }
   .productRow {
     grid-auto-columns: 44%; /* two equal squares + the next one previewed */
@@ -265,4 +166,69 @@
   text-decoration-color: var(--c-donkor-blue);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
+}
+
+/* ---- SHOP NEW cards (Rev 06 §07): even grid, one gap, whole squares ------ */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-6) clamp(1rem, 2.5vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 767px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-5) var(--space-3);
+  }
+}
+
+/* Clearly interactive: the square lifts and the name underlines on hover /
+   focus; the whole card is one link to the product page. */
+.card {
+  display: grid;
+  gap: var(--space-3);
+  color: inherit;
+  text-decoration: none;
+}
+
+.card > :first-child {
+  transition:
+    translate var(--dur-feedback) var(--ease-weighted),
+    outline-color var(--dur-feedback) var(--ease-weighted);
+  outline: 2px solid transparent;
+  outline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .card:hover > :first-child {
+    translate: 0 -4px;
+    outline-color: var(--c-donkor-blue);
+  }
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--c-donkor-blue);
+  outline-offset: 4px;
+}
+
+.cardText {
+  display: grid;
+  gap: 2px;
+}
+
+.card:hover .lookName,
+.card:focus-visible .lookName {
+  text-decoration: underline;
+  text-decoration-color: var(--c-donkor-blue);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card > :first-child {
+    transition: none;
+  }
 }

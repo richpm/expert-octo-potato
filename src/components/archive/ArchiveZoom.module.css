@@ -1,26 +1,28 @@
 .archive {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .controls {
-  position: sticky;
-  top: calc(var(--header-height) + var(--space-2));
-  z-index: var(--z-raised);
   justify-self: end;
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding: 0 var(--space-2);
-  background: var(--c-chalk);
 }
 
 .controls button {
-  width: var(--touch-target);
+  min-width: var(--touch-target);
   height: var(--touch-target);
   font-size: 1.25rem;
   font-weight: var(--fw-bold);
   line-height: 1;
+}
+
+.controls .overview {
+  padding-inline: var(--space-3);
+  font-size: var(--fs-nav);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 .controls button:disabled {
@@ -31,12 +33,79 @@
   font-size: var(--fs-nav);
   font-weight: var(--fw-medium);
   font-variant-numeric: tabular-nums;
-  min-width: 6em;
+  min-width: 4.5em;
+  text-align: right;
 }
 
-/* Pinch is read only here; vertical/horizontal panning stays native. */
-.grid {
-  touch-action: pan-x pan-y;
+.help {
+  justify-self: end;
+  font-size: var(--fs-annotation);
+  color: var(--c-text-secondary);
+}
+
+.touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .fine {
+    display: none;
+  }
+  .touch {
+    display: inline;
+  }
+}
+
+/* The canvas: a framed window onto the Archive map (Rev 06 §08). Shorter
+   than the screen, so the page can always be scrolled around it. */
+.viewport {
+  position: relative;
+  height: min(76svh, calc(100svh - var(--header-height) - 9rem));
+  min-height: 18rem;
+  overflow: hidden;
+  background: var(--c-chalk);
+  outline-offset: 3px;
+  touch-action: pan-y; /* overview: one finger scrolls the page; pinch is read here */
+  cursor: zoom-in;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.viewport[data-zoomed] {
+  touch-action: none; /* zoomed: one finger moves the map */
+  cursor: grab;
+}
+
+.viewport[data-zoomed]:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 767px) {
+  .viewport {
+    height: min(64svh, calc(100svh - var(--header-height) - 10rem));
+  }
+}
+
+/* The map is laid out at the canvas width; the camera transforms it. */
+.map {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  transform-origin: 0 0;
+  --cols: 8;
+}
+
+@media (max-width: 1023px) {
+  .map {
+    --cols: 6;
+  }
+}
+
+@media (max-width: 599px) {
+  .map {
+    --cols: 4;
+  }
 }
 
 .group + .group {
@@ -71,6 +140,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover; /* responsive crop in the grid only; original untouched */
+  pointer-events: none;
 }
 
 .placeholder {

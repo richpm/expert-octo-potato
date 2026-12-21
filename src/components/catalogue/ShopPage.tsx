@@ -2,6 +2,9 @@ import Link from "next/link";
 import type { ShopView } from "@/content/shopViews";
 import { shopDepartments } from "@/content/navigation";
 import { Catalogue } from "./Catalogue";
+import { SlideSwipe, type SlideItem } from "@/components/swipe/SlideSwipe";
+import { ProductStill } from "@/components/product/ProductStill";
+import { displayName, statusLabel } from "@/content/products";
 import styles from "./ShopPage.module.css";
 
 /**
@@ -23,7 +26,31 @@ export function ShopPage({ view }: { view: ShopView }) {
         ) : null}
         <h1 className={`${styles.title} t-display`}>{view.title}</h1>
       </header>
+      {view.path.join("/") === "exclusive/one-of-one" ? <OneOfOneExhibition view={view} /> : null}
       <Catalogue products={view.items} layout={view.layout} featured={view.featured} label={view.title} />
     </div>
   );
+}
+
+/**
+ * 1/1 exhibition (Revision 06 §06): every One-of-One piece in one horizontal
+ * row (the shared SlideSwipe, `exhibition` variant), each linking to its
+ * product; the existing individual presentations follow beneath.
+ * Square Chalk frames (D-087) — placeholders stay labelled.
+ */
+function OneOfOneExhibition({ view }: { view: ShopView }) {
+  const items: SlideItem[] = view.items.map((p) => ({
+    key: p.slug,
+    ratio: 1,
+    href: `/product/${p.slug}`,
+    label: `${displayName(p)}${statusLabel(p) ? ` — ${statusLabel(p)}` : ""}`,
+    media: <ProductStill product={p} sizes="(max-width: 899px) 72vw, 34vw" />,
+    caption: (
+      <>
+        <span className={`${styles.exhibitName} t-name`}>{displayName(p)}</span>
+        <span className={`${styles.exhibitMeta} t-price`}>{statusLabel(p) ?? "1/1"}</span>
+      </>
+    ),
+  }));
+  return <SlideSwipe items={items} variant="exhibition" ariaLabel="1/1 exhibition" className={styles.exhibition} />;
 }

@@ -34,7 +34,12 @@ export function MetalCoin({ className }: { className?: string }) {
               className={`${styles.layer} ${face ? styles.face : styles.edge}`}
               style={{ "--z": i - half, "--src": `url("${SRC}")` } as CSSProperties}
               data-face={face ?? undefined}
-            />
+            >
+              {/* Sheen as its own transformed layer (Rev 06 §11): the same
+                  travelling highlight, animated on the compositor instead of
+                  repainting background-position every frame. */}
+              {face ? <span className={styles.sheen} /> : null}
+            </span>
           );
         })}
       </span>

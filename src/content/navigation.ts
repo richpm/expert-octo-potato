@@ -7,6 +7,12 @@
  * and Information are independent and are NOT Shop departments.
  * Department structure follows §06 exactly; Supply is Home Supply only
  * (manufacturing is email-only and has no page).
+ *
+ * Revision 06 §09: Accessories is listed beneath Ready-to-wear (a sub-view of
+ * the same catalogue; the Accessories style filter is kept). Home Supply is
+ * withheld from the launch navigation — its route (/shop/supply/home),
+ * records and assets are preserved; `supplyDepartment` keeps the entry for
+ * future use.
  */
 
 export type NavLink = { id: string; label: string; href: string };
@@ -29,15 +35,18 @@ export const shopDepartments: ShopDepartment[] = [
     href: "/shop/ready-to-wear",
     children: [
       { id: "collections", label: "Collections", href: "/shop/ready-to-wear/collections" },
+      { id: "accessories", label: "Accessories", href: "/shop/ready-to-wear/accessories" },
     ],
   },
-  {
-    id: "supply",
-    label: "Supply",
-    href: "/shop/supply/home",
-    children: [{ id: "home-supply", label: "Home Supply", href: "/shop/supply/home" }],
-  },
 ];
+
+/** Withheld from the launch navigation (Rev 06 §09) — preserved, not shown. */
+export const supplyDepartment: ShopDepartment = {
+  id: "supply",
+  label: "Supply",
+  href: "/shop/supply/home",
+  children: [{ id: "home-supply", label: "Home Supply", href: "/shop/supply/home" }],
+};
 
 /** Independent primary entries beside Shop. */
 export const primaryLinks: NavLink[] = [

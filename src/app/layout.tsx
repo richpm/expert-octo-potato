@@ -24,7 +24,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-US" className={fontVariables}>
+    <html lang="en-US" className={fontVariables} suppressHydrationWarning>
+      <head>
+        {/* Marks JS before first paint so scroll sequences start in their initial state. */}
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.dataset.js=''" }} />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content

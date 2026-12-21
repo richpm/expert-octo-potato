@@ -21,7 +21,9 @@ const rtw = listed.filter((p) => p.division === "ready-to-wear");
 const exclusive = listed.filter((p) => p.division === "exclusive");
 
 export const shopViews: ShopView[] = [
-  { path: [], title: "Shop", layout: "all", items: listed },
+  // Shop All (Rev 06 §09): Home Supply is withheld from the public view; its
+  // own route below is preserved.
+  { path: [], title: "Shop", layout: "all", items: listed.filter((p) => p.division !== "supply") },
   { path: ["exclusive"], title: "Exclusive", layout: "exclusive", items: exclusive },
   { path: ["exclusive", "one-of-one"], title: "1/1", department: "Exclusive", layout: "exclusive", items: exclusive.filter((p) => p.edition === "one-of-one") },
   { path: ["exclusive", "limited"], title: "Limited", department: "Exclusive", layout: "exclusive", items: exclusive.filter((p) => p.edition === "limited") },
@@ -39,6 +41,14 @@ export const shopViews: ShopView[] = [
     layout: "rtw",
     items: rtw.filter((p) => p.group === "collection"),
     featured: rtw.filter((p) => p.collection === LEATHER_COLLECTION).map((p) => p.slug),
+  },
+  // Rev 06 §09: Accessories beneath Ready-to-wear (the style filter stays).
+  {
+    path: ["ready-to-wear", "accessories"],
+    title: "Accessories",
+    department: "Ready-to-wear",
+    layout: "rtw",
+    items: rtw.filter((p) => p.style === "accessories"),
   },
   { path: ["supply", "home"], title: "Home Supply", department: "Supply", layout: "supply", items: listed.filter((p) => p.division === "supply") },
 ];

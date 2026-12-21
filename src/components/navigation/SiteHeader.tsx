@@ -10,10 +10,10 @@
  *   control inside it has keyboard focus or the Shop menu is open).
  * - The logo is INDEPENDENT of the bar: a 3D metal coin that stays visible.
  * - Homepage only: a very thin, centred Burgundy strip above the bar with
- *   the studio's date, live time and "Atlanta, GA" (America/New_York,
+ *   the studio's date and live time (America/New_York,
  *   provisional). It moves with the bar.
  * - Shop opens a compact dropdown (All · Exclusive [1/1, Limited] ·
- *   Ready-to-wear [Collections] · Supply [Home Supply]) on hover, click,
+ *   Ready-to-wear [Collections, Accessories]) on hover, click,
  *   tap and keyboard; it closes when a department is chosen, on Escape,
  *   click outside, focus leaving and pointer leaving. Narrow screens: the
  *   toggle reads "Menu" and Archive / Information join the panel.

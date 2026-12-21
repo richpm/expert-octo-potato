@@ -124,7 +124,8 @@ async function open(path, opts = desktop) {
     };
   });
   pass("Shop dropdown opens on hover", dd.visible);
-  pass("dropdown lists every selling department", dd.items.join(",").toUpperCase() === "ALL,EXCLUSIVE,1/1,LIMITED,READY-TO-WEAR,COLLECTIONS,SUPPLY,HOME SUPPLY", dd.items.join(","));
+  // Rev 06 §09: Accessories beneath Ready-to-wear; Home Supply withheld from the launch navigation.
+  pass("dropdown lists every selling department", dd.items.join(",").toUpperCase() === "ALL,EXCLUSIVE,1/1,LIMITED,READY-TO-WEAR,COLLECTIONS,ACCESSORIES", dd.items.join(","));
   pass("Archive / Information are not Shop departments", !dd.items.includes("Archive") && !dd.items.includes("Information"));
   pass("dropdown is compact (not full-screen)", dd.w < 480 && dd.h < 600, `${Math.round(dd.w)}×${Math.round(dd.h)}`);
   await page.mouse.move(1000, 600);
@@ -188,72 +189,48 @@ async function open(path, opts = desktop) {
   const { ctx, page } = await open("/", { ...desktop, reducedMotion: "reduce" });
   const r = await page.evaluate(() => ({
     logo: getComputedStyle(document.querySelector("[data-logo-spinner]")).animationName,
-    film: document.querySelector("[data-campaign-film] video").paused,
+    // Rev 06 §02: the film is replaced by the build-out; reduced motion shows the still photograph.
+    film: !document.querySelector("main video"),
   }));
-  pass("reduced motion: logo still, film not playing", r.logo === "none" && r.film, JSON.stringify(r));
+  pass("reduced motion: logo still, no moving campaign media", r.logo === "none" && r.film, JSON.stringify(r));
   await ctx.close();
 }
 
 // ---- Homepage ----------------------------------------------------------------
+// Rev 06 supersedes the Rev 05 homepage composition (film → SHOP NEW →
+// collection → Home Supply; no rotation on the homepage). The new order,
+// build-out, flagship shop and Slide Swipe are tested in rev06-checks.mjs.
+// What Rev 06 keeps is still checked here.
 {
   const { ctx, page } = await open("/", { ...desktop, timezoneId: "Asia/Tokyo" });
   const h = await page.evaluate(() => {
-    const order = [...document.querySelectorAll("[data-campaign], [data-shop-new], [data-collection], [data-home-supply]")].map((e) =>
-      e.hasAttribute("data-campaign") ? "film" : e.hasAttribute("data-shop-new") ? "shop-new" : e.hasAttribute("data-collection") ? "collection" : "supply",
-    );
     const sn = document.querySelector("[data-shop-new] h2");
     const blue = sn?.querySelector("span");
-    const film = document.querySelector("[data-campaign-film]").getBoundingClientRect();
-    const v = document.querySelector("[data-campaign-film] video");
     const clock = document.querySelector("[data-studio-clock]");
     const ny = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hour: "2-digit", hour12: false }).format(new Date());
     const art = document.querySelector("[data-background-proof]");
     return {
-      order,
-      film: { left: film.left, right: window.innerWidth - film.right, ratio: film.width / film.height, top: film.top, bottom: film.bottom },
-      poster: v.getAttribute("poster"),
-      preload: v.getAttribute("preload"),
-      buttons: [...document.querySelectorAll("[data-campaign-film] button")].filter((b) => b.getBoundingClientRect().width > 2).length,
-      overlays: [...document.querySelectorAll("[data-campaign-film] > *")].filter((e) => e.tagName !== "VIDEO" && e.getBoundingClientRect().width > 2).length,
-      clockText: clock.innerText,
       clockHour: clock.querySelector("[data-clock-time]").textContent.slice(0, 2),
       ny,
       zone: clock.dataset.timeZone,
-      collection: [...document.querySelectorAll("[data-collection] a[href^='/product/']")].map((a) => a.getAttribute("href")),
-      collectionVideo: document.querySelectorAll("[data-collection] video").length,
       collectionLink: document.querySelector("[data-collection] a[href='/shop/ready-to-wear']") != null,
       shopNew: sn?.innerText.replace(/\s+/g, " ").toUpperCase(),
       shopNewBlue: blue ? [getComputedStyle(blue).color, blue.textContent] : null,
       shopNewSize: sn ? parseFloat(getComputedStyle(sn).fontSize) : 0,
       shopNewWeight: sn ? getComputedStyle(sn).fontWeight : "",
-      shopNewGap: sn ? sn.getBoundingClientRect().top - film.bottom : 999,
       homeBg: getComputedStyle(document.querySelector("main > div")).backgroundColor,
       strip: (() => { const st = document.querySelector("[data-studio-clock]"); const r = st.getBoundingClientRect(); return { bg: getComputedStyle(st).backgroundColor, h: r.height, center: Math.abs(r.left + r.width / 2 - innerWidth / 2) < 2, inChrome: !!st.closest("[data-site-chrome]") }; })(),
-      editorialPlaceholders: document.querySelectorAll("[data-editorial] [data-placeholder]").length,
-      editorialImgs: document.querySelectorAll("[data-editorial] img").length,
-      spin: document.querySelectorAll("main [data-hover-spin], main [data-rotation-viewer]").length,
-      supplyLink: document.querySelector("[data-home-supply] a[href='/shop/supply/home']") != null,
       art: art ? Number(getComputedStyle(art).opacity) : null,
-      artOverFilm: art ? Number(getComputedStyle(art).zIndex) < 0 : false,
-      pinned: [...document.querySelectorAll("main *")].some((e) => e.classList.contains("pin-spacer")),
+      artBehind: art ? Number(getComputedStyle(art).zIndex) < 0 : false,
     };
   });
-  pass("homepage order: film → SHOP NEW → collection → Home Supply", h.order.join(",") === "film,shop-new,collection,supply", h.order.join(","));
   pass("homepage predominantly Phantom Black", h.homeBg === "rgb(0, 0, 0)", h.homeBg);
-  pass("film unframed: edge to edge, 16:9", h.film.left === 0 && h.film.right === 0 && Math.abs(h.film.ratio - 16 / 9) < 0.02, h.film.ratio.toFixed(3));
-  pass("film separated from the logo (starts below the chrome)", h.film.top >= 40, String(h.film.top));
-  pass("SHOP NEW directly under the film, compact heavyweight", h.shopNew === "SHOP NEW" && h.shopNewGap < 60 && Number(h.shopNewWeight) >= 800 && h.shopNewSize <= 64, `${h.shopNewSize}px/${h.shopNewWeight}, gap ${Math.round(h.shopNewGap)}`);
+  pass("SHOP NEW: compact heavyweight, wording unchanged", h.shopNew === "SHOP NEW" && Number(h.shopNewWeight) >= 800 && h.shopNewSize <= 64, `${h.shopNewSize}px/${h.shopNewWeight}`);
   pass("SHOP NEW: selective DONKOR Blue emphasis (large text only)", h.shopNewBlue && h.shopNewBlue[0] === "rgb(0, 102, 237)" && /new/i.test(h.shopNewBlue[1]) && h.shopNewSize >= 24, JSON.stringify(h.shopNewBlue));
   pass("Burgundy strip: thin, centred, in the chrome", h.strip.bg === "rgb(107, 48, 59)" && h.strip.h <= 24 && h.strip.center && h.strip.inChrome, JSON.stringify(h.strip));
-  pass("film: poster first, no overlays, no visible pause button", !!h.poster && h.preload === "none" && h.buttons === 0 && h.overlays === 0);
   pass("clock shows studio time (America/New_York), not the visitor's zone", h.zone === "America/New_York" && h.clockHour === h.ny, `${h.clockHour} vs NY ${h.ny}`);
-  pass("clock shows date, time and location only", /\d{4}/.test(h.clockText) && /\d{2}:\d{2}:\d{2}/.test(h.clockText) && /Atlanta, GA/i.test(h.clockText), h.clockText.replace(/\n/g, " | "));
-  pass("collection row leads with the jacket + trousers, still", h.collection.slice(0, 2).join(",") === "/product/leather-jacket,/product/leather-trousers" && h.collection.length <= 4 && h.collectionVideo === 0, h.collection.join(","));
   pass("collection leads to Ready-to-wear", h.collectionLink);
-  pass("photography under SHOP NEW: authentic images only", h.editorialPlaceholders === 0 && h.editorialImgs >= 3);
-  pass("no rotation or spin on the homepage; nothing pinned", h.spin === 0 && !h.pinned);
-  pass("Home Supply discovery links to Shop › Supply › Home", h.supplyLink);
-  pass("background concept proof: slightly more visible, still subtle, behind content", h.art != null && h.art > 0.07 && h.art <= 0.16 && h.artOverFilm, String(h.art));
+  pass("background concept proof: subtle, behind content", h.art != null && h.art > 0.07 && h.art <= 0.16 && h.artBehind, String(h.art));
   await ctx.close();
 }
 
@@ -261,7 +238,8 @@ async function open(path, opts = desktop) {
 {
   const { ctx, page } = await open("/shop");
   const all = await page.evaluate(() => [...document.querySelectorAll("[data-product]")].map((e) => e.dataset.product));
-  pass("Shop › All: unified catalogue (18 line-sheet products listed)", all.length === 18, String(all.length));
+  // Rev 06 §09: Home Supply (1 product) is withheld from Shop All.
+  pass("Shop › All: unified catalogue (17 line-sheet products listed, Home Supply withheld)", all.length === 17, String(all.length));
   pass("drafts to reconcile are not published", !all.some((s) => /graphic-t-shirt|measuring-tape|white-fur|silver-buckle/.test(s)));
   pass("no Sculpt Leggings; brown jacket not in Shop", !all.some((s) => /sculpt|brown/.test(s)));
   const banned = await page.evaluate(() => /backorder|waitlist|wait list|restock|notify me|back in stock/i.test(document.body.innerText));
@@ -283,7 +261,7 @@ async function open(path, opts = desktop) {
   pass("uniform Chalk containers on the Phantom Black shop ground", lay.chalk && lay.ground === "rgb(0, 0, 0)");
   pass("no rotation in the catalogue", lay.spin === 0);
   const filters = await page.evaluate(() => [...document.querySelectorAll("[data-filter]")].map((b) => b.dataset.filter));
-  pass("style filters generated from real styles", filters.join(",") === "all,outerwear,pants,tops,knitwear,shorts,accessories,home", filters.join(","));
+  pass("style filters generated from real styles", filters.join(",") === "all,outerwear,pants,tops,knitwear,shorts,accessories", filters.join(","));
   await page.click("[data-filter='accessories']");
   const acc = await page.evaluate(() => [...document.querySelectorAll("[data-product]")].map((e) => e.dataset.product));
   pass("Accessories is a filter (scarf, belt)", acc.join(",") === "wool-shimmer-scarf,leather-belt", acc.join(","));
@@ -559,7 +537,7 @@ for (const [label, opts, lo, hi] of [["desktop", desktop, 0.28, 0.4], ["mobile",
     groups: [...document.querySelectorAll("[data-archive-grid] h2")].map((h) => h.textContent),
     cols: document.querySelector("[data-archive-grid]").dataset.cols,
     gap: getComputedStyle(document.querySelector("[data-archive-grid] ul")).columnGap,
-    touch: getComputedStyle(document.querySelector("[data-archive-grid]")).touchAction,
+    touch: getComputedStyle(document.querySelector("[data-archive-canvas]")).touchAction,
     viewport: document.querySelector("meta[name='viewport']").content,
   }));
   pass("Archive: brown textured jacket present", g.brown);
@@ -567,34 +545,7 @@ for (const [label, opts, lo, hi] of [["desktop", desktop, 0.28, 0.4], ["mobile",
   pass("Archive: no captions under tiles; minimal gutters", g.captions === 0 && parseFloat(g.gap) <= 4, g.gap);
   pass("Archive: no fabricated dates (uncertain items ungrouped)", g.groups.join(",") === "Undated", g.groups.join(","));
   pass("Archive: page zoom not disabled globally", !/user-scalable=no|maximum-scale=1/.test(g.viewport) && g.touch.includes("pan"));
-  await page.click("[data-zoom-in]");
-  const c1 = await page.getAttribute("[data-archive-grid]", "data-cols");
-  await page.click("[data-zoom-out]");
-  await page.click("[data-zoom-out]");
-  const c2 = await page.getAttribute("[data-archive-grid]", "data-cols");
-  pass("zoom controls change density", c1 === "4" && c2 === "8", `${g.cols} → ${c1} → ${c2}`);
-  await page.focus("[data-archive-grid]");
-  await page.keyboard.press("+");
-  pass("keyboard + changes density", (await page.getAttribute("[data-archive-grid]", "data-cols")) === "6");
-  await page.mouse.move(700, 600);
-  await page.mouse.wheel(0, -120);
-  await page.keyboard.down("Control");
-  await page.mouse.wheel(0, -120);
-  await page.keyboard.up("Control");
-  await wait(100);
-  pass("trackpad pinch (ctrl + wheel) zooms in", (await page.getAttribute("[data-archive-grid]", "data-cols")) === "4");
-  // Position preserved: the tile at the viewport centre stays put.
-  await page.evaluate(() => window.scrollTo(0, 700));
-  await wait(150);
-  const anchor = await page.evaluate(() => {
-    const mid = innerHeight / 2;
-    const t = [...document.querySelectorAll("[data-archive-tile]")].map((e) => [e.dataset.archiveTile, e.getBoundingClientRect()]).sort((a, b) => Math.abs(a[1].top + a[1].height / 2 - mid) - Math.abs(b[1].top + b[1].height / 2 - mid))[0];
-    return { id: t[0], top: t[1].top };
-  });
-  await page.click("[data-zoom-in]");
-  await wait(150);
-  const after = await page.evaluate((id) => document.querySelector(`[data-archive-tile="${id}"]`).getBoundingClientRect().top, anchor.id);
-  pass("position preserved when density changes", Math.abs(after - anchor.top) <= 2, `${anchor.id}: ${Math.round(anchor.top)} → ${Math.round(after)}`);
+  // Rev 06 §08: density steps replaced by the free pan / zoom canvas — see rev06-checks.mjs.
   // Plain wheel still scrolls (no scroll trap).
   const y0 = await page.evaluate(() => scrollY);
   await page.mouse.wheel(0, 400);

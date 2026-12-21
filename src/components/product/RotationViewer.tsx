@@ -13,6 +13,9 @@
  *   Keyboard and touch alternative: a native range input (arrows = 1 step,
  *   Home/End, PageUp/PageDown) plus a Pause/Play control.
  * - Angles are estimates; the interface says so.
+ * - Performance (Rev 06 §11): frame changes never re-render React. The
+ *   canvas, slider, readout and accessible label are written directly from
+ *   the ticker; loading progress is batched.
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -28,6 +31,12 @@ type Props = {
   /** Visible label for status, e.g. "Temporary asset". */
   statusLabel?: string;
   className?: string;
+  /** Start rotating automatically (paused off-screen / reduced motion). Default true. */
+  autoplay?: boolean;
+  /** Show the technical frame caption under the controls. Default true. */
+  showNote?: boolean;
+  /** Image `sizes` for the poster frame. */
+  sizes?: string;
 };
 
 const ORDER_STRIDES = [8, 4, 2, 1];
@@ -37,7 +46,7 @@ const MIN_VELOCITY = 0.004; // deg/ms
 const pad = (i: number) => String(i).padStart(3, "0");
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-export function RotationViewer({ manifest, alt, environment, statusLabel, className }: Props) {
+export function RotationViewer({ manifest, alt, environment, statusLabel, className, autoplay = true, showNote = true, sizes = "(min-width: 768px) 70vw, 100vw" }: Props) {
   const { reducedMotion } = useMotion();
   const n = manifest.frames.length;
   const step = manifest.stepDeg;
@@ -52,8 +61,12 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
   const drawnRef = useRef(-1);
   const dragRef = useRef<{ id: number; x: number; t: number } | null>(null);
   const visibleRef = useRef(true);
-
-  const [index, setIndex] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const rangeRef = useRef<HTMLInputElement>(null);
+  const readoutRef = useRef<HTMLParagraphElement>(null);
+  const indexRef = useRef(0);
+  const uiWriteRef = useRef(0);
+  const uiTimerRef = useRef(0);
   const [loaded, setLoaded] = useState(0);
   const [canvasReady, setCanvasReady] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -100,14 +113,49 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
 
   const indexFromAngle = useCallback((a: number) => mod(Math.round(a / step), n), [n, step]);
 
+  /** Slider / readout / label writes — each costs a layout, so autoplay throttles them. */
+  const writeUi = useCallback(
+    (i: number) => {
+      uiWriteRef.current = performance.now();
+      const deg = Math.round(manifest.frames[i].estDeg);
+      stageRef.current?.setAttribute("aria-label", `${alt} Showing approximately ${deg}°.`);
+      const r = rangeRef.current;
+      if (r) {
+        r.value = String(i * step);
+        r.setAttribute("aria-valuetext", `Approximately ${deg} degrees (estimated)`);
+      }
+      if (readoutRef.current) readoutRef.current.textContent = `${String(deg).padStart(3, "0")}° est.`;
+    },
+    [manifest.frames, alt, step],
+  );
+
+  useEffect(() => () => window.clearTimeout(uiTimerRef.current), []);
+
   const setAngle = useCallback(
     (a: number) => {
       angleRef.current = a;
       const i = indexFromAngle(a);
       draw(i);
-      setIndex((prev) => (prev === i ? prev : i));
+      if (i === indexRef.current) return;
+      indexRef.current = i;
+      if (rootRef.current) rootRef.current.dataset.index = String(i);
+      // Direct DOM writes — no React render per frame (Rev 06 §11). During
+      // autoplay the slider / readout / label (which cost a layout) update
+      // at ~4 Hz; on drag and keyboard they follow every frame.
+      const now = performance.now();
+      if (playingRef.current && !dragRef.current && now - uiWriteRef.current < 250) {
+        // Trailing write so the readout never stays stale after playback stops.
+        if (!uiTimerRef.current) {
+          uiTimerRef.current = window.setTimeout(() => {
+            uiTimerRef.current = 0;
+            writeUi(indexRef.current);
+          }, 250);
+        }
+        return;
+      }
+      writeUi(i);
     },
-    [draw, indexFromAngle],
+    [draw, indexFromAngle, writeUi],
   );
 
   /* ---------- progressive loading ---------- */
@@ -140,7 +188,8 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
         if (cancelled) return;
         imagesRef.current[i] = img;
         count += 1;
-        setLoaded(count);
+        // Batched: one render per 15 frames and at the end, not one per frame.
+        if (count % 15 === 0 || count === n) setLoaded(count);
         // Redraw if this frame improves on what is shown.
         const want = indexFromAngle(angleRef.current);
         if (i === want || drawnRef.current < 0) {
@@ -159,8 +208,8 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
 
   /* ---------- autoplay default ---------- */
   useEffect(() => {
-    if (!userPausedRef.current) setPlaying(!reducedMotion);
-  }, [reducedMotion]);
+    if (!userPausedRef.current) setPlaying(autoplay && !reducedMotion);
+  }, [reducedMotion, autoplay]);
 
   /* ---------- visibility ---------- */
   useEffect(() => {
@@ -253,7 +302,7 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
     setAngle(Number(e.target.value));
   };
 
-  const shown = manifest.frames[index];
+  const shown = manifest.frames[0];
   const first = src(0, "lg");
   const firstSm = src(0, "sm");
   const feather = environment.feather ?? 0;
@@ -269,8 +318,9 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
           "--frame-aspect": `${manifest.sizes.lg[0]} / ${manifest.sizes.lg[1]}`,
         } as React.CSSProperties
       }
+      ref={rootRef}
       data-rotation-viewer
-      data-index={index}
+      data-index={0}
       data-loaded={loaded}
       data-playing={playing ? "true" : "false"}
     >
@@ -294,7 +344,7 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
           className={styles.poster}
           src={first}
           srcSet={`${firstSm} ${manifest.sizes.sm[0]}w, ${first} ${manifest.sizes.lg[0]}w`}
-          sizes="(min-width: 768px) 70vw, 100vw"
+          sizes={sizes}
           alt="" width={manifest.sizes.lg[0]} height={manifest.sizes.lg[1]} fetchPriority="high" />
         <canvas ref={canvasRef} className={styles.canvas} data-ready={canvasReady ? "true" : "false"} />
       </div>
@@ -311,21 +361,24 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
             min={0}
             max={(n - 1) * step}
             step={step}
-            value={index * step}
+            defaultValue={0}
+            ref={rangeRef}
             onChange={onSlider}
             aria-valuetext={`Approximately ${Math.round(shown.estDeg)} degrees (estimated)`}
             data-native-cursor
           />
         </label>
-        <p className={`${styles.readout} t-annotation`} aria-hidden="true">
+        <p ref={readoutRef} className={`${styles.readout} t-annotation`} aria-hidden="true">
           {String(Math.round(shown.estDeg)).padStart(3, "0")}° est.
         </p>
       </div>
-      <p className={`${styles.note} t-annotation`}>
-        {statusLabel ? `${statusLabel} · ` : ""}
-        {n} frames from the approved video · angles estimated
-        {loaded < n ? ` · loading ${loaded}/${n}` : ""}
-      </p>
+      {showNote ? (
+        <p className={`${styles.note} t-annotation`}>
+          {statusLabel ? `${statusLabel} · ` : ""}
+          {n} frames from the approved video · angles estimated
+          {loaded < n ? ` · loading ${loaded}/${n}` : ""}
+        </p>
+      ) : null}
     </div>
   );
 }
