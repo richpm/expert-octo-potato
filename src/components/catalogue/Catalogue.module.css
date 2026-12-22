@@ -1,6 +1,8 @@
 /* Rev 05 §08–§09 — Chalk squares on the Phantom Black shop ground. */
 .catalogue {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: var(--space-6);
 }
 
@@ -28,10 +30,65 @@
 /* Active filter: Chalk with the one blue state rule (Rev 07 §03). */
 .filter[aria-pressed="true"] {
   color: var(--c-chalk);
+}
+
+.filter[aria-pressed="true"] .filterLabel {
   text-decoration: underline;
   text-decoration-color: var(--c-donkor-blue);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.5em;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  transition: color var(--dur-feedback) var(--ease-settle);
+}
+
+/* Count: small, raised, never underlined. */
+.count {
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-grey-mist);
+  transform: translateY(-0.45em);
+  display: inline-block;
+  text-decoration: none;
+}
+
+.filter[aria-pressed="true"] .count {
+  color: var(--c-grey-mist);
+}
+
+/* Filters left, Grid / Index right, one hairline beneath. */
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  min-width: 0;
+  gap: var(--space-4);
+  border-bottom: 1px solid var(--c-rule-dark);
+}
+
+.views {
+  display: flex;
+  gap: var(--space-4);
+  flex: none;
+}
+
+.viewBtn {
+  min-height: var(--touch-target);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--c-grey-mist);
+  transition: color var(--dur-feedback) var(--ease-settle);
+}
+
+.viewBtn:hover,
+.viewBtn[aria-pressed="true"] {
+  color: var(--c-chalk);
 }
 
 /* ---- Grids ---------------------------------------------------------------- */
@@ -42,36 +99,67 @@
   padding: 0;
 }
 
-/* All: four per row, smaller squares, generous gaps. */
+/* Every view (Rev 08 Stage 05): four per row, one gap system. */
 .grid {
   display: grid;
-  gap: var(--space-7) clamp(1.5rem, 3vw, 3.5rem);
+  gap: var(--space-7) clamp(1rem, 2vw, 2rem);
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* Exclusive (1/1, Limited): vertical editorial entries — one piece per
+   row, the image large, its name and status set beside it (Rev 08 Stage 06). */
 [data-layout="exclusive"] .grid {
-  grid-template-columns: minmax(0, min(100%, 40rem));
-  justify-content: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-8);
-}
-
-[data-layout="rtw"] .grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-7) clamp(1.5rem, 4vw, 3.5rem);
-}
-
-/* RTW: one centred measure for the featured row and the grid. */
-.catalogue[data-layout="rtw"] {
-  max-width: 54rem;
+  max-width: 68rem;
   margin-inline: auto;
   width: 100%;
+}
+
+@media (min-width: 768px) {
+  [data-layout="exclusive"] .link {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: end;
+  }
+  [data-layout="exclusive"] .tile:nth-child(even) .link {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+  [data-layout="exclusive"] .tile:nth-child(even) .frame {
+    order: 2;
+  }
+  [data-layout="exclusive"] .caption {
+    padding-top: 0;
+    padding-bottom: var(--space-2);
+    gap: var(--space-2);
+  }
+  [data-layout="exclusive"] .name {
+    font-size: var(--fs-h3);
+    font-stretch: var(--wd-display);
+    font-weight: var(--fw-black);
+    text-transform: uppercase;
+    line-height: 1;
+  }
 }
 
 .group {
   display: grid;
   gap: var(--space-4);
-  width: min(100%, 40rem);
-  margin-inline: auto;
+}
+
+/* Tiles arrive with a short, weighted stagger when a filter changes. */
+@media (prefers-reduced-motion: no-preference) {
+  .grid > .tile {
+    animation: tileIn 520ms var(--ease-settle) both;
+    animation-delay: calc(min(var(--i, 0), 11) * 35ms);
+  }
+}
+
+@keyframes tileIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 0.75rem, 0);
+  }
 }
 
 /* Compact sub-heading aligned with its column (Black, uppercase). */
@@ -111,7 +199,8 @@
 /* Mobile: compact two columns, equal squares, minimal wasted space. */
 @media (max-width: 767px) {
   /* Filters: one horizontally scrolling line, never wrapping. */
-  .filters {
+  .controls .filters {
+    min-width: 0;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
@@ -125,14 +214,20 @@
   .filter {
     flex: none;
   }
-  .grid,
-  [data-layout="rtw"] .grid {
+  .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-5) var(--space-3);
   }
   [data-layout="exclusive"] .grid {
-    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
+  }
+  .controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .views {
+    justify-content: flex-end;
   }
   .featured.featured {
     grid-auto-columns: 80%; /* the next item stays visibly previewed */
@@ -189,11 +284,10 @@
 }
 
 .name {
-  font-size: var(--fs-small);
+  font-size: var(--fs-body);
+  font-family: var(--font-heading);
   font-stretch: var(--wd-name);
   font-weight: var(--fw-name);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
 }
 
 [data-layout="exclusive"] .name {
@@ -283,11 +377,11 @@
 }
 
 .rowName {
-  font-stretch: var(--wd-section);
+  font-family: var(--font-heading);
+  font-stretch: var(--wd-name);
   font-size: var(--fs-h3);
-  font-weight: var(--fw-section);
+  font-weight: var(--fw-name);
   line-height: 1.05;
-  text-transform: uppercase;
 }
 
 .rowPrice {

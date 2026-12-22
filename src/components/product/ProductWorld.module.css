@@ -26,8 +26,8 @@
    Exhibition + purchase column: the garment large on Chalk, the shared
    purchase panel beside it (sticky). Stacked below 1024px. */
 .product {
-  min-height: 100svh;
-  padding-top: calc(var(--header-height) + var(--space-6));
+  padding-top: calc(var(--header-height) + var(--space-5));
+  padding-bottom: var(--space-6);
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem);
   align-items: start;
@@ -38,7 +38,8 @@
   position: relative;
   min-width: 0;
   justify-self: center;
-  width: min(100%, calc((100svh - var(--header-height) - 9rem) * 910 / 512));
+  /* Rev 08 Stage 06: larger — only the quiet control row is reserved. */
+  width: min(100%, calc((100svh - var(--header-height) - 4.5rem) * 910 / 512));
 }
 
 .buy {
@@ -63,6 +64,12 @@
 }
 
 /* ---------- 2 · The spread ---------- */
+/* Rev 08 Stage 06: the photographs follow the purchase directly — no full
+   section gap between them. */
+.spread {
+  padding-top: 0;
+}
+
 .spreadGrid {
   list-style: none;
   margin: 0;

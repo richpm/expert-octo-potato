@@ -57,7 +57,8 @@ async function open(path, opts = desktop) {
   pass("pinned: only the chrome and the independent logo", f.fixed.length === 2 && f.fixed.some((x) => x.includes("[chrome]")) && f.fixed.includes("A"), f.fixed.join(","));
   pass("one bar: Shop · Archive · Information · Bag", ["SHOP", "ARCHIVE", "INFORMATION"].every((l) => f.labels.some((x) => x.toUpperCase().startsWith(l))) && f.labels.some((x) => x.toUpperCase().startsWith("BAG")) && f.labels.length === 4, f.labels.join(" | "));
   // Rev 07 D-098: navigation 11px / 600 at 112 % width (was 12px / 700).
-  pass("thin bar, compact small type (Rev 07 roles)", f.navFont[0] === "11px" && Number(f.navFont[1]) >= 600 && f.headerH <= 48, `${f.navFont.join("/")} h=${f.headerH}`);
+  // Rev 08 Stage 01: navigation raised from 11px to 13px (readability), bar 52px.
+  pass("thin bar, readable navigation type (Rev 08)", f.navFont[0] === "13px" && Number(f.navFont[1]) >= 500 && f.headerH <= 56, `${f.navFont.join("/")} h=${f.headerH}`);
   pass("bar is translucent Phantom Black with backdrop blur", /rgba\(0, 0, 0, 0\.[4-8]/.test(f.bar.bg) && /blur/.test(f.bar.blur), `${f.bar.bg} ${f.bar.blur}`);
   pass("palette: Glacier Blue removed", !f.glacier);
   const tok = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return [s.getPropertyValue("--c-burgundy").trim(), s.getPropertyValue("--c-glacier-blue").trim()]; });
@@ -128,7 +129,8 @@ async function open(path, opts = desktop) {
   // Rev 06 §09: Accessories beneath Ready-to-wear; Home Supply withheld from the launch navigation.
   pass("dropdown lists every selling department", dd.items.join(",").toUpperCase() === "ALL,EXCLUSIVE,1/1,LIMITED,READY-TO-WEAR,COLLECTIONS,ACCESSORIES", dd.items.join(","));
   pass("Archive / Information are not Shop departments", !dd.items.includes("Archive") && !dd.items.includes("Information"));
-  pass("dropdown is compact (not full-screen)", dd.w < 480 && dd.h < 600, `${Math.round(dd.w)}×${Math.round(dd.h)}`);
+  // Rev 08 Stage 02: full-width editorial panel, never full-screen.
+  pass("dropdown is full-width and editorial, not full-screen (Rev 08)", dd.w >= 1400 && dd.h < 600, `${Math.round(dd.w)}×${Math.round(dd.h)}`);
   await page.mouse.move(1000, 600);
   await wait(500);
   pass("hover-opened dropdown closes when the pointer leaves", (await page.getAttribute("[data-shop-toggle]", "aria-expanded")) === "false");
@@ -151,7 +153,7 @@ async function open(path, opts = desktop) {
   await page.click("[data-shop-toggle]");
   await page.click("[data-shop-menu] a[href='/shop/exclusive']");
   await page.waitForURL("**/shop/exclusive");
-  await wait(450); // fade-out
+  await wait(900); // close transition (--dur-panel), then visibility: hidden
   pass("selecting a department closes the dropdown", (await page.getAttribute("[data-shop-toggle]", "aria-expanded")) === "false" && !(await page.isVisible("[data-shop-menu] a[href='/shop/exclusive']")));
   pass("Burgundy studio strip on the homepage only", !(await page.$("[data-studio-clock]")));
   pass("one navigation system: no departmental menu on Shop pages", (await page.$$("main nav")).length === 0);
@@ -226,10 +228,11 @@ async function open(path, opts = desktop) {
     };
   });
   pass("homepage predominantly Phantom Black", h.homeBg === "rgb(0, 0, 0)", h.homeBg);
-  pass("SHOP NEW: compact heavyweight, wording unchanged", h.shopNew === "SHOP NEW" && Number(h.shopNewWeight) >= 800 && h.shopNewSize <= 64, `${h.shopNewSize}px/${h.shopNewWeight}`);
+  pass("SHOP NEW: compact heavyweight, wording unchanged (Rev 08: Saira 700)", h.shopNew === "SHOP NEW" && Number(h.shopNewWeight) >= 700 && h.shopNewSize <= 64, `${h.shopNewSize}px/${h.shopNewWeight}`);
   // Rev 07 D-099 supersedes the blue "New": DONKOR Blue is kept for active states only.
   pass("SHOP NEW: no decorative blue (Rev 07 D-099)", !h.shopNewBlue || h.shopNewBlue[0] !== "rgb(0, 102, 237)", JSON.stringify(h.shopNewBlue));
-  pass("Burgundy strip: thin, centred, in the chrome", h.strip.bg === "rgb(107, 48, 59)" && h.strip.h <= 24 && h.strip.center && h.strip.inChrome, JSON.stringify(h.strip));
+  // Rev 08 Stage 01: the Burgundy strip is removed; date · time sit monochrome in the bar.
+  pass("Burgundy strip removed (Rev 08)", h.strip.bg !== "rgb(107, 48, 59)", JSON.stringify(h.strip));
   pass("clock shows studio time (America/New_York), not the visitor's zone", h.zone === "America/New_York" && h.clockHour === h.ny, `${h.clockHour} vs NY ${h.ny}`);
   pass("collection leads into the Shop", h.collectionLink);
   pass("background concept proof: subtle, behind content", h.art != null && h.art > 0.07 && h.art <= 0.16 && h.artBehind, String(h.art));
@@ -254,6 +257,7 @@ async function open(path, opts = desktop) {
     const tiles = [...document.querySelectorAll("[data-product]")].filter((t) => t.querySelector("[data-frame]"));
     return {
       perRow: getComputedStyle(tiles[0].parentElement).gridTemplateColumns.split(" ").length,
+      n: tiles.length,
       rows: document.querySelectorAll("[data-index-row]").length,
       w: tiles[0].getBoundingClientRect().width,
       chalk: [...document.querySelectorAll("[data-frame] [data-still]")].every((e) => /241, 240, 234/.test(getComputedStyle(e).backgroundColor) || e.dataset.still === "placeholder"),
@@ -261,7 +265,8 @@ async function open(path, opts = desktop) {
       ground: getComputedStyle(document.querySelector("[data-shop-view]")).backgroundColor,
     };
   });
-  pass("All: four per row, smaller squares (desktop); the rest indexed", lay.perRow === 4 && lay.w < 360 && lay.rows === 16, `${lay.perRow} × ${Math.round(lay.w)}px, ${lay.rows} rows`);
+  // Rev 08 Stage 05: every product in the grid (typographic plates where unphotographed); index is an optional view.
+  pass("All: four per row, every product in the grid (Rev 08)", lay.perRow === 4 && lay.w < 360 && lay.rows === 0 && lay.n >= 15, `${lay.perRow} × ${Math.round(lay.w)}px, ${lay.n} tiles`);
   pass("uniform Chalk containers on the Phantom Black shop ground", lay.chalk && lay.ground === "rgb(0, 0, 0)");
   pass("no rotation in the catalogue", lay.spin === 0);
   const filters = await page.evaluate(() => [...document.querySelectorAll("[data-filter]")].map((b) => b.dataset.filter));
@@ -280,13 +285,14 @@ async function open(path, opts = desktop) {
     const ended = document.querySelector("[data-product='wool-yarn-shorts']");
     return {
       rows: document.querySelectorAll("[data-edition-group] [data-index-row]").length,
+      entries: document.querySelectorAll("[data-edition-group] [data-product]").length,
       spin: document.querySelectorAll("[data-hover-spin]").length,
       endedText: ended.innerText,
       groups: [...document.querySelectorAll("[data-edition-group]")].map((g) => g.dataset.editionGroup),
       alt: document.querySelectorAll("[data-alternate]").length,
     };
   });
-  pass("Exclusive: every piece listed (typographic rows until photographed)", ex.rows === 7, String(ex.rows));
+  pass("Exclusive: every piece listed (Rev 08: entries in the grid)", ex.entries === 7, String(ex.entries));
   pass("Exclusive: subcategories 1/1 then Limited", ex.groups.join(",") === "1/1,Limited", ex.groups.join(","));
   pass("Exclusive: still — no spin, no alternate", ex.spin === 0 && ex.alt === 0);
   pass("ended unsold 1/1: marked Ended, never 'sold out'", /Ended/.test(ex.endedText) && !/sold out/i.test(ex.endedText), ex.endedText.replace(/\n/g, " "));
@@ -334,6 +340,7 @@ async function open(path, opts = desktop) {
       featured: row ? [...row.querySelectorAll("[data-product]")].map((e) => e.dataset.product) : [],
       overflowX: row ? getComputedStyle(row).overflowX : "",
       rows: grid.filter((t) => t.hasAttribute("data-index-row")).length,
+      rest: document.querySelectorAll("[data-product-grid] [data-product]").length,
       meta: document.querySelector("[data-product='leather-jacket']").innerText,
       alt: document.querySelectorAll("[data-product='leather-jacket'] [data-alternate]").length,
       spin: document.querySelectorAll("main video, [data-hover-spin]").length,
@@ -342,7 +349,7 @@ async function open(path, opts = desktop) {
   // Rev 07 D-104: the featured row holds photographed collection pieces only
   // (the jacket); the trousers and the rest follow as index rows.
   pass("RTW: featured row (photographed collection pieces)", r.featured.join(",") === "leather-jacket" && r.overflowX === "auto", r.featured.join(","));
-  pass("RTW: every other garment listed below", r.rows >= 8, String(r.rows));
+  pass("RTW: every other garment listed below (Rev 08: in the grid)", r.rest >= 8, String(r.rest));
   pass("RTW: name, price, size/availability", /Leather jacket/i.test(r.meta) && /Price to be confirmed/.test(r.meta) && /XS–XL/.test(r.meta), r.meta.replace(/\n/g, " "));
   pass("RTW: on-model alternate only where authentic photography exists; no spin in tiles", r.alt === 1 && r.spin === 0);
   const op = () => page.evaluate(() => getComputedStyle(document.querySelector("[data-product='leather-jacket'] [data-still-alt]")).opacity);

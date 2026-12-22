@@ -212,6 +212,21 @@ export const isBlurred = (p: Product) => p.status === "sold-out" || p.status ===
 export const isPurchasable = (p: Product) => p.status === "available" && !p.auction;
 
 /**
+ * Rev 08 Stage 06 (D-114): ONE sale state per product, read by the product
+ * page, the homepage flagship and the bag controls, so "Available" is never
+ * shown beside a control that cannot be used. A garment is on sale only when
+ * it is listed as available AND its sizes exist (Home Supply needs none).
+ */
+export type SaleState = { canBuy: boolean; label: string; reason?: string };
+export function saleState(p: Product): SaleState {
+  const status = statusLabel(p);
+  if (status) return { canBuy: false, label: status, reason: p.status === "coming-soon" ? "Coming soon — not purchasable" : status };
+  if (!isPurchasable(p)) return { canBuy: false, label: TBC, reason: "Not yet available to purchase" };
+  if (p.division !== "supply" && !p.sizes) return { canBuy: false, label: "Not yet on sale", reason: "Sizes to be confirmed — not yet purchasable" };
+  return { canBuy: true, label: "Available" };
+}
+
+/**
  * Rev 07 §10: a product has approved photography to show in an image tile.
  * Products without it stay listed and reachable, but are presented as
  * typographic index entries — never as empty boxes.

@@ -30,9 +30,10 @@
 }
 
 .name {
-  font-stretch: var(--wd-section);
+  font-family: var(--font-heading);
+  font-stretch: var(--wd-display);
   font-size: var(--fs-h2);
-  font-weight: var(--fw-section);
+  font-weight: var(--fw-black);
   line-height: 0.98;
   text-transform: uppercase;
 }
@@ -52,6 +53,7 @@
 .plateName {
   align-self: end;
   padding-block: var(--space-5);
+  font-family: var(--font-heading);
   font-stretch: var(--wd-display);
   /* Scales with the plate: the longest word fits whole (never split). */
   font-size: min(var(--fs-monument), 9.6cqi);

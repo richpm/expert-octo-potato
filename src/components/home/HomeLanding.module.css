@@ -1,72 +1,46 @@
-/* Homepage landing — Revision 07 §04–§06. See HomeLanding.tsx. */
+/* Homepage landing — Revision 08 Stage 03 (D-111). See HomeLanding.tsx. */
 .landing {
   /* Opening composition: the header band above, the opening row below. */
-  --landing-top: calc(var(--header-height) + var(--logo-w) * 0.62 + var(--space-4));
+  /* The stage starts BELOW the header (Rev 08 Stage 02): the coin floats in
+     its own black band, never over the photograph or film. */
+  --landing-top: var(--space-5);
   --landing-bottom: 6rem;
   position: relative;
-  height: 420svh;
+  height: 540svh;
   background: var(--c-black);
   color: var(--c-chalk);
 }
 
 @media (max-width: 767px) {
   .landing {
-    height: 320svh;
+    height: 400svh;
     --landing-bottom: 7.5rem;
   }
 }
 
 .stage {
   position: sticky;
-  top: 0;
-  height: 100svh;
+  top: var(--header-height);
+  height: calc(100svh - var(--header-height));
   overflow: hidden;
   isolation: isolate;
 }
 
-/* ---- The photograph (one per scene; the active one is shown) ------------ */
-.frame {
+/* ---- The campaign film (drawn on a canvas, unedited frames) ------------- */
+.film {
   position: absolute;
-  /* Fallback geometry before JS measures it: cover, centred on the jacket. */
-  left: 50%;
-  top: 50%;
-  width: max(100vw, 100svh * var(--ar));
-  aspect-ratio: var(--ar);
-  translate: -50% -50%;
-  display: none;
-  will-change: transform;
-}
-
-.landing[data-ready] .frame {
-  translate: none;
-}
-
-.frame[data-active] {
-  display: block;
-}
-
-.frame img {
-  max-width: none;
+  inset: 0;
   width: 100%;
   height: 100%;
-  user-select: none;
+  max-width: none;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity, filter;
 }
 
-/* Desktop: the photograph opens around the jacket — a soft radial mask from
-   the jacket's centre (--r animated by the timeline). */
-@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  :global(html[data-js]) .frame {
-    --r: 0px;
-    -webkit-mask-image: radial-gradient(circle at var(--fx) var(--fy), #000 calc(var(--r) * 0.55), transparent var(--r));
-    mask-image: radial-gradient(circle at var(--fx) var(--fy), #000 calc(var(--r) * 0.55), transparent var(--r));
-  }
-}
-
-/* Phones (lighter): the photograph fades in; hidden until the timeline runs. */
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-  :global(html[data-js]) .frame {
-    opacity: 0;
-  }
+/* Reduced motion / no script only (below). */
+.photo {
+  display: none;
 }
 
 /* ---- The isolated jacket ------------------------------------------------- */
@@ -82,8 +56,8 @@
 /* Before measurement: the still is centred in the opening composition. */
 .still {
   left: 50%;
-  top: calc(var(--landing-top) + (100svh - var(--landing-top) - var(--landing-bottom)) / 2);
-  width: min(92vw, 1.2 * 910px, (100svh - var(--landing-top) - var(--landing-bottom)) * 0.94 * 910 / 448);
+  top: calc(var(--landing-top) + (100svh - var(--header-height) - var(--landing-top) - var(--landing-bottom)) / 2);
+  width: min(92vw, 1.2 * 910px, (100svh - var(--header-height) - var(--landing-top) - var(--landing-bottom)) * 0.94 * 910 / 448);
   height: auto;
   translate: -50% -49.2%;
 }
@@ -93,9 +67,11 @@
 }
 
 .canvas {
+  left: 0;
+  top: 0;
   transform-origin: 0 0;
   opacity: 0;
-  will-change: transform, opacity;
+  will-change: transform, opacity, filter;
 }
 
 .canvas[data-ready="true"] {
@@ -128,6 +104,7 @@
 }
 
 .name {
+  font-family: var(--font-heading);
   font-stretch: var(--wd-display);
   font-size: var(--fs-h2);
   font-weight: var(--fw-black);
@@ -214,7 +191,7 @@
   }
 }
 
-/* ---- Reduced motion: the complete photograph, still; no hold ------------- */
+/* ---- Reduced motion: the final campaign frame, still; no hold ----------- */
 @media (prefers-reduced-motion: reduce) {
   .landing {
     height: auto;
@@ -222,26 +199,19 @@
   .stage {
     position: relative;
     height: auto;
-    min-height: 0;
-    aspect-ratio: var(--scene-ar, 16 / 9);
+    aspect-ratio: 16 / 9;
     max-height: 100svh;
   }
-  .landing[data-scene="profile"] .stage {
-    aspect-ratio: 910 / 1418;
-  }
-  .frame,
-  .landing[data-ready] .frame {
+  .photo {
+    display: block;
+    position: absolute;
     inset: 0;
-    left: 0;
-    top: 0;
     width: 100%;
     height: 100%;
-    translate: none;
-    opacity: 1;
-  }
-  .frame img {
+    max-width: none;
     object-fit: cover;
   }
+  .film,
   .still,
   .canvas,
   .cue {
@@ -251,3 +221,11 @@
     animation: none;
   }
 }
+
+@media (prefers-reduced-motion: reduce) and (max-width: 767px) {
+  .stage {
+    aspect-ratio: 4 / 5;
+  }
+}
+
+/* Without script: the opening still (jacket) stays, as before. */

@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TBC, displayName, editionLabel, getProduct, hasPhotography, isPurchasable, listed, priceLabel, statusLabel } from "@/content/products";
+import { TBC, displayName, editionLabel, getProduct, hasPhotography, isPurchasable, listed, priceLabel, saleState, statusLabel } from "@/content/products";
 import { styleLabel, type Product } from "@/lib/products/types";
 import { spreadMedia, spreadSlots } from "@/content/productWorld";
 import { purchaseSummary } from "@/content/purchase";
@@ -17,6 +18,7 @@ import { ProductStill } from "@/components/product/ProductStill";
 import { CompactPurchase } from "@/components/product/CompactPurchase";
 import { AuctionPanel } from "@/components/auction/AuctionPanel";
 import { AuctionBlur } from "@/components/auction/AuctionBlur";
+import { AuctionPhaseLabel } from "@/components/auction/AuctionSummary";
 import type { PurchaseSummary } from "@/components/product/PurchasePanel";
 import styles from "@/components/product/ProductWorld.module.css";
 import page from "@/components/product/ProductPage.module.css";
@@ -95,7 +97,11 @@ function Exclusive({ p }: { p: Product }) {
       <AuctionBlur slug={p.slug} config={p.auction} fallback={p.status === "ended-unsold" || p.status === "sold-out"} className={page.media}>
         {/* Rev 07 §10: until editorial photography is approved, the piece is
             presented typographically — never as empty boxes. */}
-        <Plate kicker={`Exclusive · ${editionLabel(p)}`} name={name} meta={status ?? (p.edition === "one-of-one" ? "One piece" : "Finite quantity")} />
+        <Plate
+          kicker={`Exclusive · ${editionLabel(p)}`}
+          name={name}
+          meta={p.auction ? <AuctionPhaseLabel slug={p.slug} config={p.auction} fallback={status ?? "Auction"} /> : status ?? (p.edition === "one-of-one" ? "One piece" : "Finite quantity")}
+        />
       </AuctionBlur>
       <aside className={page.aside}>
         <h1 className={page.name}>{name}</h1>
@@ -130,7 +136,7 @@ function Exclusive({ p }: { p: Product }) {
  * record and page stay fully accessible; photography replaces the plate as
  * soon as it is supplied (hasPhotography).
  */
-function Plate({ kicker, name, meta }: { kicker: string; name: string; meta: string }) {
+function Plate({ kicker, name, meta }: { kicker: string; name: string; meta: ReactNode }) {
   return (
     <div className={page.plate} data-exhibit-plate>
       <span className={page.plateMeta}>{kicker}</span>
@@ -148,7 +154,7 @@ function SupplyHome({ p }: { p: Product }) {
   return (
     <article className={page.page} data-surface="chalk" data-product-variant="supply">
       <div className={page.mediaSingle}>
-        {hasPhotography(p) ? <ProductStill product={p} priority /> : <Plate kicker="Home Supply" name={name} meta={statusLabel(p) ?? "Available"} />}
+        {hasPhotography(p) ? <ProductStill product={p} priority /> : <Plate kicker="Home Supply" name={name} meta={saleState(p).label} />}
       </div>
       <aside className={page.aside}>
         <h1 className={page.name}>{name}</h1>
@@ -223,12 +229,12 @@ function ReadyToWear({ p }: { p: Product }) {
               hasPhotography(p) ? (
                 <ProductStill product={p} priority className={page.rtwStill} />
               ) : (
-                <Plate kicker={p.style ? `Ready-to-wear · ${styleLabel[p.style]}` : "Ready-to-wear"} name={name} meta={statusLabel(p) ?? "Available"} />
+                <Plate kicker={p.style ? `Ready-to-wear · ${styleLabel[p.style]}` : "Ready-to-wear"} name={name} meta={saleState(p).label} />
               )
             )}
           </div>
           <div className={styles.buy}>
-            <AddToBagPanel product={summary} layout="inline" nameAs="h1" kicker={statusLabel(p) ?? "Ready-to-wear"} />
+            <AddToBagPanel product={summary} layout="inline" nameAs="h1" kicker={saleState(p).canBuy ? "Ready-to-wear" : saleState(p).label} />
           </div>
         </section>
 

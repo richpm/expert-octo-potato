@@ -4,6 +4,7 @@ import { shopDepartments } from "@/content/navigation";
 import { Catalogue } from "./Catalogue";
 import { SlideSwipe, type SlideItem } from "@/components/swipe/SlideSwipe";
 import { ProductStill } from "@/components/product/ProductStill";
+import { AuctionPhaseLabel } from "@/components/auction/AuctionSummary";
 import { displayName, hasPhotography, statusLabel } from "@/content/products";
 import styles from "./ShopPage.module.css";
 
@@ -47,7 +48,7 @@ function OneOfOneExhibition({ view }: { view: ShopView }) {
     key: p.slug,
     ratio: hasPhotography(p) ? 1 : 0.78,
     href: `/product/${p.slug}`,
-    label: `${displayName(p)}${statusLabel(p) ? ` — ${statusLabel(p)}` : ""}`,
+    label: displayName(p),
     media: hasPhotography(p) ? (
       <ProductStill product={p} sizes="(max-width: 899px) 72vw, 34vw" />
     ) : (
@@ -56,7 +57,9 @@ function OneOfOneExhibition({ view }: { view: ShopView }) {
           {String(i + 1).padStart(2, "0")} / {total}
         </span>
         <span className={styles.plateName}>{displayName(p)}</span>
-        <span className={styles.plateMeta}>1/1 · {statusLabel(p) ?? "One piece"}</span>
+        <span className={styles.plateMeta}>
+          1/1 · {p.auction ? <AuctionPhaseLabel slug={p.slug} config={p.auction} fallback={statusLabel(p) ?? "Auction"} /> : statusLabel(p) ?? "One piece"}
+        </span>
       </span>
     ),
   }));

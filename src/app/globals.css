@@ -65,10 +65,11 @@ body {
   overflow-x: clip;
 }
 
-/* Selected text is usually small, so it is not set on DONKOR Blue. */
+/* Selected text is usually small, so it is not set on DONKOR Blue; Glacier
+   Blue (Rev 08) with black text is 17:1. */
 ::selection {
-  background: var(--c-black);
-  color: var(--c-chalk);
+  background: var(--c-glacier);
+  color: var(--c-black);
 }
 
 /* ---- Focus: always visible for keyboard users ------------------------------ */
@@ -84,8 +85,8 @@ body {
 }
 
 /* ---- Typography primitives ------------------------------------------------ */
-/* Revision 07 §02 (D-098): one variable family (Archivo, preview), hierarchy
-   from width, weight, size, spacing and line height (roles in tokens.css).
+/* Revision 07 §02 (D-098): three families (Rev 08 D-109: Saira · Marcellus ·
+   Archivo), hierarchy from family, width, weight, size, spacing and line height (roles in tokens.css).
    Class names are kept so every component inherits the system:
    .t-display    → extended editorial heading (wdth 125 · 800)
    .t-section    → extended section heading (wdth 118 · 700)
@@ -104,7 +105,7 @@ h1, h2, h3, h4 {
 }
 
 .t-display {
-  font-family: var(--font-primary);
+  font-family: var(--font-heading);
   font-stretch: var(--wd-display);
   font-weight: var(--fw-black);
   line-height: var(--lh-display);
@@ -113,12 +114,13 @@ h1, h2, h3, h4 {
 }
 
 .t-section {
-  font-family: var(--font-primary);
+  font-family: var(--font-editorial-display);
   font-stretch: var(--wd-section);
   font-weight: var(--fw-section);
-  line-height: 1;
+  font-synthesis: none;
+  line-height: 1.04;
   letter-spacing: var(--tracking-section);
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .t-nav {
@@ -132,7 +134,7 @@ h1, h2, h3, h4 {
 }
 
 .t-name {
-  font-family: var(--font-primary);
+  font-family: var(--font-heading);
   font-stretch: var(--wd-name);
   font-weight: var(--fw-name);
   letter-spacing: -0.005em;
@@ -274,8 +276,11 @@ h1, h2, h3, h4 {
   }
 }
 
-/* Rev 05 §05: on the homepage the thin Burgundy studio strip sits above the
-   bar, so the total top chrome is taller there. */
-html:has([data-site-chrome][data-home]) {
-  --header-height: calc(var(--header-bar-height) + var(--strip-height));
+/* Rev 08 Stage 01: on phones the homepage clock is a thin black line above
+   the bar, so the total top chrome is taller there (from 768px it sits in
+   the bar). */
+@media (max-width: 767px) {
+  html:has([data-site-chrome][data-home]) {
+    --header-height: calc(var(--header-bar-height) + var(--strip-height));
+  }
 }

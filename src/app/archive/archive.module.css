@@ -4,6 +4,7 @@
 
 .title {
   font-size: var(--fs-h1);
+  font-family: var(--font-heading);
   font-stretch: var(--wd-display);
   font-weight: var(--fw-black);
   line-height: var(--lh-display);

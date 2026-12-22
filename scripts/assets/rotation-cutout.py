@@ -10,7 +10,8 @@ exactly the method already approved for the catalogue still (D-087,
 scripts/assets/jacket-still-cutout.py). The original .mov and the served
 A-01 frames (rotation/lg, rotation/sm) are untouched and stay in the repo.
 
-Method (no AI, no generation, no colour grading — per frame):
+Method (no AI, no generation, no colour grading — per frame; Rev 08 D-116
+also clears ground seen through enclosed gaps):
   1. Decode the approved .mov losslessly (ffmpeg → PNG); use the same 120
      source frames as the manifest (src/content/rotation/jacket-001.json).
   2. Fit a 2-D quadratic to unambiguous ground pixels (blue-tinted, bright).
@@ -60,6 +61,19 @@ def cutout(C):
     sizes = ndimage.sum(solid, lab, range(1, n + 1))
     main = lab == (1 + int(np.argmax(sizes)))
     filled = ndimage.binary_fill_holes(main)
+    # Rev 08 (D-116): an enclosed hole that is predominantly the measured
+    # blue ground (seen through a gap between sleeve and body) is ground,
+    # not garment — it keeps its soft background alpha instead of being
+    # forced opaque. Light garment details (zip pulls, lining) are grey, not
+    # blue-tinted, and stay opaque.
+    holes = filled & ~main
+    hl, hn = ndimage.label(holes)
+    groundlike = (d < T1) & ((B - R) > 20)
+    for k in range(1, hn + 1):
+        comp = hl == k
+        area = int(comp.sum())
+        if area >= 40 and groundlike[comp].mean() > 0.7:
+            filled[comp] = False
     interior = ndimage.binary_erosion(filled, iterations=2)
     alpha[interior] = 1.0
     near = ndimage.binary_dilation(filled, iterations=3)

@@ -54,3 +54,15 @@ export function AuctionSummary({ slug, config, compact = false }: { slug: string
     </dl>
   );
 }
+
+/**
+ * Rev 08 Stage 06 (D-115): the ONE status label for an auction piece,
+ * everywhere it is named (exhibition plates, product page, listings). It
+ * reads the same store as the summary and panel, so a piece can never read
+ * "Auction open" in one place and "Closed" in another. `fallback` is the
+ * server-rendered label used until the store hydrates.
+ */
+export function AuctionPhaseLabel({ slug, config, fallback }: { slug: string; config: AuctionConfig; fallback: string }) {
+  const { state } = useAuction(slug, config);
+  return <span data-auction-status={state?.phase}>{state ? phaseLabel(state.phase) : fallback}</span>;
+}

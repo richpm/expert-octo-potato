@@ -8,7 +8,7 @@
  * Labelled placeholders demonstrate density until more archive material is
  * supplied; they carry no titles or dates.
  */
-import { brownJacket, srcSet } from "./campaign";
+import { brownJacket, filmFullLength, filmMid, filmPortrait, leatherProfile, srcSet } from "./campaign";
 
 export type ArchiveEntry = {
   id: string;
@@ -76,3 +76,30 @@ export function groupArchive(entries: ArchiveEntry[]): ArchiveGroup[] {
   if (undated.length) groups.push({ key: "undated", label: "Undated", entries: undated });
   return groups;
 }
+
+/**
+ * Rev 08 Stage 06 — Archive interaction TEST SET (separate preview route
+ * /archive/test only, never the Archive itself). Reuses approved campaign
+ * photographs and unaltered film stills purely to exercise zoom, pan, drag
+ * between photographs, pinch and overview with several images. Not archive
+ * content; nothing here is dated or located.
+ */
+const testPhoto = (img: typeof leatherProfile): ArchiveEntry =>
+  img.status === "supplied"
+    ? { id: `test-${img.id}`, date: null, kind: "photo", src: img.src[img.src.length - 1].url, srcSet: srcSet(img), width: img.width, height: img.height, alt: img.alt, location: null }
+    : { id: `test-${img.id}`, date: null, kind: "placeholder", alt: img.subject, location: null };
+
+export const archiveTestEntries: ArchiveEntry[] = [
+  ...archiveEntries.filter((e) => e.kind === "photo"),
+  ...[leatherProfile, filmFullLength, filmMid, filmPortrait].map(testPhoto),
+  {
+    id: "test-closeup",
+    date: null,
+    kind: "photo" as const,
+    src: "/media/campaign/campaign-photo-01-closeup-460.webp",
+    width: 460,
+    height: 460,
+    alt: "Close-up of the leather jacket's sleeve zip, mesh opening and pocket",
+    location: null,
+  },
+].filter((e) => e.kind === "photo");

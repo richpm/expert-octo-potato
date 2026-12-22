@@ -33,6 +33,7 @@
 .pageTitle {
   margin: 0 0 var(--space-5);
   font-size: var(--fs-h1);
+  font-family: var(--font-heading);
   font-stretch: var(--wd-display);
   font-weight: var(--fw-black);
   line-height: var(--lh-display);
@@ -129,10 +130,10 @@
 }
 
 .divisionLabel {
-  font-family: var(--font-display);
+  font-synthesis: none;
+  font-family: var(--font-editorial-display);
   font-stretch: var(--wd-section);
   font-weight: var(--fw-section);
-  text-transform: uppercase;
   font-size: var(--fs-h2);
   line-height: 0.95;
   overflow-wrap: anywhere;
@@ -151,11 +152,11 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-functional);
+  font-synthesis: none;
+  font-family: var(--font-editorial-display);
   font-size: var(--fs-h3);
   font-stretch: var(--wd-section);
   font-weight: var(--fw-section);
-  text-transform: uppercase;
   margin-bottom: var(--space-5);
 }
 

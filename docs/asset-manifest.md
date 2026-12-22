@@ -70,8 +70,20 @@ Verified on disk, not assumed: film X8fhT (in use), SSQQD (superseded, original 
 | `public/media/products/jacket-001/rotation-cutout/{lg,sm}/000–119.webp` (240 files, 7.3 MB) | The 120 approved rotation frames from `assets/products/jacket-001/originals/jacket-001-rotation-approved.mov` | Technical derivative (D-100): baked light-blue ground removed only; garment pixels not edited; full 910×512 frame kept; sm = premultiplied Lanczos 640×360. Reproducible: `ffmpeg -i …mov -vsync 0 f%03d.png` → `scripts/assets/rotation-cutout.py <dir>` | Temporary until isolated studio rotation photography arrives |
 | Landing scenes (no new file) | `campaign-film-02-poster.webp` (film 02 first frame), `campaign-photo-01-*.webp` (IMG_9849) | Shown unedited; alignment, mask, scale applied at display time only (`src/content/landing.ts`) | Supplied |
 
+## Revision 08 assets (2026-12-22)
+
+| Served file | Source (read-only original) | Treatment | Status / licence |
+| --- | --- | --- | --- |
+| `src/fonts/preview/saira-latin-wdth-wght.woff2` (112,240 B, sha256 785dd60f…) | `assets/fonts/saira/Saira-wdth-wght.ttf` (sha256 9d050fc5…) from `github.com/google/fonts/ofl/saira`, with `OFL.txt` | Latin subset (pyftsubset), both axes kept (wght 100–900, wdth 50–125); outlines unchanged. Licence copy `src/fonts/preview/LICENSE-Saira-OFL.txt` | SIL OFL 1.1, © The Saira Project Authors — preview substitute for Eurostile Extended / Medium (D-109) |
+| `src/fonts/preview/marcellus-latin-400.woff2` (14,612 B, sha256 be0eff42…) | `assets/fonts/marcellus/Marcellus-Regular.ttf` (sha256 1cf0cd10…) from `github.com/google/fonts/ofl/marcellus`, with `OFL.txt` | Latin subset; outlines unchanged. Licence copy `src/fonts/preview/LICENSE-Marcellus-OFL.txt` | SIL OFL 1.1, © Astigmatic — preview substitute for Cenzo Flare (D-109) |
+| `public/media/campaign/landing/lg/000–048.webp` (49 files, 2.5 MB, 1280×720) | `assets/campaign/originals/campaign-film-02-widescreen.mp4` frames 144–288 (every 3rd) | Unaltered frame extraction, WebP q80 — no grade, crop or retouch; zoom / focus applied at display time only (D-111) | Supplied (approved film) |
+| `public/media/campaign/landing/sq/000–036.webp` (37 files, 1.2 MB, 720×720) | `assets/campaign/originals/campaign-film-01.mp4` frames 144–288 (every 4th) | Unaltered extraction, Lanczos 960→720, WebP q76 (phones) | Supplied (approved film) |
+| `public/media/campaign/stills/film-01-f000-{960,640}.webp`, `film-01-f108-{960,640}.webp`, `film-02-f084-{1280,800}.webp` (384 KB) | Film 01 frames 0 and 108; film 02 frame 84 | Single frames, unaltered (Lanczos for the smaller copy), WebP q86–88 — homepage Slide Swipe and Archive test (D-113) | Supplied (approved films) |
+| `public/media/products/jacket-001/rotation-cutout/{lg,sm}/000–119.webp` (re-run) | As Rev 07 | `rotation-cutout.py` re-run with the enclosed-hole rule (D-116): only ground-coloured holes ≥ 40 px stay transparent; frame 0 alpha identical; garment pixels not edited | Temporary, as Rev 07 |
+
 ## Missing assets
 
+- **Revision 08:** editorial photography of the wider collection for the Slide Swipe (today: leather look only); isolated + on-model photography for the 16 products shown as typographic plates; editorial photography for the four 1/1 pieces; the garage crossed-arms still and white-outfit photograph (awaiting); a jacket-closed or arms-down on-model frame, or a higher-resolution film master, for a sharper landing meeting point; licensed Eurostile Extended / Medium, Cenzo Flare and GT America webfonts if they are to replace the preview substitutes.
 - **Revision 07 landing:** a frontal on-model photograph of the jacket with arms down (matching rotation frame 0), or the same shot with a layered/matte garment file, or a 360° turntable of the jacket worn in location; higher-resolution original of the garage frame (current 1280×720). Any of these allows a true seamless garment-to-photograph match (D-101).
 - **Editorial collection photography** for the Slide Swipe (only IMG_9725 is supplied) and product photography for 17 products.
 

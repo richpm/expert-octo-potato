@@ -1,20 +1,21 @@
 /**
- * Homepage modules — Revision 07 §06 order:
- *   landing (HomeLanding) → Slide Swipe → Shop New + Collection →
+ * Homepage modules — Revision 08 Stage 04 order:
+ *   landing (HomeLanding) → Slide Swipe → Shop New → Collection →
  *   flagship (FlagshipShop) → footer.
- * The flagship jacket appears ONLY in the landing and the flagship (§10).
- * Home Supply is withheld from the homepage. Garments without approved
- * photography are presented typographically (the shared index rows), never
- * as empty boxes (§10). No statements or slogans; nothing invented.
+ * Slide Swipe (D-113): the campaign's editorial sequence, continuing the
+ * landing reveal — approved photographs and unaltered film stills only (no
+ * discontinued brown-jacket photograph). It is the only photography that
+ * exists; collection photography replaces it here when supplied.
+ * Shop New / Collection (D-112): the shared image-led grid (Catalogue,
+ * controls off); garments awaiting photography show their typographic plate
+ * in the same square. The flagship jacket is NOT repeated in either.
+ * Home Supply is withheld from the homepage. Nothing invented.
  */
 import Link from "next/link";
-import { LEATHER_COLLECTION, hasPhotography, listed } from "@/content/products";
-import { brownJacket, srcSet, whiteOutfit, type CampaignImage } from "@/content/campaign";
-import { ProductStill } from "@/components/product/ProductStill";
-import { IndexList } from "@/components/catalogue/Catalogue";
+import { LEATHER_COLLECTION, listed } from "@/content/products";
+import { filmFullLength, filmMid, filmPortrait, leatherProfile, srcSet, whiteOutfit, type CampaignImage } from "@/content/campaign";
+import { Catalogue } from "@/components/catalogue/Catalogue";
 import { SlideSwipe, type SlideItem } from "@/components/swipe/SlideSwipe";
-import { displayName, priceLabel, statusLabel } from "@/content/products";
-import type { Product } from "@/lib/products/types";
 import styles from "./HomeModules.module.css";
 
 export const FLAGSHIP_SLUG = "leather-jacket";
@@ -25,15 +26,15 @@ const shopNewItems = others.filter((p) => p.status === "available").slice(0, 4);
 const collectionItems = [
   ...others.filter((p) => p.collection === LEATHER_COLLECTION && !shopNewItems.includes(p)),
   ...others.filter((p) => p.collection !== LEATHER_COLLECTION && !shopNewItems.includes(p)),
-].slice(0, 6);
+].slice(0, 8);
 
-/* Slide Swipe — supplied editorial photography of the wider collection only.
-   Awaiting photographs join automatically once supplied (campaign.ts). With
-   fewer than three photographs the row is not pinned (no empty scroll). */
-const editorial: CampaignImage[] = [brownJacket, whiteOutfit];
+/* Slide Swipe — approved campaign photography and film stills, varied
+   proportions. Awaiting photographs join automatically once supplied
+   (campaign.ts). With fewer than three the row is not pinned. */
+const editorial: CampaignImage[] = [leatherProfile, filmFullLength, filmMid, filmPortrait, whiteOutfit];
 
 export function HomeSlideSwipe() {
-  const sizes = "(max-width: 899px) 78vw, 40vw";
+  const sizes = "(max-width: 899px) 82vw, 60vw";
   const items: SlideItem[] = editorial.flatMap((img) =>
     img.status === "supplied"
       ? [
@@ -52,32 +53,6 @@ export function HomeSlideSwipe() {
   return <SlideSwipe items={items} variant="editorial" ariaLabel="Photography" pin={items.length >= 3} className={styles.swipe} />;
 }
 
-/** Photographed garments as image cards, the rest as index rows. */
-function Offer({ items, label }: { items: Product[]; label: string }) {
-  const pictured = items.filter(hasPhotography);
-  const indexed = items.filter((p) => !hasPhotography(p));
-  return (
-    <>
-      {pictured.length ? (
-        <ul role="list" className={styles.cards} aria-label={label}>
-          {pictured.map((p) => (
-            <li key={p.slug}>
-              <Link href={`/product/${p.slug}`} className={styles.card} data-product-card={p.slug}>
-                <ProductStill product={p} sizes="(max-width: 767px) 46vw, 23vw" />
-                <span className={styles.cardText}>
-                  <span className={`${styles.lookName} t-name`}>{displayName(p)}</span>
-                  <span className={`${styles.lookMeta} t-price`}>{statusLabel(p) ?? priceLabel(p)}</span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
-      <IndexList products={indexed} label={label} />
-    </>
-  );
-}
-
 export function ShopNew() {
   return (
     <section className={styles.section} aria-labelledby="shop-new" data-shop-new>
@@ -89,7 +64,7 @@ export function ShopNew() {
           Ready-to-wear
         </Link>
       </div>
-      <Offer items={shopNewItems} label="New" />
+      <Catalogue products={shopNewItems} layout="all" label="New" controls={false} />
     </section>
   );
 }
@@ -105,7 +80,7 @@ export function CollectionRow() {
           Shop all
         </Link>
       </div>
-      <Offer items={collectionItems} label="Collection" />
+      <Catalogue products={collectionItems} layout="all" label="Collection" controls={false} />
     </section>
   );
 }

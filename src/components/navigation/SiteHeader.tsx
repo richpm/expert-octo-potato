@@ -9,10 +9,11 @@
  * - Hides while scrolling down; returns on scrolling up (and whenever a
  *   control inside it has keyboard focus or the Shop menu is open).
  * - The logo is INDEPENDENT of the bar: a 3D metal coin that stays visible.
- * - Homepage only: a very thin, centred Burgundy strip above the bar with
- *   the studio's date and live time (America/New_York,
- *   provisional). It moves with the bar.
- * - Shop opens a compact dropdown (All · Exclusive [1/1, Limited] ·
+ * - Homepage only: the studio's date and live time (America/New_York,
+ *   provisional), monochrome (Rev 08 Stage 01): inside the bar from 768px,
+ *   a thin black line above it on phones. It moves with the bar.
+ * - Rev 08 Stage 02: Shop opens a FULL-WIDTH editorial panel under the bar
+ *   (it no longer sits over page headings in the corner) (All · Exclusive [1/1, Limited] ·
  *   Ready-to-wear [Collections, Accessories]) on hover, click,
  *   tap and keyboard; it closes when a department is chosen, on Escape,
  *   click outside, focus leaving and pointer leaving. Narrow screens: the
@@ -148,7 +149,6 @@ export function SiteHeader() {
   return (
     <>
       <div className={styles.chrome} data-hidden={isHidden || undefined} data-home={home || undefined} data-site-chrome>
-        {home ? <StudioClock className={styles.strip} /> : null}
         <header className={styles.bar} onFocus={() => setHidden(false)} data-nav-bar>
           <div className={styles.left}>
             <div ref={shopRef} className={styles.shop} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onBlur={onBlur}>
@@ -172,12 +172,12 @@ export function SiteHeader() {
                 <span className={styles.narrow}>Menu</span>
               </button>
 
-              <div ref={panelRef} id={menuId} className={styles.panel} data-open={open ? "" : undefined} onKeyDown={onPanelKeyDown} data-shop-menu>
-                <nav aria-label="Shop">
+              <div ref={panelRef} id={menuId} className={styles.panel} data-open={open ? "" : undefined} onKeyDown={onPanelKeyDown} data-shop-menu data-lenis-prevent>
+                <nav aria-label="Shop" className={styles.panelInner}>
                   <ul role="list" className={styles.departments}>
                     {shopDepartments.map((d) => (
                       <li key={d.id}>
-                        <Link href={d.href} className={styles.department} aria-current={isCurrent(d.href) ? "page" : undefined} tabIndex={open ? undefined : -1} onClick={choose}>
+                        <Link href={d.href} className={styles.department} data-department={d.id} aria-current={isCurrent(d.href) ? "page" : undefined} tabIndex={open ? undefined : -1} onClick={choose}>
                           {d.label}
                         </Link>
                         {d.children ? (
@@ -197,7 +197,7 @@ export function SiteHeader() {
                     ))}
                   </ul>
                 </nav>
-                <ul role="list" className={styles.more} aria-label="More">
+                <ul role="list" className={`${styles.more} ${styles.panelInner}`} aria-label="More">
                   {primaryLinks.map((l) => (
                     <li key={l.id}>
                       <Link href={l.href} className={styles.department} tabIndex={open ? undefined : -1} onClick={choose}>
@@ -222,6 +222,9 @@ export function SiteHeader() {
           </div>
 
           <div className={styles.right}>
+            {/* Rev 08 Stage 01: monochrome — in the bar on wide screens, a thin
+                black line above it on phones (no Burgundy strip). */}
+            {home ? <StudioClock className={styles.barClock} /> : null}
             <button type="button" className={styles.item} aria-haspopup="dialog" onClick={bagUi.open} data-bag-button>
               Bag <span className={styles.count} data-bag-count>({count})</span>
               <span className="visually-hidden"> {count === 1 ? "item" : "items"}</span>

@@ -247,15 +247,19 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   const closed = await page.evaluate(() => ({ open: !!document.querySelector("dialog[open]"), focus: document.activeElement?.textContent }));
   pass("Escape closes the size guide and returns focus", !closed.open && closed.focus === "Size guide", closed.focus);
 
-  // Revision 04: the compact Shop menu never covers the purchase panel.
+  // Revision 08 Stage 02: the Shop menu is a full-width editorial panel that
+  // overlays the page only while open; closing it leaves the purchase panel
+  // reachable (supersedes the Rev 04 compact-menu check).
   await page.locator("[data-shop-toggle]").click();
   await wait(400);
+  await page.keyboard.press("Escape");
+  await wait(900);
   const clear = await page.evaluate(() => {
     const p = document.querySelector("[data-purchase-panel]").getBoundingClientRect();
-    const m = document.querySelector("[data-shop-menu]").getBoundingClientRect();
-    return m.right <= p.left || m.left >= p.right || m.bottom <= p.top || m.top >= p.bottom;
+    const hit = document.elementFromPoint(p.left + p.width / 2, p.top + 20);
+    return getComputedStyle(document.querySelector("[data-shop-menu]")).visibility === "hidden" && !!hit?.closest("[data-purchase-panel]");
   });
-  pass("Shop menu does not cover the purchase panel", clear);
+  pass("Shop menu closes clear of the purchase panel", clear);
   await page.keyboard.press("Escape");
 
   await page.goto(`${BASE}/product/corset`, { waitUntil: "networkidle" });

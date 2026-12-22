@@ -88,11 +88,20 @@
   text-decoration-color: currentColor;
 }
 
-/* Hairline scrubber. */
+/* Hairline scrubber — hidden until keyboard focus (Rev 08 Stage 06). */
 .range {
   display: inline-flex;
   align-items: center;
   min-height: var(--touch-target);
+}
+
+.range:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .range input {

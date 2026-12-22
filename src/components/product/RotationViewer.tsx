@@ -358,8 +358,10 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
       </div>
       </div>
 
-      {/* Quiet controls (Rev 07 §07): no boxes, no degree readout. The
-          range stays for keyboard and assistive technology. */}
+      {/* Quiet controls (Rev 07 §07; Rev 08 Stage 06): no boxes, no degree
+          readout, no visible slider. The range stays in the focus order for
+          keyboard and assistive technology and appears only while focused;
+          drag (pointer) and swipe (touch) on the image are the visible way. */}
       <div className={styles.controls}>
         <button
           type="button"

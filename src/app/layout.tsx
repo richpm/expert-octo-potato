@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { fontVariables } from "./fonts";
 import { MotionProvider } from "@/lib/motion/MotionProvider";
 import { SiteHeader } from "@/components/navigation/SiteHeader";
+import { PreviewMode } from "@/components/dev/PreviewMode";
 import { BagPanel } from "@/components/bag/BagPanel";
 import { BagToast } from "@/components/bag/BagToast";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <MotionProvider>
           <SiteHeader />
+          <PreviewMode />
           <main id="main" tabIndex={-1}>
             {children}
           </main>

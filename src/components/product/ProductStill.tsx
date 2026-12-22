@@ -8,11 +8,17 @@
  *   to it; on touch screens the two images become a horizontal swipe.
  * - Legacy video media without a still: the approved poster on its A-01
  *   environment (kept only as a fallback).
- * - No media: a clearly labelled placeholder (CLAUDE.md "Placeholders").
+ * - No approved photography (Rev 08 Stage 05, D-112): a typographic plate in
+ *   the SAME square — its category set in the editorial face (the name stays
+ *   in the caption beneath, never repeated) — so a grid
+ *   of mixed products stays uniform and complete. Never an empty box or a
+ *   technical note. `?preview=layout` (private review mode, PreviewMode)
+ *   labels each plate with the photography it needs.
  */
 import type { CSSProperties } from "react";
 import type { Product, ProductImage } from "@/lib/products/types";
-import { Placeholder } from "@/components/placeholder/Placeholder";
+import { styleLabel } from "@/lib/products/types";
+import { displayName, editionLabel } from "@/content/products";
 import styles from "./ProductStill.module.css";
 
 type Props = {
@@ -91,9 +97,11 @@ export function ProductStill({ product, sizes = "(min-width: 1024px) 25vw, 50vw"
     );
   }
 
+  const kicker = editionLabel(product) ?? (product.division === "exclusive" ? "Exclusive" : product.division === "supply" ? "Home Supply" : "Ready-to-wear");
   return (
-    <span className={cls(styles.square, styles.pending, className)} data-still="placeholder">
-      <Placeholder subject={product.officialName ?? product.workingName} reason="Awaiting photography" ratio="1 / 1" tone="chalk" surface="chalk" className={styles.placeholder} />
+    <span className={cls(styles.square, styles.plate, className)} data-surface="chalk" data-still="plate" data-photography="required" role="img" aria-label={displayName(product)}>
+      <span className={styles.plateKicker} aria-hidden="true">{kicker}</span>
+      <span className={styles.plateName} aria-hidden="true">{product.style ? styleLabel[product.style] : product.division === "exclusive" ? "Exclusive" : "Ready-to-wear"}</span>
     </span>
   );
 }

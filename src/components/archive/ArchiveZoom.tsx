@@ -54,8 +54,14 @@ export function ArchiveZoom({ groups }: { groups: ArchiveGroup[] }) {
     const s = Math.max(fit.current, Math.min(fit.current * MAX_ZOOM, c.s));
     const mw = map.offsetWidth * s;
     const mh = map.offsetHeight * s;
-    const x = mw <= vw ? (vw - mw) / 2 : Math.min(0, Math.max(vw - mw, c.x));
-    const y = mh <= vh ? (vh - mh) / 2 : Math.min(0, Math.max(vh - mh, c.y));
+    // Rev 08: the empty margin the overview leaves around a small map stays
+    // available while zoomed, so a zoom near the map's edge stays anchored on
+    // the cursor instead of jumping to the edge.
+    const padX = Math.max(0, (vw - map.offsetWidth * fit.current) / 2);
+    const padY = Math.max(0, (vh - map.offsetHeight * fit.current) / 2);
+    // At the overview scale both bounds meet at the centred position.
+    const x = Math.min(Math.max(padX, (vw - mw) / 2), Math.max(Math.min(vw - mw - padX, (vw - mw) / 2), c.x));
+    const y = Math.min(Math.max(padY, (vh - mh) / 2), Math.max(Math.min(vh - mh - padY, (vh - mh) / 2), c.y));
     return { x, y, s };
   }, []);
 

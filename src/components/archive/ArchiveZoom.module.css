@@ -173,7 +173,7 @@
   padding: 3px 6px;
   background: rgb(0 0 0 / 0.78);
   color: var(--c-chalk);
-  font-size: 0.6875rem;
+  font-size: 0.75rem; /* 12px (Rev 08: min label size) */
   font-weight: var(--fw-medium);
   letter-spacing: 0.03em;
   font-stretch: var(--wd-nav);

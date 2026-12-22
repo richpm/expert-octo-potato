@@ -19,10 +19,12 @@
  * recovered STAY blurred (D-080) — a closed listing, not a sold-out one.
  * No rotation anywhere in the catalogue (rotation lives on RTW product pages).
  *
- * Revision 07 §09–§10: products WITH approved photography are image tiles;
- * products still awaiting photography are an intentional typographic index
- * (name, category, price / status), each row a full-width link — no empty
- * boxes, no placeholder notes. Filters apply to both.
+ * Revision 08 Stage 05 (D-112): ONE uniform grid for every product — four
+ * per row on desktop, three on tablets, two on phones. Products without
+ * approved photography show a typographic plate in the same square
+ * (ProductStill), so the collection reads complete. The Rev 07 typographic
+ * index remains as an optional view ("Index"). Filters show counts and
+ * apply to both views. `controls={false}` renders the grid alone (homepage).
  */
 
 import Link from "next/link";
@@ -44,7 +46,11 @@ type Props = {
   /** Products shown in the RTW featured row (slugs). */
   featured?: string[];
   label?: string;
+  /** Filters and the Grid / Index toggle (default on). */
+  controls?: boolean;
 };
+
+type View = "grid" | "index";
 
 const SIZES: Record<CatalogueLayout, string> = {
   all: "(min-width: 1024px) 22vw, 48vw",
@@ -53,8 +59,9 @@ const SIZES: Record<CatalogueLayout, string> = {
   supply: "(min-width: 1024px) 22vw, 48vw",
 };
 
-export function Catalogue({ products, layout, featured = [], label = "Products" }: Props) {
+export function Catalogue({ products, layout, featured = [], label = "Products", controls = true }: Props) {
   const [style, setStyle] = useState<Style | "all">("all");
+  const [view, setView] = useState<View>("grid");
   const styles_ = useMemo(() => {
     const present = new Set(products.map((p) => p.style).filter((s): s is Style => !!s));
     return (Object.keys(styleLabel) as Style[]).filter((s) => present.has(s));
@@ -63,8 +70,7 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
   const shown = style === "all" ? products : products.filter((p) => p.style === style);
   const featuredItems = layout === "rtw" ? shown.filter((p) => featured.includes(p.slug) && hasPhotography(p)) : [];
   const rest = layout === "rtw" ? shown.filter((p) => !featuredItems.includes(p)) : shown;
-  const pictured = (list: Product[]) => list.filter(hasPhotography);
-  const indexed = (list: Product[]) => list.filter((p) => !hasPhotography(p));
+  const count = (s: Style | "all") => (s === "all" ? products.length : products.filter((p) => p.style === s).length);
 
   // Exclusive: 1/1 and Limited as visible sub-sections (no extra menu).
   const groups =
@@ -77,14 +83,30 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
   const showGroupHeads = !!groups && groups.length > 1;
 
   return (
-    <div className={styles.catalogue} data-layout={layout}>
-      {styles_.length > 1 && layout !== "exclusive" ? (
-        <div className={styles.filters} role="group" aria-label="Filter by style">
-          {(["all", ...styles_] as const).map((s) => (
-            <button key={s} type="button" className={styles.filter} aria-pressed={style === s} onClick={() => setStyle(s)} data-filter={s}>
-              {s === "all" ? "All" : styleLabel[s]}
-            </button>
-          ))}
+    <div className={styles.catalogue} data-layout={layout} data-view={view}>
+      {controls ? (
+        <div className={styles.controls}>
+          {styles_.length > 1 && layout !== "exclusive" ? (
+            <div className={styles.filters} role="group" aria-label="Filter by style">
+              {(["all", ...styles_] as const).map((s) => (
+                <button key={s} type="button" className={styles.filter} aria-pressed={style === s} onClick={() => setStyle(s)} data-filter={s}>
+                  <span className={styles.filterLabel}>{s === "all" ? "All" : styleLabel[s]}</span>
+                  <span className={styles.count} aria-label={`, ${count(s)} products`}>
+                    {count(s)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <span />
+          )}
+          <div className={styles.views} role="group" aria-label="View">
+            {(["grid", "index"] as const).map((v) => (
+              <button key={v} type="button" className={styles.viewBtn} aria-pressed={view === v} onClick={() => setView(v)} data-view={v}>
+                {v === "grid" ? "Grid" : "Index"}
+              </button>
+            ))}
+          </div>
         </div>
       ) : null}
 
@@ -100,26 +122,30 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
         groups.map(([heading, items]) => (
           <section key={heading} className={styles.group} aria-label={heading} data-edition-group={heading}>
             {showGroupHeads ? <h2 className={`${styles.groupHead} t-section`}>{heading}</h2> : null}
-            {pictured(items).length ? (
-              <ul role="list" className={styles.grid} aria-label={heading}>
-                {pictured(items).map((p, i) => (
+            {view === "grid" ? (
+              <ul role="list" className={styles.grid} aria-label={heading} key={style} data-product-grid>
+                {items.map((p, i) => (
                   <Tile key={p.slug} product={p} layout={layout} index={i} />
                 ))}
               </ul>
-            ) : null}
-            <IndexList products={indexed(items)} label={heading} supply={layout === "supply"} />
+            ) : (
+              <IndexList products={items} label={heading} supply={layout === "supply"} />
+            )}
           </section>
         ))
       ) : (
         <>
-          {pictured(rest).length ? (
-            <ul role="list" className={styles.grid} aria-label={label}>
-              {pictured(rest).map((p, i) => (
-                <Tile key={p.slug} product={p} layout={layout} index={i} />
-              ))}
-            </ul>
-          ) : null}
-          <IndexList products={indexed(rest)} label={label} supply={layout === "supply"} />
+          {view === "grid" ? (
+            rest.length ? (
+              <ul role="list" className={styles.grid} aria-label={label} key={style} data-product-grid>
+                {rest.map((p, i) => (
+                  <Tile key={p.slug} product={p} layout={layout} index={i} />
+                ))}
+              </ul>
+            ) : null
+          ) : (
+            <IndexList products={rest} label={label} supply={layout === "supply"} />
+          )}
         </>
       )}
       {shown.length === 0 ? <p className={styles.empty}>Nothing in this view yet.</p> : null}

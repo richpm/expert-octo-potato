@@ -133,12 +133,64 @@
   mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 calc(100% - var(--feather)), transparent 100%);
 }
 
-/* ---- Placeholder --------------------------------------------------------- */
-.pending {
-  display: block;
+/* ---- Typographic plate (no approved photography yet — Rev 08 D-112) ----- */
+.plate {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  place-items: stretch;
+  align-content: stretch;
+  padding: 7%;
+  color: var(--c-black);
+  transition: background-color var(--dur-feedback) var(--ease-settle);
 }
 
-.placeholder {
-  width: 100%;
-  height: 100%;
+.plateKicker {
+  font-size: min(var(--fs-annotation), 4.6cqi);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--c-grey-ink);
+}
+
+.plateName {
+  align-self: center;
+  justify-self: center;
+  font-family: var(--font-editorial-display);
+  font-synthesis: none;
+  font-size: min(2.75rem, 14cqi);
+  line-height: 1;
+  color: var(--c-grey-ink);
+  transition: transform 600ms var(--ease-weighted), color 600ms var(--ease-weighted);
+}
+
+/* Hover / focus on the enclosing link: the plate warms and the name settles. */
+:global(a:hover) .plate,
+:global(a:focus-visible) .plate {
+  background-color: #e8e7e0;
+}
+
+:global(a:hover) .plateName {
+  transform: translate3d(0, -0.2rem, 0);
+  color: var(--c-black);
+}
+
+/* Private review mode only (?preview=layout): name the missing photography. */
+:global(html[data-preview="layout"]) .plate::after {
+  content: "Layout demonstration · photography required";
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  padding: 0.2rem 0.4rem;
+  background: var(--c-black);
+  color: var(--c-chalk);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plateName {
+    transition: none;
+  }
 }

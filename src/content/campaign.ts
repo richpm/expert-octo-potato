@@ -81,6 +81,28 @@ export const leatherGarage: CampaignImage = {
   ratio: "4 / 5",
 };
 
+/**
+ * Revision 08 Stage 04 (D-113): editorial stills from the two APPROVED
+ * campaign films — single frames extracted unaltered (no grading, crop or
+ * retouch), for the homepage Slide Swipe. Frame numbers are of the originals
+ * in assets/campaign/originals/.
+ */
+const still = (id: string, file: string, w: number, h: number, small: number, alt: string): CampaignImage => ({
+  status: "supplied",
+  id,
+  src: [
+    { width: small, url: `${dir}/stills/${file}-${small}.webp` },
+    { width: w, url: `${dir}/stills/${file}-${w}.webp` },
+  ],
+  width: w,
+  height: h,
+  alt,
+});
+
+export const filmFullLength = still("film-full-length", "film-01-f000", 960, 960, 640, "The leather jacket worn full length, arms crossed, in a garage at night");
+export const filmMid = still("film-mid", "film-02-f084", 1280, 720, 800, "The leather jacket worn, arms crossed, beside a silver car in a garage at night");
+export const filmPortrait = still("film-portrait", "film-01-f108", 960, 960, 640, "Portrait — the leather jacket worn, arms crossed, in a garage at night");
+
 /** Authentic square crop of Photograph 1 (sleeve zip, mesh, pocket, leather) for the close-up magnifier. */
 export const leatherCloseUp = {
   src: `${dir}/campaign-photo-01-closeup-460.webp`,

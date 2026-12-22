@@ -72,6 +72,7 @@
 .plateName {
   align-self: end;
   padding-bottom: var(--space-4);
+  font-family: var(--font-heading);
   font-stretch: var(--wd-display);
   /* Sized so the longest single word fits the plate: words never split. */
   /* Scales with the plate itself: a 10-letter word at 125 % / 800 fits. */

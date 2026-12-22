@@ -10,7 +10,7 @@
   border-top: 1px solid rgb(241 240 234 / 0.08);
   background: var(--c-black);
   color: var(--c-chalk);
-  font-size: 0.6875rem;
+  font-size: 0.75rem; /* 12px (Rev 08: min label size) */
   font-stretch: var(--wd-nav);
   font-weight: var(--fw-medium);
   letter-spacing: var(--tracking-nav);
@@ -67,7 +67,7 @@
 .list a,
 .notice,
 .motion {
-  font-size: 0.6875rem;
+  font-size: 0.75rem; /* 12px (Rev 08: min label size) */
 }
 
 @media (pointer: coarse) {

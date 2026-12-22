@@ -10,8 +10,9 @@
   align-items: baseline;
   gap: 0.4em;
   font-size: 1.25rem;
-  font-stretch: var(--wd-section);
-  font-weight: var(--fw-section);
+  font-family: var(--font-primary);
+  font-stretch: var(--wd-nav);
+  font-weight: var(--fw-bold);
   text-transform: uppercase;
 }
 

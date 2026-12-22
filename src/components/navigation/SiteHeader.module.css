@@ -1,4 +1,4 @@
-/* ---- Chrome (Rev 05 §05): Burgundy strip (homepage) + thin bar ---------- */
+/* ---- Chrome (Rev 05 §05 · Rev 08 Stages 01–02): one bar, monochrome clock */
 .chrome {
   position: fixed;
   inset: 0 0 auto 0;
@@ -37,6 +37,33 @@
 .right {
   display: flex;
   align-items: center;
+}
+
+/* Studio clock, monochrome: grey type on the bar, never a coloured strip. */
+.right .barClock {
+  height: auto;
+  padding-inline: var(--space-3);
+  background: none;
+  color: var(--c-grey-mist);
+  font-size: var(--fs-annotation);
+}
+
+@media (max-width: 767px) {
+  .chrome[data-home] {
+    padding-top: var(--strip-height);
+  }
+
+  /* The bar's backdrop-filter makes it the containing block: sit the
+     clock line directly above it. */
+  .right .barClock {
+    position: absolute;
+    top: calc(-1 * var(--strip-height));
+    left: 0;
+    right: 0;
+    height: var(--strip-height);
+    background: rgb(0 0 0 / 0.86);
+    font-size: 0.6875rem;
+  }
 }
 
 /* Compact buttons, bold small text. */
@@ -108,10 +135,12 @@
   transition: top var(--dur-panel) var(--ease-settle);
 }
 
-/* Homepage: below the strip while the chrome shows; to the very top once
-   the bar has hidden. */
-.logoLink[data-home]:not([data-bar-hidden]) {
-  top: calc(var(--strip-height) + (var(--header-bar-height) - var(--coin-w) * 611 / 1174) / 2);
+/* Phones, homepage: below the clock line while the chrome shows; to the
+   very top once the bar has hidden. */
+@media (max-width: 767px) {
+  .logoLink[data-home]:not([data-bar-hidden]) {
+    top: calc(var(--strip-height) + (var(--header-bar-height) - var(--coin-w) * 611 / 1174) / 2);
+  }
 }
 
 .logoLink:focus-visible {
@@ -126,46 +155,51 @@
   filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
 }
 
-/* ---- Shop: compact dropdown --------------------------------------------- */
+/* ---- Shop: full-width editorial panel (Rev 08 Stage 02) ----------------
+   Anchored to the fixed chrome (not to the toggle), so it spans the whole
+   viewport directly under the bar and never sits over page headings in a
+   corner. Columns: All · Exclusive (1/1, Limited) · Ready-to-wear
+   (Collections, Accessories). Opens with a short, weighted reveal. */
 .shop {
-  position: relative;
+  position: static;
 }
 
 .narrow,
-.more {
+.panel .more {
   display: none;
 }
 
 .panel {
   position: absolute;
-  top: calc(100% + 1px);
+  top: 100%;
   left: 0;
-  min-width: 13.5rem;
-  /* Never wider than the screen, open or closed (closed it still occupies
-     layout: wider Rev 07 type pushed 320px screens into overflow). */
-  max-width: calc(100vw - var(--gutter));
+  right: 0;
   box-sizing: border-box;
-  padding: var(--space-3) var(--space-4) var(--space-4);
-  background: rgb(0 0 0 / 0.86);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background: var(--c-black);
   color: var(--c-chalk);
-  border: 1px solid rgb(241 240 234 / 0.1);
-  border-top: 0;
+  border-bottom: 1px solid var(--c-rule-dark);
+  box-shadow: 0 2rem 3rem rgb(0 0 0 / 0.35);
   visibility: hidden;
   opacity: 0;
-  transform: translate3d(0, -0.25rem, 0);
+  clip-path: inset(0 0 100% 0);
   transition:
-    opacity var(--dur-feedback) var(--ease-settle),
-    transform var(--dur-feedback) var(--ease-settle),
-    visibility 0s linear var(--dur-feedback);
+    opacity var(--dur-panel) var(--ease-settle),
+    clip-path var(--dur-panel) var(--ease-settle),
+    visibility 0s linear var(--dur-panel);
 }
 
 .panel[data-open] {
   visibility: visible;
   opacity: 1;
-  transform: none;
+  clip-path: inset(0 0 0 0);
   transition-delay: 0s;
+}
+
+.panelInner {
+  display: block;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-6) var(--gutter) var(--space-7);
 }
 
 .departments,
@@ -176,38 +210,73 @@
   list-style: none;
 }
 
-.department,
-.sub {
-  display: flex;
+.departments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6) var(--gutter);
+}
+
+.departments > li {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--c-rule-dark);
+}
+
+/* Department: the architectural face (product-name role), large. */
+.department {
+  display: inline-flex;
   align-items: center;
-  min-height: 1.875rem;
-  font-size: var(--fs-nav);
-  font-stretch: var(--wd-nav);
-  font-weight: var(--fw-bold);
-  letter-spacing: var(--tracking-nav);
+  min-height: var(--touch-target);
+  font-family: var(--font-heading);
+  font-stretch: var(--wd-display);
+  font-weight: 600;
+  font-size: var(--fs-h2);
+  line-height: 1;
+  letter-spacing: 0;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--c-chalk);
 }
 
+.subs {
+  margin-top: var(--space-2);
+}
+
 .sub {
-  padding-left: var(--space-4);
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  font-size: var(--fs-nav);
+  font-stretch: var(--wd-nav);
   font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  text-decoration: none;
   color: var(--c-grey-mist);
+  transition: color var(--dur-feedback) var(--ease-settle);
+}
+
+.sub::before {
+  content: "—";
+  margin-right: 0.75em;
+  color: var(--c-grey-ink);
+}
+
+.department,
+.sub {
+  text-underline-offset: 0.3em;
 }
 
 .department:hover,
-.sub:hover,
+.sub:hover {
+  color: var(--c-chalk);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+
 .department[aria-current="page"],
 .sub[aria-current="page"] {
   color: var(--c-chalk);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.4em;
-}
-
-.department[aria-current="page"],
-.sub[aria-current="page"] {
   text-decoration-color: var(--c-donkor-blue);
   text-decoration-thickness: 2px;
 }
@@ -215,17 +284,17 @@
 .department:focus-visible,
 .sub:focus-visible {
   outline-color: var(--c-chalk);
+  outline-offset: 2px;
 }
 
 @media (pointer: coarse) {
-  .department,
   .sub {
     min-height: var(--touch-target);
   }
 }
 
 /* Narrow screens: the toggle reads "Menu"; Archive / Information join the
-   panel (still one navigation system). */
+   panel (still one navigation system); departments stack. */
 @media (max-width: 767px) {
   .wide,
   .wideItem {
@@ -236,24 +305,40 @@
     display: inline;
   }
 
-  .more {
-    display: block;
-    margin-top: var(--space-3);
-    padding-top: var(--space-3);
-    border-top: 1px solid rgb(241 240 234 / 0.14);
+  .departments {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .panelInner {
+    padding-block: var(--space-4) var(--space-5);
+  }
+
+  .panel .more {
+    display: flex;
+    gap: var(--space-5);
+    padding: 0 var(--gutter) var(--space-6);
+  }
+
+  .more .department {
+    font-family: var(--font-primary);
+    font-stretch: var(--wd-nav);
+    font-size: var(--fs-nav);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--tracking-nav);
   }
 
   .panel {
-    left: calc(var(--space-2) - var(--gutter));
-    width: 100vw;
-    min-width: 0;
-    padding-inline: var(--gutter);
+    max-height: calc(100svh - var(--header-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .chrome,
-  .logoLink {
+  .logoLink,
+  .panel {
     transition: none;
   }
 }
