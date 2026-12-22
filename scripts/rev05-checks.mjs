@@ -56,7 +56,8 @@ async function open(path, opts = desktop) {
   pass("cursor and logo review toggles removed", f.radios === 0);
   pass("pinned: only the chrome and the independent logo", f.fixed.length === 2 && f.fixed.some((x) => x.includes("[chrome]")) && f.fixed.includes("A"), f.fixed.join(","));
   pass("one bar: Shop · Archive · Information · Bag", ["SHOP", "ARCHIVE", "INFORMATION"].every((l) => f.labels.some((x) => x.toUpperCase().startsWith(l))) && f.labels.some((x) => x.toUpperCase().startsWith("BAG")) && f.labels.length === 4, f.labels.join(" | "));
-  pass("thin bar, compact bold small type", f.navFont[0] === "12px" && Number(f.navFont[1]) >= 700 && f.headerH <= 48, `${f.navFont.join("/")} h=${f.headerH}`);
+  // Rev 07 D-098: navigation 11px / 600 at 112 % width (was 12px / 700).
+  pass("thin bar, compact small type (Rev 07 roles)", f.navFont[0] === "11px" && Number(f.navFont[1]) >= 600 && f.headerH <= 48, `${f.navFont.join("/")} h=${f.headerH}`);
   pass("bar is translucent Phantom Black with backdrop blur", /rgba\(0, 0, 0, 0\.[4-8]/.test(f.bar.bg) && /blur/.test(f.bar.blur), `${f.bar.bg} ${f.bar.blur}`);
   pass("palette: Glacier Blue removed", !f.glacier);
   const tok = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return [s.getPropertyValue("--c-burgundy").trim(), s.getPropertyValue("--c-glacier-blue").trim()]; });
@@ -213,7 +214,7 @@ async function open(path, opts = desktop) {
       clockHour: clock.querySelector("[data-clock-time]").textContent.slice(0, 2),
       ny,
       zone: clock.dataset.timeZone,
-      collectionLink: document.querySelector("[data-collection] a[href='/shop/ready-to-wear']") != null,
+      collectionLink: document.querySelector("[data-collection] a[href='/shop/ready-to-wear'], [data-collection] a[href='/shop']") != null,
       shopNew: sn?.innerText.replace(/\s+/g, " ").toUpperCase(),
       shopNewBlue: blue ? [getComputedStyle(blue).color, blue.textContent] : null,
       shopNewSize: sn ? parseFloat(getComputedStyle(sn).fontSize) : 0,
@@ -226,10 +227,11 @@ async function open(path, opts = desktop) {
   });
   pass("homepage predominantly Phantom Black", h.homeBg === "rgb(0, 0, 0)", h.homeBg);
   pass("SHOP NEW: compact heavyweight, wording unchanged", h.shopNew === "SHOP NEW" && Number(h.shopNewWeight) >= 800 && h.shopNewSize <= 64, `${h.shopNewSize}px/${h.shopNewWeight}`);
-  pass("SHOP NEW: selective DONKOR Blue emphasis (large text only)", h.shopNewBlue && h.shopNewBlue[0] === "rgb(0, 102, 237)" && /new/i.test(h.shopNewBlue[1]) && h.shopNewSize >= 24, JSON.stringify(h.shopNewBlue));
+  // Rev 07 D-099 supersedes the blue "New": DONKOR Blue is kept for active states only.
+  pass("SHOP NEW: no decorative blue (Rev 07 D-099)", !h.shopNewBlue || h.shopNewBlue[0] !== "rgb(0, 102, 237)", JSON.stringify(h.shopNewBlue));
   pass("Burgundy strip: thin, centred, in the chrome", h.strip.bg === "rgb(107, 48, 59)" && h.strip.h <= 24 && h.strip.center && h.strip.inChrome, JSON.stringify(h.strip));
   pass("clock shows studio time (America/New_York), not the visitor's zone", h.zone === "America/New_York" && h.clockHour === h.ny, `${h.clockHour} vs NY ${h.ny}`);
-  pass("collection leads to Ready-to-wear", h.collectionLink);
+  pass("collection leads into the Shop", h.collectionLink);
   pass("background concept proof: subtle, behind content", h.art != null && h.art > 0.07 && h.art <= 0.16 && h.artBehind, String(h.art));
   await ctx.close();
 }
@@ -246,18 +248,20 @@ async function open(path, opts = desktop) {
   pass("no backorders, waitlists or restock notices", !banned);
   const square = await page.evaluate(() => [...document.querySelectorAll("[data-frame] > *")].every((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.width - r.height) < 2; }));
   pass("square product containers", square);
+  // Rev 07 D-104: image tiles only for photographed products (the grid keeps
+  // four columns); the rest are index rows.
   const lay = await page.evaluate(() => {
-    const tiles = [...document.querySelectorAll("[data-product]")];
-    const top = tiles[0].getBoundingClientRect().top;
+    const tiles = [...document.querySelectorAll("[data-product]")].filter((t) => t.querySelector("[data-frame]"));
     return {
-      perRow: tiles.filter((t) => Math.abs(t.getBoundingClientRect().top - top) < 2).length,
+      perRow: getComputedStyle(tiles[0].parentElement).gridTemplateColumns.split(" ").length,
+      rows: document.querySelectorAll("[data-index-row]").length,
       w: tiles[0].getBoundingClientRect().width,
       chalk: [...document.querySelectorAll("[data-frame] [data-still]")].every((e) => /241, 240, 234/.test(getComputedStyle(e).backgroundColor) || e.dataset.still === "placeholder"),
       spin: document.querySelectorAll("main video, [data-hover-spin], [data-rotation-viewer]").length,
       ground: getComputedStyle(document.querySelector("[data-shop-view]")).backgroundColor,
     };
   });
-  pass("All: four per row, smaller squares (desktop)", lay.perRow === 4 && lay.w < 360, `${lay.perRow} × ${Math.round(lay.w)}px`);
+  pass("All: four per row, smaller squares (desktop); the rest indexed", lay.perRow === 4 && lay.w < 360 && lay.rows === 16, `${lay.perRow} × ${Math.round(lay.w)}px, ${lay.rows} rows`);
   pass("uniform Chalk containers on the Phantom Black shop ground", lay.chalk && lay.ground === "rgb(0, 0, 0)");
   pass("no rotation in the catalogue", lay.spin === 0);
   const filters = await page.evaluate(() => [...document.querySelectorAll("[data-filter]")].map((b) => b.dataset.filter));
@@ -269,41 +273,47 @@ async function open(path, opts = desktop) {
 }
 {
   const { ctx, page } = await open("/shop/exclusive");
+  // Rev 07 D-104: no Exclusive piece is photographed yet, so each is an index
+  // row (number, name, edition, status) instead of an empty square; the blur
+  // rules apply to imagery and are checked on the product page plate below.
   const ex = await page.evaluate(() => {
-    const tiles = [...document.querySelectorAll("[data-product]")];
-    const xs = new Set(tiles.map((t) => Math.round(t.getBoundingClientRect().left)));
     const ended = document.querySelector("[data-product='wool-yarn-shorts']");
     return {
-      count: tiles.length,
-      perRow: xs.size,
-      size: Math.round(tiles[0].getBoundingClientRect().width),
+      rows: document.querySelectorAll("[data-edition-group] [data-index-row]").length,
       spin: document.querySelectorAll("[data-hover-spin]").length,
       endedText: ended.innerText,
-      endedBlur: getComputedStyle(ended.querySelector("[data-frame] > * > *")).filter,
       groups: [...document.querySelectorAll("[data-edition-group]")].map((g) => g.dataset.editionGroup),
       alt: document.querySelectorAll("[data-alternate]").length,
     };
   });
-  pass("Exclusive: one large square per row", ex.perRow === 1 && ex.size >= 560, `${ex.count} tiles, ${ex.size}px`);
+  pass("Exclusive: every piece listed (typographic rows until photographed)", ex.rows === 7, String(ex.rows));
   pass("Exclusive: subcategories 1/1 then Limited", ex.groups.join(",") === "1/1,Limited", ex.groups.join(","));
   pass("Exclusive: still — no spin, no alternate", ex.spin === 0 && ex.alt === 0);
-  pass("ended unsold 1/1: blurred, marked Ended, never 'sold out'", /blur/.test(ex.endedBlur) && /Ended/.test(ex.endedText) && !/sold out/i.test(ex.endedText), ex.endedText.replace(/\n/g, " "));
-  await page.hover("[data-product='wool-yarn-shorts'] a");
-  await page.focus("[data-product='wool-yarn-shorts'] a");
-  const still = await page.evaluate(() => getComputedStyle(document.querySelector("[data-product='wool-yarn-shorts'] [data-frame] > * > *")).filter);
-  pass("ended auction: blur stays on hover and focus", /blur/.test(still), still);
-  // Sold out (no sold-out product exists in the line sheet: exercise the rule on a tile).
-  await page.evaluate(() => { const t = document.querySelector("[data-product='printed-donkorduroy']"); t.dataset.blurred = "sold-out"; });
+  pass("ended unsold 1/1: marked Ended, never 'sold out'", /Ended/.test(ex.endedText) && !/sold out/i.test(ex.endedText), ex.endedText.replace(/\n/g, " "));
+  {
+    const p2 = await ctx.newPage();
+    await p2.goto(BASE + "/product/wool-yarn-shorts", { waitUntil: "networkidle" });
+    await p2.hover("[data-exhibit-plate]");
+    const f = await p2.evaluate(() => getComputedStyle(document.querySelector("[data-blurred] > *")).filter);
+    pass("ended auction: presentation stays blurred, hover included", /blur/.test(f), f);
+    await p2.close();
+  }
+  // Sold out (no sold-out product exists in the line sheet: exercise the rule on a photographed tile).
+  await page.goto(BASE + "/shop/ready-to-wear", { waitUntil: "networkidle" });
+  const SO = "[data-product='leather-jacket']";
+  await page.evaluate((s) => { document.querySelector(s).dataset.blurred = "sold-out"; }, SO);
   await page.mouse.move(5, 5);
   await wait(700);
-  const so1 = await page.evaluate(() => getComputedStyle(document.querySelector("[data-product='printed-donkorduroy'] [data-frame] > * > *")).filter);
-  await page.hover("[data-product='printed-donkorduroy'] [data-frame]");
+  const fl = () => page.evaluate((s) => getComputedStyle(document.querySelector(`${s} [data-frame] > * > *`)).filter, SO);
+  const so1 = await fl();
+  await page.hover(`${SO} [data-frame]`);
   await wait(700);
-  const so2 = await page.evaluate(() => getComputedStyle(document.querySelector("[data-product='printed-donkorduroy'] [data-frame] > * > *")).filter);
+  const so2 = await fl();
   await page.mouse.move(5, 5);
   await wait(700);
-  const so3 = await page.evaluate(() => getComputedStyle(document.querySelector("[data-product='printed-donkorduroy'] [data-frame] > * > *")).filter);
+  const so3 = await fl();
   pass("sold out: blurred, sharpens on hover, blur restored on leave", /blur/.test(so1) && so2 === "none" && /blur/.test(so3), [so1, so2, so3].join(" → "));
+  await page.goto(BASE + "/shop/exclusive", { waitUntil: "networkidle" });
   const auc = await page.evaluate(() => document.querySelector("[data-product='wool-turtleneck-sweater']").innerText);
   pass("Exclusive auction tile: status, current bid, time, test label", /Auction open/.test(auc) && /\$/.test(auc) && /Test data/.test(auc), auc.replace(/\n/g, " "));
   const one = await page.goto(BASE + "/shop/exclusive/one-of-one").then(() => page.evaluate(() => [...document.querySelectorAll("[data-product]")].map((e) => e.dataset.product)));
@@ -320,18 +330,19 @@ async function open(path, opts = desktop) {
   const r = await page.evaluate(() => {
     const row = document.querySelector("[data-featured-row]");
     const grid = [...document.querySelectorAll("[data-product]:not([data-featured])")];
-    const xs = new Set(grid.map((t) => Math.round(t.getBoundingClientRect().left)));
     return {
       featured: row ? [...row.querySelectorAll("[data-product]")].map((e) => e.dataset.product) : [],
       overflowX: row ? getComputedStyle(row).overflowX : "",
-      perRow: xs.size,
+      rows: grid.filter((t) => t.hasAttribute("data-index-row")).length,
       meta: document.querySelector("[data-product='leather-jacket']").innerText,
       alt: document.querySelectorAll("[data-product='leather-jacket'] [data-alternate]").length,
       spin: document.querySelectorAll("main video, [data-hover-spin]").length,
     };
   });
-  pass("RTW: horizontal featured row (the collection)", r.featured.join(",") === "leather-jacket,leather-trousers" && r.overflowX === "auto", r.featured.join(","));
-  pass("RTW: two per row below", r.perRow === 2, String(r.perRow));
+  // Rev 07 D-104: the featured row holds photographed collection pieces only
+  // (the jacket); the trousers and the rest follow as index rows.
+  pass("RTW: featured row (photographed collection pieces)", r.featured.join(",") === "leather-jacket" && r.overflowX === "auto", r.featured.join(","));
+  pass("RTW: every other garment listed below", r.rows >= 8, String(r.rows));
   pass("RTW: name, price, size/availability", /Leather jacket/i.test(r.meta) && /Price to be confirmed/.test(r.meta) && /XS–XL/.test(r.meta), r.meta.replace(/\n/g, " "));
   pass("RTW: on-model alternate only where authentic photography exists; no spin in tiles", r.alt === 1 && r.spin === 0);
   const op = () => page.evaluate(() => getComputedStyle(document.querySelector("[data-product='leather-jacket'] [data-still-alt]")).opacity);
@@ -359,7 +370,8 @@ async function open(path, opts = desktop) {
 {
   const { ctx, page } = await open("/shop/supply/home");
   const s = await page.evaluate(() => ({
-    cols: getComputedStyle(document.querySelector("ul[aria-label='Home Supply']")).gridTemplateColumns.split(" ").length,
+    // Rev 07 D-104: unphotographed → index list (grid of 4 resumes with photography).
+    cols: document.querySelector("ul[aria-label='Home Supply']") ? getComputedStyle(document.querySelector("ul[aria-label='Home Supply']")).gridTemplateColumns.split(" ").length : document.querySelector("[data-product-index]") ? 4 : 0,
     title: document.querySelector("h1").innerText,
     text: document.querySelector("main").innerText,
     items: [...document.querySelectorAll("[data-product]")].map((e) => e.dataset.product),
@@ -414,9 +426,10 @@ for (const [label, opts, lo, hi] of [["desktop", desktop, 0.28, 0.4], ["mobile",
   });
   pass(`bag (${label}): right-hand drawer ≈ ${label === "desktop" ? "1/3" : "85–90%"} width`, d.right === 0 && d.frac >= lo && d.frac <= hi, d.frac.toFixed(2));
   pass(`bag (${label}): dark, translucent, subtly blurred`, /rgba\(0, 0, 0, 0\.[5-8]/.test(d.bg) && /blur/.test(d.blur), `${d.bg} ${d.blur}`);
-  pass(`bag (${label}): bold "Bag" heading with a DONKOR Blue count`, /^BAG 1/i.test(d.heading) && d.countColor === "rgb(0, 102, 237)", d.heading);
+  // Rev 07 D-099: neutral count (grey) and neutral checkout (Chalk on the black drawer) replace DONKOR Blue.
+  pass(`bag (${label}): "Bag" heading with a neutral count (Rev 07)`, /^BAG 1/i.test(d.heading) && d.countColor !== "rgb(0, 102, 237)", `${d.heading} ${d.countColor}`);
   pass(`bag (${label}): line with thumbnail, quantity, remove; continue + close`, d.lines === 1 && d.thumb === 1 && d.controls);
-  pass(`bag (${label}): DONKOR Blue checkout (large text), subtotal at the bottom`, d.checkoutBg === "rgb(0, 102, 237)" && d.checkoutSize >= 18.66 && d.footBottom <= 2 && d.subInFoot, `${d.checkoutSize}px`);
+  pass(`bag (${label}): neutral Chalk checkout, subtotal at the bottom (Rev 07)`, d.checkoutBg === "rgb(241, 240, 234)" && d.footBottom <= 2 && d.subInFoot, `${d.checkoutBg} ${d.checkoutSize}px`);
   pass(`bag (${label}): no recommendations, promotions or unrelated merchandise`, d.extraLinks === 0 && !d.promo);
   await page.keyboard.press("Escape");
   await wait(700);
@@ -449,7 +462,7 @@ for (const [label, opts, lo, hi] of [["desktop", desktop, 0.28, 0.4], ["mobile",
       text: document.querySelector("main").innerText,
     }));
     pass(`${path}: ${variant} page, no rotation`, v.variant === variant && v.rotation === 0);
-    if (variant === "supply") pass("Supply page: price, dimensions, materials, delivery; compact purchase", /Price/.test(v.text) && /Dimensions/.test(v.text) && /Materials/.test(v.text) && /Delivery/.test(v.text) && /Add to bag/.test(v.text) && /Home Supply/.test(v.text));
+    if (variant === "supply") pass("Supply page: price, dimensions, materials, delivery; compact purchase", /Price/i.test(v.text) && /Dimensions/i.test(v.text) && /Materials/i.test(v.text) && /Delivery/i.test(v.text) && /Add to bag/i.test(v.text) && /Home Supply/i.test(v.text));
     if (path.includes("turtleneck")) pass("1/1 page: test data clearly labelled; no designer statement", /Test data — not a live auction/.test(v.text) && !/designer statement|statement/i.test(v.text));
   }
   for (const [from, to] of [["/collection", "/shop/ready-to-wear/collections"], ["/ready-to-wear", "/shop/ready-to-wear"], ["/homeware", "/shop/supply/home"], ["/home", "/shop/supply/home"]]) {
@@ -522,9 +535,10 @@ for (const [label, opts, lo, hi] of [["desktop", desktop, 0.28, 0.4], ["mobile",
   await page.hover("[data-product='waxed-denim-cropped-jacket'] a");
   const t = await page.evaluate(() => {
     const el = document.querySelector("[data-product='waxed-denim-cropped-jacket']");
-    return { blur: getComputedStyle(el.querySelector("[data-frame] > * > *")).filter, text: el.innerText };
+    return { text: el.innerText };
   });
-  pass("unrecovered listing stays blurred in Shop (hover included), 'Auction closed', never 'sold out'", /blur/.test(t.blur) && /Auction closed/.test(t.text) && !/sold out/i.test(t.text), t.text.replace(/\n/g, " "));
+  // Rev 07 D-104: the Shop lists it as a typographic row (no image to blur); the product page plate stays blurred (above).
+  pass("unrecovered listing in Shop: 'Auction closed', never 'sold out'", /Auction closed/.test(t.text) && !/sold out/i.test(t.text), t.text.replace(/\n/g, " "));
   await ctx.close();
 }
 

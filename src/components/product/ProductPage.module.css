@@ -30,9 +30,43 @@
 }
 
 .name {
-  font-size: var(--fs-h3);
+  font-stretch: var(--wd-section);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-section);
+  line-height: 0.98;
+  text-transform: uppercase;
+}
+
+/* Typographic plate (Rev 07 §10) — the piece's name as the exhibit. */
+.plate {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  aspect-ratio: 4 / 5;
+  max-height: calc(100svh - var(--header-height) - var(--space-8));
+  padding: var(--space-5) 0;
+  border-top: 1px solid var(--c-black);
+  border-bottom: 1px solid var(--c-rule-light);
+}
+
+.plateName {
+  align-self: end;
+  padding-block: var(--space-5);
+  font-stretch: var(--wd-display);
+  /* Scales with the plate: the longest word fits whole (never split). */
+  font-size: min(var(--fs-monument), 9.6cqi);
+  font-weight: var(--fw-black);
+  line-height: 0.92;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+}
+
+.plateMeta {
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-nav);
   font-weight: var(--fw-bold);
-  line-height: 1.1;
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
 }
 
 .meta {
@@ -46,7 +80,11 @@
   min-height: var(--touch-target);
   display: flex;
   align-items: center;
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-nav);
   font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
   cursor: pointer;
 }
 
@@ -66,7 +104,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding-bottom: var(--space-2);
-  border-bottom: var(--rule-width) solid var(--c-industrial-silver);
+  border-bottom: var(--rule-width) solid var(--c-rule-light);
 }
 
 .facts dd {
@@ -84,8 +122,11 @@
 }
 
 .back a {
+  font-stretch: var(--wd-nav);
   font-size: var(--fs-nav);
   font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
 }
 
 .rtwStill {

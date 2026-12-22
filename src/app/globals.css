@@ -84,28 +84,64 @@ body {
 }
 
 /* ---- Typography primitives ------------------------------------------------ */
-/* Revision 04 §03: one family, four roles (see tokens.css). Class names are
-   kept so existing components inherit the treatment without rewrites:
-   .t-display    → Black, tightly spaced department/editorial heading
-   .t-name       → Bold product name
-   .t-price      → Medium price, date, time, location (tabular figures)
-   .t-editorial  → no italic serif; same family, regular weight
-   .t-annotation → plain small label, not a decorative technical caption */
+/* Revision 07 §02 (D-098): one variable family (Archivo, preview), hierarchy
+   from width, weight, size, spacing and line height (roles in tokens.css).
+   Class names are kept so every component inherits the system:
+   .t-display    → extended editorial heading (wdth 125 · 800)
+   .t-section    → extended section heading (wdth 118 · 700)
+   .t-nav        → extended tracked caps for navigation and labels
+   .t-name       → product name (wdth 106 · 560)
+   .t-price      → price, date, time (tabular figures, normal width)
+   .t-editorial  → body copy, normal width
+   .t-annotation → small tracked label */
+body {
+  font-stretch: var(--wd-body);
+  font-optical-sizing: auto;
+}
+
+h1, h2, h3, h4 {
+  font-weight: var(--fw-section);
+}
+
 .t-display {
   font-family: var(--font-primary);
+  font-stretch: var(--wd-display);
   font-weight: var(--fw-black);
   line-height: var(--lh-display);
   letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
+}
+
+.t-section {
+  font-family: var(--font-primary);
+  font-stretch: var(--wd-section);
+  font-weight: var(--fw-section);
+  line-height: 1;
+  letter-spacing: var(--tracking-section);
+  text-transform: uppercase;
+}
+
+.t-nav {
+  font-family: var(--font-primary);
+  font-stretch: var(--wd-nav);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-nav);
+  letter-spacing: var(--tracking-nav);
+  line-height: 1.2;
+  text-transform: uppercase;
 }
 
 .t-name {
   font-family: var(--font-primary);
-  font-weight: var(--fw-confident);
-  letter-spacing: -0.015em;
+  font-stretch: var(--wd-name);
+  font-weight: var(--fw-name);
+  letter-spacing: -0.005em;
+  line-height: 1.15;
 }
 
 .t-price {
   font-family: var(--font-primary);
+  font-stretch: var(--wd-body);
   font-weight: var(--fw-medium);
   font-variant-numeric: tabular-nums;
 }
@@ -113,8 +149,9 @@ body {
 .t-editorial {
   font-family: var(--font-primary);
   font-style: normal;
+  font-stretch: var(--wd-body);
   font-weight: var(--fw-regular);
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 
 .t-functional {
@@ -123,10 +160,61 @@ body {
 
 .t-annotation {
   font-family: var(--font-primary);
+  font-stretch: var(--wd-nav);
   font-size: var(--fs-annotation);
   font-weight: var(--fw-medium);
   letter-spacing: var(--tracking-annotation);
   line-height: 1.35;
+  text-transform: uppercase;
+}
+
+/* Purchasing control (Rev 07 §03): neutral, never a bright blue slab.
+   Used by the flagship, the product page, the bag and checkout. */
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: 0 var(--space-5);
+  background: var(--c-action);
+  color: var(--c-action-text);
+  border: 1px solid var(--c-action);
+  font-family: var(--font-primary);
+  font-stretch: var(--wd-nav);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-small);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color var(--dur-feedback) var(--ease-settle), color var(--dur-feedback) var(--ease-settle);
+}
+
+.action:hover {
+  background: var(--c-action-hover);
+}
+
+.action[aria-disabled="true"],
+.action:disabled {
+  background: transparent;
+  color: var(--c-grey-ink);
+  border-color: var(--c-rule-light);
+  cursor: not-allowed;
+}
+
+/* On dark grounds the control inverts. */
+[data-surface="black"] .action,
+[data-surface="media-dark"] .action {
+  --c-action: var(--c-chalk);
+  --c-action-text: var(--c-black);
+  --c-action-hover: var(--c-white);
+}
+
+/* A Chalk surface inside a black one (homepage flagship) restores black. */
+[data-surface="chalk"] .action {
+  --c-action: var(--c-black);
+  --c-action-text: var(--c-chalk);
+  --c-action-hover: #1f1f1f;
 }
 
 /* ---- Utilities ------------------------------------------------------------ */

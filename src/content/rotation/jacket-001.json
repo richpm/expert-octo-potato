@@ -15,6 +15,7 @@
   ]
  },
  "path": "/media/products/jacket-001/rotation/{size}/{index}.webp",
+ "cutoutPath": "/media/products/jacket-001/rotation-cutout/{size}/{index}.webp",
  "fps": 30,
  "timeline": [
   0,

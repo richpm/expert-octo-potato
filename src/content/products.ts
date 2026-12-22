@@ -211,6 +211,14 @@ export const isBlurred = (p: Product) => p.status === "sold-out" || p.status ===
 
 export const isPurchasable = (p: Product) => p.status === "available" && !p.auction;
 
+/**
+ * Rev 07 §10: a product has approved photography to show in an image tile.
+ * Products without it stay listed and reachable, but are presented as
+ * typographic index entries — never as empty boxes.
+ */
+export const hasPhotography = (p: Product) =>
+  !!p.stills?.some((s) => s.kind === "isolated") || (!!p.media && p.media.status !== "placeholder");
+
 export const money = (amount: number, currency = "USD") =>
   new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 

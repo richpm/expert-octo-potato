@@ -10,6 +10,12 @@ export const colors = {
   donkorBlue: "#0066ED", // final — D-015
   burgundy: "#6B303B",
   industrialSilver: "#B5B5B5",
+  // Revision 07 neutrals (D-099) — not brand colours.
+  white: "#FFFFFF",
+  greyInk: "#66655F",
+  greyMist: "#9A9995",
+  ruleLight: "#D8D7D0",
+  ruleDark: "#2A2A2A",
 } as const;
 
 /** Durations in seconds (GSAP convention). Starting values, not final. */

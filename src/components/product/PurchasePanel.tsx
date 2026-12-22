@@ -1,8 +1,15 @@
 "use client";
 
 /**
- * Floating purchase panel (Technical Brief §15).
+ * Purchase panel (Technical Brief §15) — ONE component for the product page
+ * and the homepage flagship (Rev 07 §07–§08).
  *
+ * layout="inline" (Rev 07 default for RTW): part of the exhibition column —
+ * no box, extended product name, price, availability, sizes, size guide,
+ * a neutral Add to Bag, confirmation. layout="floating" keeps the earlier
+ * fixed panel (desktop) / expanding bar (mobile).
+ *
+ * Floating (legacy):
  * Desktop (≥1024px): compact fixed panel, bottom-right, always available.
  * The Product World reserves the panel's column so it never covers
  * essential imagery. Mobile: compact bottom bar that expands upward;
@@ -39,9 +46,16 @@ type Props = {
   product: PurchaseSummary;
   /** Called with the chosen size. Returns a short confirmation for the live region. */
   onAdd?: (size: string) => string | void;
+  layout?: "inline" | "floating";
+  /** Inline: element for the product name (h1 on the product page). */
+  nameAs?: "h1" | "h2" | "p";
+  /** Inline: secondary line under the name, e.g. the department. */
+  kicker?: string;
+  /** Inline: extra content after the purchase controls (e.g. a link). */
+  children?: React.ReactNode;
 };
 
-export function PurchasePanel({ product, onAdd }: Props) {
+export function PurchasePanel({ product, onAdd, layout = "floating", nameAs = "p", kicker, children }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [size, setSize] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -58,6 +72,85 @@ export function PurchasePanel({ product, onAdd }: Props) {
     const res = onAdd?.(size);
     setMessage(res || "");
   };
+
+  const sizeField = product.sizes ? (
+    <fieldset className={styles.sizes}>
+      <legend className={styles.legend}>
+        Size{product.sizes.demonstration ? <span className={styles.qualifier}> · demonstration sizes</span> : null}
+      </legend>
+      <div className={styles.sizeRow}>
+        {product.sizes.labels.map((s) => (
+          <label key={s} className={styles.size}>
+            <input
+              type="radio"
+              name={`${id}-size`}
+              value={s}
+              checked={size === s}
+              data-size-option={s}
+              onChange={() => {
+                setSize(s);
+                setMessage("");
+              }}
+            />
+            <span>{s}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  ) : (
+    <p className={styles.legend}>Sizes to be confirmed</p>
+  );
+
+  if (layout === "inline") {
+    const Name = nameAs;
+    return (
+      <>
+        <div className={styles.inline} aria-label="Purchase" role="group" data-purchase-panel data-layout="inline">
+          <div className={styles.head}>
+            {kicker ? <p className={styles.kicker}>{kicker}</p> : null}
+            <Name className={styles.inlineName} data-product-name>
+              {product.name}
+            </Name>
+            {product.temporaryName ? <p className={styles.qualifier}>Working name</p> : null}
+          </div>
+          <dl className={styles.facts}>
+            <div>
+              <dt>Price</dt>
+              <dd className="t-price">{product.price}</dd>
+            </div>
+            <div>
+              <dt>Availability</dt>
+              <dd>{product.availability}</dd>
+            </div>
+          </dl>
+          {sizeField}
+          <button type="button" className={styles.guide} onClick={() => setGuideOpen(true)}>
+            Size guide
+          </button>
+          <button
+            type="button"
+            className={`action ${styles.inlineAdd}`}
+            onClick={add}
+            disabled={!purchasable}
+            aria-describedby={!purchasable ? `${id}-why` : undefined}
+            data-add-to-bag
+          >
+            Add to Bag
+          </button>
+          {!purchasable && (
+            <p id={`${id}-why`} className={styles.qualifier}>
+              {product.unavailableReason ?? "Not yet available to purchase"}
+            </p>
+          )}
+          <p className={styles.message} role="status" aria-live="polite">
+            {message}
+          </p>
+          {children}
+        </div>
+        <SizeGuide open={guideOpen} onClose={() => setGuideOpen(false)} product={product} />
+      </>
+    );
+  }
 
   return (
     <>
@@ -91,32 +184,7 @@ export function PurchasePanel({ product, onAdd }: Props) {
         <div id={`${id}-details`} className={styles.details}>
           <p className={styles.availability}>{product.availability}</p>
 
-          {product.sizes ? (
-            <fieldset className={styles.sizes}>
-              <legend className="t-annotation">
-                Size{product.sizes.demonstration ? " · demonstration sizes" : ""}
-              </legend>
-              <div className={styles.sizeRow}>
-                {product.sizes.labels.map((s) => (
-                  <label key={s} className={styles.size}>
-                    <input
-                      type="radio"
-                      name={`${id}-size`}
-                      value={s}
-                      checked={size === s}
-                      onChange={() => {
-                        setSize(s);
-                        setMessage("");
-                      }}
-                    />
-                    <span>{s}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          ) : (
-            <p className="t-annotation">Sizes to be confirmed</p>
-          )}
+          {sizeField}
 
           <button type="button" className={styles.guide} onClick={() => setGuideOpen(true)}>
             Size guide
@@ -124,7 +192,7 @@ export function PurchasePanel({ product, onAdd }: Props) {
 
           <button
             type="button"
-            className={styles.add}
+            className={`action ${styles.add}`}
             onClick={add}
             disabled={!purchasable}
             aria-describedby={!purchasable ? `${id}-why` : undefined}

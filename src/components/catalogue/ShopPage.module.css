@@ -15,13 +15,14 @@
 
 .crumb {
   font-size: var(--fs-nav);
+  font-stretch: var(--wd-nav);
   font-weight: var(--fw-bold);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-nav);
   text-transform: uppercase;
 }
 
 .crumb a {
-  color: var(--c-industrial-silver);
+  color: var(--c-grey-mist);
   text-decoration: none;
 }
 
@@ -29,11 +30,16 @@
   color: var(--c-chalk);
 }
 
-/* Compact heavyweight — not a large retailer heading. */
+/* Rev 07 §02: the extended display face carries the page — architectural,
+   wide, set tight to the gutter. */
+/* Capped by the viewport so the longest one-word title ("Accessories",
+   125 % wide) fits a 320px screen without splitting. */
 .title {
-  font-size: var(--fs-h2);
-  text-transform: uppercase;
-  letter-spacing: -0.02em;
+  font-size: min(var(--fs-monument), 9vw);
+}
+
+.head {
+  margin-bottom: var(--space-7);
 }
 
 /* 1/1 exhibition (Rev 06 §06): full-bleed row above the presentations. */
@@ -42,13 +48,38 @@
   margin-bottom: var(--space-7);
 }
 
-.exhibitName {
-  font-size: var(--fs-nav);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+/* Typographic plate for a piece awaiting photography (Rev 07 §10). */
+.plate {
+  container-type: inline-size;
+  display: grid !important;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--c-chalk);
+  color: var(--c-chalk);
 }
 
-.exhibitMeta {
-  font-size: var(--fs-annotation);
-  color: var(--c-industrial-silver);
+.plateN,
+.plateMeta {
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--c-grey-mist);
+}
+
+.plateName {
+  align-self: end;
+  padding-bottom: var(--space-4);
+  font-stretch: var(--wd-display);
+  /* Sized so the longest single word fits the plate: words never split. */
+  /* Scales with the plate itself: a 10-letter word at 125 % / 800 fits. */
+  font-size: min(2.25rem, 9.6cqi);
+  font-weight: var(--fw-black);
+  line-height: 0.95;
+  text-transform: uppercase;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
 }

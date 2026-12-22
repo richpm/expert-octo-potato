@@ -3,7 +3,7 @@
 }
 
 .group {
-  border-bottom: 1px solid var(--c-industrial-silver);
+  border-bottom: 1px solid var(--c-rule-light);
 }
 
 .summary {
@@ -13,7 +13,11 @@
   min-height: 3.25rem;
   cursor: pointer;
   list-style: none;
-  font-weight: var(--fw-medium);
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
 }
 
 .summary::-webkit-details-marker {
@@ -61,6 +65,7 @@
 
 .rows dt {
   font-weight: var(--fw-medium);
+  color: var(--c-text-secondary);
 }
 
 .rows dd {

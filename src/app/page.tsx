@@ -1,23 +1,18 @@
 import { notFound } from "next/navigation";
 import { CollectionRow, FLAGSHIP_SLUG, HomeSlideSwipe, ShopNew } from "@/components/home/HomeModules";
-import { CampaignBuild } from "@/components/home/CampaignBuild";
+import { HomeLanding } from "@/components/home/HomeLanding";
 import { FlagshipShop, type FlagshipProduct } from "@/components/home/FlagshipShop";
-import { TBC, displayName, getProduct, isPurchasable, priceLabel, statusLabel } from "@/content/products";
+import { displayName, getProduct, statusLabel } from "@/content/products";
+import { purchaseSummary } from "@/content/purchase";
 import styles from "@/components/home/HomeModules.module.css";
 
-/** Homepage — Revision 06 order (§02–§07). Title: "DONKOR" (layout default). */
+/** Homepage — Revision 07 §06 order. Title: "DONKOR" (layout default). */
 export default function HomePage() {
   const p = getProduct(FLAGSHIP_SLUG);
   if (!p?.world.rotation) notFound();
   const flagship: FlagshipProduct = {
-    slug: p.slug,
-    name: displayName(p),
-    temporaryName: !p.officialName,
-    price: priceLabel(p),
-    priceAmount: p.price ? p.price.amount : null,
-    availability: statusLabel(p) ?? (p.status === "available" ? "Available" : TBC),
-    purchasable: isPurchasable(p) && !!p.sizes,
-    sizes: p.sizes ? { labels: p.sizes.labels, demonstration: p.sizes.source === "demonstration" } : null,
+    summary: purchaseSummary(p),
+    kicker: statusLabel(p) ?? "Ready-to-wear",
     rotation: { manifest: p.world.rotation.manifest, alt: p.world.rotation.alt },
     environment: p.world.environment,
   };
@@ -25,11 +20,11 @@ export default function HomePage() {
     <div className={styles.home} data-surface="black">
       {/* Background artwork — concept proof, not final (Rev 04 §03, Rev 05 §03). */}
       <div className={styles.artwork} aria-hidden="true" data-background-proof />
-      <CampaignBuild environment={p.world.environment.base} />
-      <FlagshipShop product={flagship} />
+      <HomeLanding manifest={p.world.rotation.manifest} name={displayName(p)} kicker="Ready-to-wear" />
       <HomeSlideSwipe />
       <ShopNew />
       <CollectionRow />
+      <FlagshipShop product={flagship} />
     </div>
   );
 }

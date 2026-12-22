@@ -4,7 +4,7 @@ import { shopDepartments } from "@/content/navigation";
 import { Catalogue } from "./Catalogue";
 import { SlideSwipe, type SlideItem } from "@/components/swipe/SlideSwipe";
 import { ProductStill } from "@/components/product/ProductStill";
-import { displayName, statusLabel } from "@/content/products";
+import { displayName, hasPhotography, statusLabel } from "@/content/products";
 import styles from "./ShopPage.module.css";
 
 /**
@@ -33,24 +33,40 @@ export function ShopPage({ view }: { view: ShopView }) {
 }
 
 /**
- * 1/1 exhibition (Revision 06 §06): every One-of-One piece in one horizontal
- * row (the shared SlideSwipe, `exhibition` variant), each linking to its
- * product; the existing individual presentations follow beneath.
- * Square Chalk frames (D-087) — placeholders stay labelled.
+ * 1/1 exhibition (Revision 06 §06, refined Rev 07 §11): every One-of-One
+ * piece in one horizontal row (the shared SlideSwipe, `exhibition` variant),
+ * each linking to its product; the individual presentations follow beneath.
+ * A piece with approved photography shows its Chalk still; a piece still
+ * awaiting photography is presented typographically (number, name, edition,
+ * status) — never an empty box. With no photography in the row, the row is
+ * not held (no empty scroll distance).
  */
 function OneOfOneExhibition({ view }: { view: ShopView }) {
-  const items: SlideItem[] = view.items.map((p) => ({
+  const total = String(view.items.length).padStart(2, "0");
+  const items: SlideItem[] = view.items.map((p, i) => ({
     key: p.slug,
-    ratio: 1,
+    ratio: hasPhotography(p) ? 1 : 0.78,
     href: `/product/${p.slug}`,
     label: `${displayName(p)}${statusLabel(p) ? ` — ${statusLabel(p)}` : ""}`,
-    media: <ProductStill product={p} sizes="(max-width: 899px) 72vw, 34vw" />,
-    caption: (
-      <>
-        <span className={`${styles.exhibitName} t-name`}>{displayName(p)}</span>
-        <span className={`${styles.exhibitMeta} t-price`}>{statusLabel(p) ?? "1/1"}</span>
-      </>
+    media: hasPhotography(p) ? (
+      <ProductStill product={p} sizes="(max-width: 899px) 72vw, 34vw" />
+    ) : (
+      <span className={styles.plate} data-exhibit-plate>
+        <span className={styles.plateN}>
+          {String(i + 1).padStart(2, "0")} / {total}
+        </span>
+        <span className={styles.plateName}>{displayName(p)}</span>
+        <span className={styles.plateMeta}>1/1 · {statusLabel(p) ?? "One piece"}</span>
+      </span>
     ),
   }));
-  return <SlideSwipe items={items} variant="exhibition" ariaLabel="1/1 exhibition" className={styles.exhibition} />;
+  return (
+    <SlideSwipe
+      items={items}
+      variant="exhibition"
+      ariaLabel="1/1 exhibition"
+      className={styles.exhibition}
+      pin={view.items.some(hasPhotography)}
+    />
+  );
 }

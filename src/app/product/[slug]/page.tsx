@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TBC, displayName, editionLabel, getProduct, isPurchasable, listed, priceLabel, statusLabel } from "@/content/products";
-import type { Product } from "@/lib/products/types";
+import { TBC, displayName, editionLabel, getProduct, hasPhotography, isPurchasable, listed, priceLabel, statusLabel } from "@/content/products";
+import { styleLabel, type Product } from "@/lib/products/types";
 import { spreadMedia, spreadSlots } from "@/content/productWorld";
+import { purchaseSummary } from "@/content/purchase";
 import { defaultMarket } from "@/lib/commerce/market";
-import { Placeholder } from "@/components/placeholder/Placeholder";
 import { EditorialPhoto } from "@/components/media/EditorialPhoto";
 import { Reveal } from "@/components/motion/Reveal";
 import { RotationViewer } from "@/components/product/RotationViewer";
@@ -93,11 +93,12 @@ function Exclusive({ p }: { p: Product }) {
   return (
     <article className={page.page} data-surface="chalk" data-product-variant="exclusive" data-status={p.status}>
       <AuctionBlur slug={p.slug} config={p.auction} fallback={p.status === "ended-unsold" || p.status === "sold-out"} className={page.media}>
-        <Placeholder subject={`${name} — editorial photograph`} reason="Awaiting photography" ratio="1 / 1" surface="chalk" />
-        <Placeholder subject={`${name} — detail`} reason="Awaiting photography" ratio="1 / 1" surface="chalk" />
+        {/* Rev 07 §10: until editorial photography is approved, the piece is
+            presented typographically — never as empty boxes. */}
+        <Plate kicker={`Exclusive · ${editionLabel(p)}`} name={name} meta={status ?? (p.edition === "one-of-one" ? "One piece" : "Finite quantity")} />
       </AuctionBlur>
       <aside className={page.aside}>
-        <h1 className={`${page.name} t-name`}>{name}</h1>
+        <h1 className={page.name}>{name}</h1>
         <p className={`${page.meta} t-price`}>
           <span>{editionLabel(p)}</span>
           {status && !p.auction ? <span>{status}</span> : null}
@@ -123,16 +124,34 @@ function Exclusive({ p }: { p: Product }) {
   );
 }
 
+/**
+ * Rev 07 §10: a product without approved photography is presented
+ * typographically (division, name, status) — never as an empty box. The
+ * record and page stay fully accessible; photography replaces the plate as
+ * soon as it is supplied (hasPhotography).
+ */
+function Plate({ kicker, name, meta }: { kicker: string; name: string; meta: string }) {
+  return (
+    <div className={page.plate} data-exhibit-plate>
+      <span className={page.plateMeta}>{kicker}</span>
+      <span className={page.plateName} aria-hidden="true">
+        {name}
+      </span>
+      <span className={page.plateMeta}>{meta}</span>
+    </div>
+  );
+}
+
 /* ---- Home Supply (Rev 05 §08): shop-first, compact purchase ----------------------- */
 function SupplyHome({ p }: { p: Product }) {
   const name = displayName(p);
   return (
     <article className={page.page} data-surface="chalk" data-product-variant="supply">
       <div className={page.mediaSingle}>
-        <ProductStill product={p} priority />
+        {hasPhotography(p) ? <ProductStill product={p} priority /> : <Plate kicker="Home Supply" name={name} meta={statusLabel(p) ?? "Available"} />}
       </div>
       <aside className={page.aside}>
-        <h1 className={`${page.name} t-name`}>{name}</h1>
+        <h1 className={page.name}>{name}</h1>
         <dl className={page.facts}>
           <div>
             <dt>Price</dt>
@@ -169,75 +188,67 @@ function SupplyHome({ p }: { p: Product }) {
 function ReadyToWear({ p }: { p: Product }) {
   const name = displayName(p);
   const env = p.world.environment;
-  const demoSizes = p.world.sizes?.source === "demonstration" || p.sizes?.source === "demonstration";
   const media = spreadMedia[p.slug];
-  const rotationFrame = p.world.rotation ? p.world.rotation.manifest.path.replace("{size}", "lg").replace("{index}", "000") : undefined;
-  const closeUpSrc = media?.closeUp?.src ?? rotationFrame;
-  const closeUpIsStandIn = !media?.closeUp && !!rotationFrame;
-  const purchasable = isPurchasable(p) && !!p.sizes;
+  // Rev 07 §10: only approved photography is shown — slots still awaiting a
+  // file are omitted (listed in the missing-assets record), never drawn as
+  // empty boxes. The rotation frame no longer stands in for a close-up.
+  const visibleSlots = spreadSlots.filter((slot) =>
+    slot.closeUp ? !!media?.closeUp : media?.slots[slot.id]?.status === "supplied",
+  );
 
+  // Rev 07 §08: one Chalk ground for the whole page (no blue product field);
+  // the rotation uses the transparent-ground frames (D-100).
   const sections: WorldSection[] = [
-    { id: "product", label: name, background: env.base },
+    { id: "product", label: name, background: "#F1F0EA" },
     { id: "spread", label: "Photography", background: "#F1F0EA" },
     { id: "information", label: "Information", background: "#F1F0EA" },
   ];
 
-  const summary: PurchaseSummary = {
-    slug: p.slug,
-    name,
-    placeholder: !purchasable,
-    unavailableReason: p.status === "coming-soon" ? "Coming soon — not purchasable" : p.status === "sold-out" ? "Sold out" : undefined,
-    temporaryName: !p.officialName,
-    price: priceLabel(p),
-    priceAmount: p.price ? p.price.amount : null,
-    availability: statusLabel(p) ?? (p.status === "available" ? "Available" : TBC),
-    sizes: p.sizes ? { labels: p.sizes.labels, demonstration: demoSizes } : null,
-    dimensions: TBC,
-    dimensionsDemonstration: false,
-  };
+  const summary: PurchaseSummary = purchaseSummary(p);
 
   return (
     <>
       <WorldSections sections={sections}>
-        <section id="product" className={`${styles.section} ${styles.product}`} aria-labelledby="product-title" data-surface="media" data-product-variant="rtw">
-          <div className={styles.ident}>
-            <h1 id="product-title" className={`${styles.name} t-name`}>
-              {name}
-            </h1>
-            <p className={styles.status}>{statusLabel(p) ?? "Ready-to-wear"}</p>
-          </div>
+        <section id="product" className={`${styles.section} ${styles.product}`} aria-label={name} data-surface="chalk" data-product-variant="rtw">
           <div className={styles.exhibit}>
             {p.world.rotation ? (
-              <RotationViewer manifest={p.world.rotation.manifest} alt={p.world.rotation.alt} environment={env} />
+              <RotationViewer
+                manifest={p.world.rotation.manifest}
+                alt={p.world.rotation.alt}
+                environment={env}
+                ground="transparent"
+                sizes="(min-width: 1024px) 62vw, 100vw"
+              />
             ) : (
-              <ProductStill product={p} priority className={page.rtwStill} />
+              hasPhotography(p) ? (
+                <ProductStill product={p} priority className={page.rtwStill} />
+              ) : (
+                <Plate kicker={p.style ? `Ready-to-wear · ${styleLabel[p.style]}` : "Ready-to-wear"} name={name} meta={statusLabel(p) ?? "Available"} />
+              )
             )}
+          </div>
+          <div className={styles.buy}>
+            <AddToBagPanel product={summary} layout="inline" nameAs="h1" kicker={statusLabel(p) ?? "Ready-to-wear"} />
           </div>
         </section>
 
+        {visibleSlots.length > 0 ? (
         <section id="spread" className={`${styles.section} ${styles.spread}`} aria-label="Photography" data-surface="chalk">
           <ul role="list" className={styles.spreadGrid}>
-            {spreadSlots.map((slot) => (
+            {visibleSlots.map((slot) => (
               <li key={slot.id} className={styles.spreadItem} data-spread-slot={slot.id}>
                 <Reveal>
-                  {slot.closeUp && closeUpSrc ? (
-                    <CloseUp
-                      src={closeUpSrc}
-                      alt={media?.closeUp?.alt ?? `${name} — close-up`}
-                      ratio={slot.ratio}
-                      note={closeUpIsStandIn ? "Temporary — rotation frame stands in for close-up photography" : undefined}
-                      placeholderSubject={slot.subject}
-                    />
-                  ) : media?.slots[slot.id] ? (
-                    <EditorialPhoto image={media.slots[slot.id]!} sizes="(max-width: 767px) 100vw, 45vw" drift={0} reveal={false} />
+                  {slot.closeUp && media?.closeUp ? (
+                    <CloseUp src={media.closeUp.src} alt={media.closeUp.alt ?? `${name} — close-up`} ratio={slot.ratio} placeholderSubject={slot.subject} />
                   ) : (
-                    <Placeholder subject={slot.subject} reason="Awaiting photography" ratio={slot.ratio} surface="media" />
+                    <EditorialPhoto image={media!.slots[slot.id]!} sizes="(max-width: 767px) 100vw, 45vw" drift={0} reveal={false} />
                   )}
                 </Reveal>
               </li>
             ))}
           </ul>
         </section>
+        ) : null}
 
         <section id="information" className={`${styles.section} ${styles.information}`} aria-labelledby="information-title" data-surface="chalk">
           <h2 id="information-title" className="visually-hidden">
@@ -250,7 +261,6 @@ function ReadyToWear({ p }: { p: Product }) {
           </p>
         </section>
       </WorldSections>
-      <AddToBagPanel product={summary} />
     </>
   );
 }

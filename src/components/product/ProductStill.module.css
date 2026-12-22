@@ -95,7 +95,7 @@
   .dots > span {
     width: 5px;
     height: 5px;
-    background: var(--c-industrial-silver);
+    background: var(--c-rule-light);
   }
 
   .dots > span:first-child {

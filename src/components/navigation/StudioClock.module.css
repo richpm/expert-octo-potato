@@ -8,8 +8,9 @@
   background: var(--c-burgundy);
   color: var(--c-chalk);
   font-size: 0.6875rem; /* 11px */
+  font-stretch: var(--wd-nav);
   font-weight: var(--fw-medium);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-nav);
   text-transform: uppercase;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;

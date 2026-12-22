@@ -55,8 +55,9 @@ const browser = await chromium.launch();
   page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
   for (const s of SLUGS) {
     const r = await page.goto(`${BASE}/product/${s}`, { waitUntil: "networkidle" });
-    const secs = await page.evaluate(() => ["product", "spread", "information"].every((id) => document.getElementById(id)));
-    pass(`/product/${s}: 200 + product, spread, information`, r?.status() === 200 && secs);
+    // Rev 07 D-103/D-104: the photography spread renders only when photography is supplied.
+    const secs = await page.evaluate(() => ["product", "information"].every((id) => document.getElementById(id)) && (!!document.getElementById("spread") === document.querySelectorAll("[data-spread-slot]").length > 0));
+    pass(`/product/${s}: 200 + product, information (spread only with photography)`, r?.status() === 200 && secs);
   }
   for (const w of [375, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width: w, height: w < 768 ? 844 : 900 });
@@ -208,13 +209,12 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
     const stage = document.querySelector("[data-rotation-viewer] [data-rotation-stage]").getBoundingClientRect();
     // Garment occupies x 188–708 of 910 across all frames (measured).
     const gRight = stage.left + stage.width * (708 / 910);
-    const content = [...document.querySelectorAll("[data-spread-slot], [data-product-information]")].map(
-      (e) => e.getBoundingClientRect().right,
-    );
-    return { panelLeft: panel.left, gRight, contentRight: Math.max(...content) };
+    const info = document.querySelector("[data-product-information]").getBoundingClientRect();
+    return { panelLeft: panel.left, gRight, panelBottom: panel.bottom + scrollY, infoTop: info.top + scrollY };
   });
   pass(`@${w}: garment band clear of purchase panel`, res.gRight < res.panelLeft, `${Math.round(res.gRight)} < ${Math.round(res.panelLeft)}`);
-  pass(`@${w}: section content clear of purchase panel`, res.contentRight <= res.panelLeft, `${Math.round(res.contentRight)} ≤ ${Math.round(res.panelLeft)}`);
+  // Rev 07 D-103: the panel is inline beside the garment; following sections start below it.
+  pass(`@${w}: following content starts below the inline purchase panel`, res.infoTop >= res.panelBottom, `${Math.round(res.infoTop)} ≥ ${Math.round(res.panelBottom)}`);
   if (w === 1440) await page.screenshot({ path: `${OUT}/product-artwork-1440.png` });
   await ctx.close();
 }
@@ -271,8 +271,8 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   await page.goto(JACKET, { waitUntil: "networkidle" });
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await wait(1200);
-  const hidden = await page.evaluate(() => getComputedStyle(document.querySelector("[data-purchase-panel]")).visibility);
-  pass("purchase panel never covers the footer", hidden === "hidden");
+  const r = await page.evaluate(() => { const p = document.querySelector("[data-purchase-panel]").getBoundingClientRect(); const f = document.querySelector("footer").getBoundingClientRect(); return { pos: getComputedStyle(document.querySelector("[data-purchase-panel]")).position, over: p.bottom > f.top && p.top < f.bottom }; });
+  pass("purchase panel never covers the footer", r.pos !== "fixed" && !r.over, JSON.stringify(r));
   await ctx.close();
 }
 
@@ -327,15 +327,14 @@ for (const [w, h] of [[1024, 768], [1440, 900], [1920, 1080]]) {
   const bar = page.locator("[data-purchase-panel]");
   const bb = await bar.boundingBox();
   const vh = await page.evaluate(() => innerHeight);
-  pass("mobile: compact bottom purchase bar (≤ 96px, docked to bottom)", bb.height <= 96 && Math.abs(bb.y + bb.height - vh) <= 1, `h=${Math.round(bb.height)}`);
-  const toggle = bar.getByRole("button", { name: "Select size" });
-  await toggle.tap();
-  await wait(600);
-  pass("mobile: bar expands (aria-expanded)", (await bar.getByRole("button", { name: "Close" }).getAttribute("aria-expanded")) === "true");
+  // Rev 07 D-103: on phones the shared panel sits in the page flow beneath the garment (no docked bar).
+  pass("mobile: purchase panel in the page flow beneath the garment", (await bar.evaluate((e) => getComputedStyle(e).position)) !== "fixed" && bb.y > 0, `y=${Math.round(bb.y)} vh=${vh}`);
   const sizeBox = await bar.locator("label").first().boundingBox();
   pass("mobile: size targets ≥ 44px", sizeBox.height >= 44 && sizeBox.width >= 44);
+  const addBox = await bar.locator("[data-add-to-bag]").boundingBox();
+  pass("mobile: Add to Bag full-width touch target", addBox.height >= 44 && addBox.width >= 300, `${Math.round(addBox.width)}×${Math.round(addBox.height)}`);
+  await bar.scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${OUT}/mobile-panel-open.png` });
-  await bar.getByRole("button", { name: "Close" }).tap();
   // Touch drag rotates (horizontal), vertical swipe remains page scroll (touch-action: pan-y).
   const ta = await page.evaluate(() => getComputedStyle(document.querySelector("[data-rotation-viewer] [data-rotation-stage]")).touchAction);
   pass("mobile: rotation stage keeps vertical page scroll (touch-action pan-y)", ta === "pan-y");

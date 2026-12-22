@@ -1,0 +1,253 @@
+/* Homepage landing — Revision 07 §04–§06. See HomeLanding.tsx. */
+.landing {
+  /* Opening composition: the header band above, the opening row below. */
+  --landing-top: calc(var(--header-height) + var(--logo-w) * 0.62 + var(--space-4));
+  --landing-bottom: 6rem;
+  position: relative;
+  height: 420svh;
+  background: var(--c-black);
+  color: var(--c-chalk);
+}
+
+@media (max-width: 767px) {
+  .landing {
+    height: 320svh;
+    --landing-bottom: 7.5rem;
+  }
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* ---- The photograph (one per scene; the active one is shown) ------------ */
+.frame {
+  position: absolute;
+  /* Fallback geometry before JS measures it: cover, centred on the jacket. */
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 100svh * var(--ar));
+  aspect-ratio: var(--ar);
+  translate: -50% -50%;
+  display: none;
+  will-change: transform;
+}
+
+.landing[data-ready] .frame {
+  translate: none;
+}
+
+.frame[data-active] {
+  display: block;
+}
+
+.frame img {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+/* Desktop: the photograph opens around the jacket — a soft radial mask from
+   the jacket's centre (--r animated by the timeline). */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  :global(html[data-js]) .frame {
+    --r: 0px;
+    -webkit-mask-image: radial-gradient(circle at var(--fx) var(--fy), #000 calc(var(--r) * 0.55), transparent var(--r));
+    mask-image: radial-gradient(circle at var(--fx) var(--fy), #000 calc(var(--r) * 0.55), transparent var(--r));
+  }
+}
+
+/* Phones (lighter): the photograph fades in; hidden until the timeline runs. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  :global(html[data-js]) .frame {
+    opacity: 0;
+  }
+}
+
+/* ---- The isolated jacket ------------------------------------------------- */
+.still,
+.canvas {
+  position: absolute;
+  /* Measured geometry may exceed the viewport (aligned to the photograph):
+     never clamp it (globals set max-width: 100% on media). */
+  max-width: none;
+  pointer-events: none;
+}
+
+/* Before measurement: the still is centred in the opening composition. */
+.still {
+  left: 50%;
+  top: calc(var(--landing-top) + (100svh - var(--landing-top) - var(--landing-bottom)) / 2);
+  width: min(92vw, 1.2 * 910px, (100svh - var(--landing-top) - var(--landing-bottom)) * 0.94 * 910 / 448);
+  height: auto;
+  translate: -50% -49.2%;
+}
+
+.landing[data-ready] .still {
+  translate: none;
+}
+
+.canvas {
+  transform-origin: 0 0;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.canvas[data-ready="true"] {
+  opacity: 1;
+}
+
+/* ---- Opening row: product, scroll cue, Enter shop ------------------------ */
+.intro {
+  position: absolute;
+  inset: auto var(--gutter) var(--space-6) var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  pointer-events: none;
+}
+
+.ident {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.kicker,
+.cue {
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--c-grey-mist);
+}
+
+.name {
+  font-stretch: var(--wd-display);
+  font-size: var(--fs-h2);
+  font-weight: var(--fw-black);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.cue {
+  justify-self: center;
+  padding-bottom: 0.2em;
+}
+
+.cue::after {
+  content: "";
+  display: block;
+  width: 1px;
+  height: 2.25rem;
+  margin: var(--space-2) auto 0;
+  background: currentColor;
+  transform-origin: top;
+  animation: cue 2.4s var(--ease-weighted) infinite;
+}
+
+@keyframes cue {
+  0% { transform: scaleY(0); }
+  45% { transform: scaleY(1); }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* Visible from the first frame and throughout (Rev 07 §06). */
+.enter {
+  position: absolute;
+  right: var(--gutter);
+  bottom: var(--space-6);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--c-chalk);
+  background: rgb(0 0 0 / 0.35);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--c-chalk);
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background-color var(--dur-feedback) var(--ease-settle), color var(--dur-feedback) var(--ease-settle);
+}
+
+.enter::after {
+  content: "";
+  width: 1.25rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.enter:hover {
+  background: var(--c-chalk);
+  color: var(--c-black);
+}
+
+.enter:focus-visible {
+  outline-color: var(--c-chalk);
+  outline-offset: 3px;
+}
+
+@media (max-width: 767px) {
+  .intro {
+    grid-template-columns: 1fr;
+    bottom: calc(var(--space-6) + var(--touch-target) + var(--space-4));
+  }
+  .cue {
+    display: none;
+  }
+  .enter {
+    left: var(--gutter);
+    right: var(--gutter);
+    justify-content: space-between;
+  }
+}
+
+/* ---- Reduced motion: the complete photograph, still; no hold ------------- */
+@media (prefers-reduced-motion: reduce) {
+  .landing {
+    height: auto;
+  }
+  .stage {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    aspect-ratio: var(--scene-ar, 16 / 9);
+    max-height: 100svh;
+  }
+  .landing[data-scene="profile"] .stage {
+    aspect-ratio: 910 / 1418;
+  }
+  .frame,
+  .landing[data-ready] .frame {
+    inset: 0;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    translate: none;
+    opacity: 1;
+  }
+  .frame img {
+    object-fit: cover;
+  }
+  .still,
+  .canvas,
+  .cue {
+    display: none;
+  }
+  .cue::after {
+    animation: none;
+  }
+}

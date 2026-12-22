@@ -62,7 +62,18 @@ Verified on disk, not assumed: film X8fhT (in use), SSQQD (superseded, original 
 
 **Revision 05 asset check:** the reference package (ZIP, 15 visual references, `DONKOR_Revision_05_Master_Brief.md`) was not available; nothing from it is used. Neither campaign photograph carries GPS or a capture date, so no Archive location tag is shown.
 
+## Revision 07 assets (2026-12-22)
+
+| Served file | Source (read-only original) | Treatment | Status / licence |
+| --- | --- | --- | --- |
+| `src/fonts/preview/archivo-latin-wdth-wght.woff2` (95,192 B, sha256 d4c7bf11…) | `assets/fonts/archivo/Archivo-wdth-wght.ttf` (sha256 0e094a7d…) from `github.com/google/fonts/ofl/archivo` (`Archivo[wdth,wght].ttf`), with `OFL.txt` (sha256 108b4e57…) | Latin subset (pyftsubset), both variation axes kept (wght 100–900, wdth 62–125); outlines unchanged. Licence copy: `src/fonts/preview/LICENSE-Archivo-OFL.txt` | SIL Open Font License 1.1, © 2020 The Archivo Project Authors — preview face (D-098), final selection open |
+| `public/media/products/jacket-001/rotation-cutout/{lg,sm}/000–119.webp` (240 files, 7.3 MB) | The 120 approved rotation frames from `assets/products/jacket-001/originals/jacket-001-rotation-approved.mov` | Technical derivative (D-100): baked light-blue ground removed only; garment pixels not edited; full 910×512 frame kept; sm = premultiplied Lanczos 640×360. Reproducible: `ffmpeg -i …mov -vsync 0 f%03d.png` → `scripts/assets/rotation-cutout.py <dir>` | Temporary until isolated studio rotation photography arrives |
+| Landing scenes (no new file) | `campaign-film-02-poster.webp` (film 02 first frame), `campaign-photo-01-*.webp` (IMG_9849) | Shown unedited; alignment, mask, scale applied at display time only (`src/content/landing.ts`) | Supplied |
+
 ## Missing assets
+
+- **Revision 07 landing:** a frontal on-model photograph of the jacket with arms down (matching rotation frame 0), or the same shot with a layered/matte garment file, or a 360° turntable of the jacket worn in location; higher-resolution original of the garage frame (current 1280×720). Any of these allows a true seamless garment-to-photograph match (D-101).
+- **Editorial collection photography** for the Slide Swipe (only IMG_9725 is supplied) and product photography for 17 products.
 
 - **Revision 05 reference package** (ZIP + master brief) — implementation followed the founder's written instructions.
 - **Production-quality logo master** for the metal coin (vector or a rendered 3D / transparent image sequence).

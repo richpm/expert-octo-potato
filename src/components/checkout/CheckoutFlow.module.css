@@ -105,6 +105,7 @@
   font-family: var(--font-technical);
   font-size: var(--fs-annotation);
   letter-spacing: 0.06em;
+  font-stretch: var(--wd-nav);
   margin-bottom: var(--space-3);
   padding: 0;
 }
@@ -175,6 +176,7 @@
   padding: 0 var(--space-5);
   font-size: var(--fs-small);
   letter-spacing: 0.02em;
+  font-stretch: var(--wd-nav);
 }
 
 .primary {
@@ -192,7 +194,7 @@
 
 .order {
   padding: var(--space-5);
-  border: var(--rule-width) solid var(--c-industrial-silver);
+  border: var(--rule-width) solid var(--c-rule-light);
 }
 
 .order h2 {

@@ -20,7 +20,7 @@
  * The camera is applied straight to the map's transform (no React render per
  * frame); button / key / double-click moves ease in briefly.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { gsap } from "gsap";
 import type { ArchiveGroup } from "@/content/archive";
 import { useMotion } from "@/lib/motion/MotionProvider";
@@ -319,11 +319,18 @@ export function ArchiveZoom({ groups }: { groups: ArchiveGroup[] }) {
         data-zoomed={zoomed || undefined}
       >
         <div ref={mapRef} className={styles.map} data-archive-grid data-archive-map>
-          {groups.map((g) => (
+          {groups.map((g, gi) => (
             <section key={g.key} className={styles.group} aria-label={g.label}>
               <h2 className={styles.groupLabel}>{g.label}</h2>
-              <ul role="list" className={styles.tiles}>
-                {g.entries.map((e) => (
+              <ul
+                role="list"
+                className={styles.tiles}
+                // Rev 07 §10: with only a few supplied photographs, show them at a
+                // readable size rather than as specks in an empty grid.
+                data-sparse={g.entries.length <= 3 ? "" : undefined}
+                style={{ "--n": g.entries.length } as CSSProperties}
+              >
+                {g.entries.map((e, ei) => (
                   <li
                     key={e.id}
                     className={styles.tile}
@@ -356,11 +363,15 @@ export function ArchiveZoom({ groups }: { groups: ArchiveGroup[] }) {
                         src={e.src}
                         srcSet={e.srcSet}
                         // Sharp when zoomed: request a generous size.
-                        sizes="(max-width: 767px) 100vw, 50vw"
+                        // Sparse archive at overview: a light file first (LCP on phones);
+                        // once zoomed, the larger file is requested for sharp detail.
+                        sizes={g.entries.length <= 3 && !zoomed ? "(max-width: 767px) 40vw, 24rem" : "(max-width: 767px) 100vw, 50vw"}
                         alt={e.alt}
                         width={e.width}
                         height={e.height}
-                        loading="lazy"
+                        // The first photograph is the page's largest element (LCP).
+                        loading={gi === 0 && ei === 0 ? "eager" : "lazy"}
+                        fetchPriority={gi === 0 && ei === 0 ? "high" : undefined}
                         decoding="async"
                         draggable={false}
                       />

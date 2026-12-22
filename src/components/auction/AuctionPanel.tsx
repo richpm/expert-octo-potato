@@ -54,7 +54,7 @@ export function AuctionPanel({ slug, config }: { slug: string; config: AuctionCo
       </h2>
       {config.test ? (
         <p className={styles.test} data-test-label>
-          Test data — not a live auction. Figures are placeholders pending founder settings.
+          Test data — not a live auction. The figures shown are test values until DONKOR sets them.
         </p>
       ) : null}
       <div className={styles.summary}>

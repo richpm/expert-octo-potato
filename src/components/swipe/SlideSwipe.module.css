@@ -48,32 +48,38 @@
 }
 
 .track:focus-visible {
-  outline: 2px solid var(--c-donkor-blue);
+  outline: 2px solid var(--c-focus);
   outline-offset: 4px;
+}
+
+/* Not pinned (pin={false}, e.g. no photography yet): on wide screens the
+   row is a plain native row that wraps into view — no held scroll distance. */
+.swipe[data-pin="off"] {
+  --h: min(40svh, 72vw);
 }
 
 /* ---- Desktop: held while vertical scroll moves the row ------------------
    Chosen by CSS (same conditions as the component's PIN_QUERY), so the
    first paint already has the final layout — no shift at hydration. */
 @media (min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :global(html[data-js]) .swipe {
+  :global(html[data-js]) .swipe:not([data-pin="off"]) {
     height: calc(100svh + var(--distance, 0px));
     padding-block: 0;
   }
-  :global(html[data-js]) .swipe[data-variant="editorial"] {
+  :global(html[data-js]) .swipe:not([data-pin="off"])[data-variant="editorial"] {
     --h: min(64svh, 48vw);
   }
-  :global(html[data-js]) .swipe[data-variant="exhibition"] {
+  :global(html[data-js]) .swipe:not([data-pin="off"])[data-variant="exhibition"] {
     --h: min(52svh, 34vw);
   }
-  :global(html[data-js]) .viewport {
+  :global(html[data-js]) .swipe:not([data-pin="off"]) .viewport {
     position: sticky;
     top: 0;
     height: 100svh;
     overflow: hidden;
     padding-top: var(--header-height);
   }
-  :global(html[data-js]) .track {
+  :global(html[data-js]) .swipe:not([data-pin="off"]) .track {
     width: max-content;
     overflow: visible;
     will-change: transform;
@@ -123,7 +129,7 @@
 }
 
 .link:focus-visible {
-  outline: 2px solid var(--c-donkor-blue);
+  outline: 2px solid var(--c-focus);
   outline-offset: 4px;
 }
 
@@ -135,9 +141,8 @@
 .link:hover .caption :first-child,
 .link:focus-visible .caption :first-child {
   text-decoration: underline;
-  text-decoration-color: var(--c-donkor-blue);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.35em;
 }
 
 /* Skip link — visible on keyboard focus only. */
@@ -150,7 +155,10 @@
   background: var(--c-chalk);
   color: var(--c-black);
   font-size: var(--fs-nav);
+  font-stretch: var(--wd-nav);
   font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
 }
 
 .skip:not(:focus-visible) {

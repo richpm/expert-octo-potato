@@ -18,13 +18,18 @@
  * focus (Rev 05 §09); auctions that ended unsold or whose payment was not
  * recovered STAY blurred (D-080) — a closed listing, not a sold-out one.
  * No rotation anywhere in the catalogue (rotation lives on RTW product pages).
+ *
+ * Revision 07 §09–§10: products WITH approved photography are image tiles;
+ * products still awaiting photography are an intentional typographic index
+ * (name, category, price / status), each row a full-width link — no empty
+ * boxes, no placeholder notes. Filters apply to both.
  */
 
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 import type { Product, Style } from "@/lib/products/types";
 import { styleLabel } from "@/lib/products/types";
-import { displayName, editionLabel, isBlurred, isPurchasable, priceLabel, statusLabel } from "@/content/products";
+import { displayName, editionLabel, hasPhotography, isBlurred, isPurchasable, priceLabel, statusLabel } from "@/content/products";
 import { ProductStill } from "@/components/product/ProductStill";
 import { AuctionSummary } from "@/components/auction/AuctionSummary";
 import { CompactPurchase } from "@/components/product/CompactPurchase";
@@ -56,8 +61,10 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
   }, [products]);
 
   const shown = style === "all" ? products : products.filter((p) => p.style === style);
-  const featuredItems = layout === "rtw" ? shown.filter((p) => featured.includes(p.slug)) : [];
-  const rest = layout === "rtw" ? shown.filter((p) => !featured.includes(p.slug)) : shown;
+  const featuredItems = layout === "rtw" ? shown.filter((p) => featured.includes(p.slug) && hasPhotography(p)) : [];
+  const rest = layout === "rtw" ? shown.filter((p) => !featuredItems.includes(p)) : shown;
+  const pictured = (list: Product[]) => list.filter(hasPhotography);
+  const indexed = (list: Product[]) => list.filter((p) => !hasPhotography(p));
 
   // Exclusive: 1/1 and Limited as visible sub-sections (no extra menu).
   const groups =
@@ -92,20 +99,28 @@ export function Catalogue({ products, layout, featured = [], label = "Products" 
       {groups ? (
         groups.map(([heading, items]) => (
           <section key={heading} className={styles.group} aria-label={heading} data-edition-group={heading}>
-            {showGroupHeads ? <h2 className={`${styles.groupHead} t-display`}>{heading}</h2> : null}
-            <ul role="list" className={styles.grid} aria-label={heading}>
-              {items.map((p, i) => (
-                <Tile key={p.slug} product={p} layout={layout} index={i} />
-              ))}
-            </ul>
+            {showGroupHeads ? <h2 className={`${styles.groupHead} t-section`}>{heading}</h2> : null}
+            {pictured(items).length ? (
+              <ul role="list" className={styles.grid} aria-label={heading}>
+                {pictured(items).map((p, i) => (
+                  <Tile key={p.slug} product={p} layout={layout} index={i} />
+                ))}
+              </ul>
+            ) : null}
+            <IndexList products={indexed(items)} label={heading} supply={layout === "supply"} />
           </section>
         ))
       ) : (
-        <ul role="list" className={styles.grid} aria-label={label}>
-          {rest.map((p, i) => (
-            <Tile key={p.slug} product={p} layout={layout} index={i} />
-          ))}
-        </ul>
+        <>
+          {pictured(rest).length ? (
+            <ul role="list" className={styles.grid} aria-label={label}>
+              {pictured(rest).map((p, i) => (
+                <Tile key={p.slug} product={p} layout={layout} index={i} />
+              ))}
+            </ul>
+          ) : null}
+          <IndexList products={indexed(rest)} label={label} supply={layout === "supply"} />
+        </>
       )}
       {shown.length === 0 ? <p className={styles.empty}>Nothing in this view yet.</p> : null}
     </div>
@@ -177,5 +192,51 @@ function Meta({ product: p, layout, status }: { product: Product; layout: Catalo
       {status ? <span>{status}</span> : <span>{priceLabel(p)}</span>}
       {layout === "rtw" && !status ? <span>{sizes}</span> : null}
     </span>
+  );
+}
+
+/**
+ * Typographic index (Rev 07 §10) for products whose photography has not been
+ * approved yet: a numbered list of full-width links — name, category,
+ * price or status. Same data attributes as tiles, so filters, tests and
+ * analytics treat them alike.
+ */
+/** `supply`: Home Supply rows carry the compact purchase and no price (Rev 05 §08). */
+export function IndexList({ products, label, supply = false }: { products: Product[]; label: string; supply?: boolean }) {
+  if (!products.length) return null;
+  return (
+    <ol className={styles.index} aria-label={`${label} — index`} data-product-index>
+      {products.map((p, i) => (
+        <IndexRow key={p.slug} product={p} n={i + 1} supply={supply} />
+      ))}
+    </ol>
+  );
+}
+
+function IndexRow({ product: p, n, supply }: { product: Product; n: number; supply: boolean }) {
+  const status = statusLabel(p);
+  const edition = editionLabel(p);
+  const category = [edition ?? (p.division === "ready-to-wear" ? "Ready-to-wear" : p.division === "exclusive" ? "Exclusive" : "Home Supply"), p.style ? styleLabel[p.style] : null]
+    .filter(Boolean)
+    .join(" · ");
+  return (
+    <li className={styles.row} data-status={p.status} data-division={p.division} data-style={p.style ?? undefined} data-product={p.slug} data-index-row>
+      <Link href={`/product/${p.slug}`} className={styles.rowLink} data-product-card>
+        <span className={styles.rowN} aria-hidden="true">
+          {String(n).padStart(2, "0")}
+        </span>
+        <span className={styles.rowName}>{displayName(p)}</span>
+        <span className={styles.rowCat}>{category}</span>
+        <span className={`${styles.rowPrice} t-price`}>
+          {p.auction ? <AuctionSummary slug={p.slug} config={p.auction} compact /> : status ?? (supply ? null : priceLabel(p))}
+        </span>
+        <span className={styles.rowGo} aria-hidden="true">
+          View
+        </span>
+      </Link>
+      {supply && isPurchasable(p) ? (
+        <CompactPurchase slug={p.slug} name={displayName(p)} unitPrice={p.price ? p.price.amount : null} className={styles.rowAdd} withName />
+      ) : null}
+    </li>
   );
 }

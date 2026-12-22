@@ -37,6 +37,12 @@ type Props = {
   showNote?: boolean;
   /** Image `sizes` for the poster frame. */
   sizes?: string;
+  /**
+   * "environment": the approved frames on their A-01 field (Amendment A-01).
+   * "transparent": the same frames with only the baked ground removed
+   * (D-100) — the garment sits directly on the page's Chalk / Black ground.
+   */
+  ground?: "environment" | "transparent";
 };
 
 const ORDER_STRIDES = [8, 4, 2, 1];
@@ -46,7 +52,9 @@ const MIN_VELOCITY = 0.004; // deg/ms
 const pad = (i: number) => String(i).padStart(3, "0");
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
-export function RotationViewer({ manifest, alt, environment, statusLabel, className, autoplay = true, showNote = true, sizes = "(min-width: 768px) 70vw, 100vw" }: Props) {
+export function RotationViewer({ manifest, alt, environment, statusLabel, className, autoplay = true, showNote = false, sizes = "(min-width: 768px) 70vw, 100vw", ground = "environment" }: Props) {
+  const transparent = ground === "transparent" && !!manifest.cutoutPath;
+  const framePath = transparent ? manifest.cutoutPath! : manifest.path;
   const { reducedMotion } = useMotion();
   const n = manifest.frames.length;
   const step = manifest.stepDeg;
@@ -63,7 +71,6 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
   const visibleRef = useRef(true);
   const rootRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef<HTMLInputElement>(null);
-  const readoutRef = useRef<HTMLParagraphElement>(null);
   const indexRef = useRef(0);
   const uiWriteRef = useRef(0);
   const uiTimerRef = useRef(0);
@@ -75,8 +82,8 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
   playingRef.current = playing;
 
   const src = useCallback(
-    (i: number, size: "lg" | "sm") => manifest.path.replace("{size}", size).replace("{index}", pad(i)),
-    [manifest.path],
+    (i: number, size: "lg" | "sm") => framePath.replace("{size}", size).replace("{index}", pad(i)),
+    [framePath],
   );
 
   const loadOrder = useMemo(() => {
@@ -104,11 +111,12 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
       const ctx = c?.getContext("2d");
       const img = imgs[pick];
       if (!c || !ctx || !img) return;
+      if (transparent) ctx.clearRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
       drawnRef.current = pick;
       setCanvasReady(true);
     },
-    [n],
+    [n, transparent],
   );
 
   const indexFromAngle = useCallback((a: number) => mod(Math.round(a / step), n), [n, step]);
@@ -118,13 +126,12 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
     (i: number) => {
       uiWriteRef.current = performance.now();
       const deg = Math.round(manifest.frames[i].estDeg);
-      stageRef.current?.setAttribute("aria-label", `${alt} Showing approximately ${deg}°.`);
+      stageRef.current?.setAttribute("aria-label", `${alt} Rotating view, approximately ${deg}°.`);
       const r = rangeRef.current;
       if (r) {
         r.value = String(i * step);
         r.setAttribute("aria-valuetext", `Approximately ${deg} degrees (estimated)`);
       }
-      if (readoutRef.current) readoutRef.current.textContent = `${String(deg).padStart(3, "0")}° est.`;
     },
     [manifest.frames, alt, step],
   );
@@ -321,6 +328,7 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
       ref={rootRef}
       data-rotation-viewer
       data-index={0}
+      data-ground={transparent ? "transparent" : "environment"}
       data-loaded={loaded}
       data-playing={playing ? "true" : "false"}
     >
@@ -350,12 +358,20 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
       </div>
       </div>
 
+      {/* Quiet controls (Rev 07 §07): no boxes, no degree readout. The
+          range stays for keyboard and assistive technology. */}
       <div className={styles.controls}>
-        <button type="button" className={styles.play} onClick={togglePlay} aria-pressed={!playing}>
-          {playing ? "Pause rotation" : "Play rotation"}
+        <button
+          type="button"
+          className={styles.play}
+          onClick={togglePlay}
+          aria-pressed={!playing}
+          aria-label={playing ? "Pause rotation" : "Play rotation"}
+        >
+          {playing ? "Pause" : "Play"}
         </button>
         <label className={styles.range}>
-          <span className="t-annotation">Rotate</span>
+          <span className="visually-hidden">Rotate</span>
           <input
             type="range"
             min={0}
@@ -368,8 +384,9 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
             data-native-cursor
           />
         </label>
-        <p ref={readoutRef} className={`${styles.readout} t-annotation`} aria-hidden="true">
-          {String(Math.round(shown.estDeg)).padStart(3, "0")}° est.
+        <p className={styles.cue} aria-hidden="true">
+          <span className={styles.cueFine}>Drag to rotate</span>
+          <span className={styles.cueTouch}>Swipe to rotate</span>
         </p>
       </div>
       {showNote ? (

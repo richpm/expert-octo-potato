@@ -59,51 +59,118 @@
 
 .controls {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: var(--space-3) var(--space-5);
+  gap: var(--space-5);
   margin-top: var(--space-4);
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
 }
 
+/* Text control, no box (Rev 07 §07). Accessible name is the full phrase. */
 .play {
   min-height: var(--touch-target);
-  padding: 0 var(--space-4);
-  border: 1px solid currentColor;
-  font-family: var(--font-functional);
-  font-size: var(--fs-small);
-  letter-spacing: 0.02em;
-  transition:
-    background-color var(--dur-feedback) var(--ease-weighted),
-    color var(--dur-feedback) var(--ease-weighted);
+  min-width: var(--touch-target);
+  padding: 0 var(--space-1);
+  text-transform: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur-feedback) var(--ease-settle);
 }
 
 .play:hover {
-  background: var(--c-black);
-  color: var(--c-chalk);
+  text-decoration-color: currentColor;
 }
 
+/* Hairline scrubber. */
 .range {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
   min-height: var(--touch-target);
 }
 
 .range input {
-  width: min(16rem, 52vw);
-  accent-color: var(--c-black);
+  -webkit-appearance: none;
+  appearance: none;
+  width: min(14rem, 44vw);
+  height: var(--touch-target);
+  background: transparent;
+  cursor: ew-resize;
 }
 
-.readout {
-  min-width: 6ch;
-  font-variant-numeric: tabular-nums;
+.range input::-webkit-slider-runnable-track {
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.range input::-moz-range-track {
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.range input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 0.5rem;
+  height: 0.875rem;
+  margin-top: calc(-0.4375rem + 0.5px);
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.range input::-moz-range-thumb {
+  width: 0.5rem;
+  height: 0.875rem;
+  border: 0;
+  border-radius: 0;
+  background: currentColor;
+}
+
+.cue {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font-weight: var(--fw-medium);
+}
+
+[data-surface="black"] .cue {
+  color: var(--c-grey-mist);
+}
+
+.cueTouch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .cueFine {
+    display: none;
+  }
+  .cueTouch {
+    display: inline;
+  }
 }
 
 .note {
   margin-top: var(--space-2);
   text-align: center;
   color: var(--c-text-secondary);
+}
+
+/* Transparent ground (D-100): no field, no feathered edges. */
+.viewer[data-ground="transparent"] .field {
+  display: none;
+}
+
+.viewer[data-ground="transparent"] .stage {
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* Native pointer (Rev 04 §04 — custom cursor retired). */

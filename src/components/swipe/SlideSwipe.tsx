@@ -52,14 +52,20 @@ type Props = {
   /** Optional visible heading (exhibition). */
   heading?: ReactNode;
   className?: string;
+  /**
+   * Allow the held, scroll-driven mode on desktop (default true). Pass
+   * false when the row has too little approved photography to justify a
+   * held scroll distance (Rev 07 §11) — it then stays a native row.
+   */
+  pin?: boolean;
 };
 
 const PIN_QUERY = "(min-width: 900px) and (hover: hover) and (pointer: fine)";
 
-export function SlideSwipe({ items, variant, ariaLabel, heading, className }: Props) {
+export function SlideSwipe({ items, variant, ariaLabel, heading, className, pin = true }: Props) {
   const { reducedMotion, scrollTo } = useMotion();
   const wide = useMediaQuery(PIN_QUERY, false);
-  const pinned = wide && !reducedMotion;
+  const pinned = pin && wide && !reducedMotion;
   const rootRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
   const [distance, setDistance] = useState(0);
@@ -118,6 +124,7 @@ export function SlideSwipe({ items, variant, ariaLabel, heading, className }: Pr
       className={[styles.swipe, className].filter(Boolean).join(" ")}
       data-variant={variant}
       data-mode={pinned ? "pin" : "native"}
+      data-pin={pin ? undefined : "off"}
       style={pinned ? ({ "--distance": `${distance}px` } as CSSProperties) : undefined}
       aria-label={ariaLabel}
       data-slide-swipe={variant}

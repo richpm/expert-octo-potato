@@ -11,7 +11,10 @@
   background: var(--c-black);
   color: var(--c-chalk);
   font-size: 0.6875rem;
-  letter-spacing: 0.04em;
+  font-stretch: var(--wd-nav);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
   text-transform: uppercase;
 }
 
@@ -35,7 +38,7 @@
 }
 
 .notice {
-  color: var(--c-industrial-silver);
+  color: var(--c-grey-mist);
   font-size: var(--fs-nav);
   min-height: 2.25rem;
   display: inline-flex;
@@ -52,7 +55,7 @@
 .motion {
   min-height: 2.25rem;
   font-size: var(--fs-nav);
-  color: var(--c-industrial-silver);
+  color: var(--c-grey-mist);
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }

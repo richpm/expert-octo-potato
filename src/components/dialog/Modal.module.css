@@ -63,7 +63,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--c-industrial-silver);
+  border-bottom: 1px solid var(--c-rule-light);
 }
 
 .title {
@@ -89,7 +89,7 @@
 
 .foot {
   padding: var(--space-4) var(--space-5) calc(var(--space-4) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--c-industrial-silver);
+  border-top: 1px solid var(--c-rule-light);
 }
 
 /* Centre: size guide, information. */

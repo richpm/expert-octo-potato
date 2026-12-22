@@ -10,7 +10,8 @@ export default function ArchivePage() {
   return (
     <div className={styles.page} data-surface="chalk">
       <h1 className={`${styles.title} t-display`}>Archive</h1>
-      <ArchiveZoom groups={groupArchive(archiveEntries)} />
+      {/* Rev 07 §10: supplied material only — density placeholders stay in the data, never shown. */}
+      <ArchiveZoom groups={groupArchive(archiveEntries.filter((e) => e.kind === "photo"))} />
     </div>
   );
 }

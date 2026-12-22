@@ -195,7 +195,10 @@ async function addJacket(page, size) {
   await page.goto(JACKET, { waitUntil: "networkidle" });
   await addJacket(page, "XL");
   await wait(300);
-  pass("mobile: add to bag from the bottom panel", (await count(page)) === "(1)");
+  pass("mobile: add to bag from the purchase panel", (await count(page)) === "(1)");
+  // Rev 07: the panel is in the page flow, so the header has hidden on the way down; scrolling up brings it back.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await wait(800);
   await page.locator("[data-bag-button]").tap();
   await wait(700);
   const w = await page.evaluate(() => Math.round(document.querySelector("dialog[open]").getBoundingClientRect().width));

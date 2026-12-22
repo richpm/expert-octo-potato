@@ -111,6 +111,8 @@ export type RotationManifest = {
   sizes: { lg: [number, number]; sm: [number, number] };
   /** e.g. /media/x/rotation/{size}/{index}.webp — index is 3-digit. */
   path: string;
+  /** Same frames, baked ground removed (technical derivative, D-100). */
+  cutoutPath?: string;
   fps: number;
   /** For each source-video frame, the sequence index that represents it. */
   timeline: number[];

@@ -10,19 +10,19 @@
   align-items: baseline;
   gap: 0.4em;
   font-size: 1.25rem;
-  font-weight: var(--fw-black);
-  letter-spacing: -0.01em;
+  font-stretch: var(--wd-section);
+  font-weight: var(--fw-section);
   text-transform: uppercase;
 }
 
 .headingCount {
-  color: var(--c-donkor-blue);
+  color: var(--c-grey-mist);
   font-variant-numeric: tabular-nums;
 }
 
 .small {
   font-size: var(--fs-annotation);
-  color: var(--c-industrial-silver); /* 9.9:1 on black */
+  color: var(--c-grey-mist); /* 9.9:1 on black */
 }
 
 .empty {
@@ -71,7 +71,7 @@
   font-size: 0.625rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--c-industrial-silver);
+  color: var(--c-grey-mist);
 }
 
 .lineBody {
@@ -96,8 +96,7 @@
 
 .lineName:hover {
   text-decoration: underline;
-  text-decoration-color: var(--c-donkor-blue);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
 
@@ -151,7 +150,7 @@
 .remove {
   min-height: var(--touch-target);
   font-size: var(--fs-annotation);
-  color: var(--c-industrial-silver);
+  color: var(--c-grey-mist);
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
@@ -190,19 +189,19 @@
   text-decoration: none;
 }
 
-/* DONKOR Blue checkout. Label is LARGE text (19px bold): Chalk on blue
-   4.46:1 passes only at this size — never shrink it. */
+/* Rev 07 §03: neutral checkout — Chalk on the black drawer (no blue fill). */
 .checkout {
-  background: var(--c-donkor-blue);
-  color: var(--c-chalk);
-  font-size: 1.1875rem;
-  font-weight: var(--fw-black);
-  letter-spacing: 0.02em;
-  transition: filter var(--dur-feedback) var(--ease-settle);
+  background: var(--c-chalk);
+  color: var(--c-black);
+  font-stretch: var(--wd-nav);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  transition: background-color var(--dur-feedback) var(--ease-settle);
 }
 
 .checkout:hover {
-  filter: brightness(1.12);
+  background: var(--c-white);
 }
 
 .checkout:focus-visible {
