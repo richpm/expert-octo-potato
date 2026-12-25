@@ -1,0 +1,43 @@
+.save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  color: var(--c-black);
+}
+
+.icon path {
+  fill: transparent;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linejoin: miter;
+  transition: fill var(--dur-feedback) var(--ease-settle);
+}
+
+.save[aria-pressed="true"] .icon path {
+  fill: currentColor;
+}
+
+/* Corner of a Chalk image square: Black ink, no box. */
+.corner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.corner:focus-visible {
+  outline-offset: -4px;
+}
+
+.inline {
+  justify-content: flex-start;
+  padding: 0;
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: inherit;
+}

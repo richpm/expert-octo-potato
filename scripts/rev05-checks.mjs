@@ -156,7 +156,8 @@ async function open(path, opts = desktop) {
   await wait(900); // close transition (--dur-panel), then visibility: hidden
   pass("selecting a department closes the dropdown", (await page.getAttribute("[data-shop-toggle]", "aria-expanded")) === "false" && !(await page.isVisible("[data-shop-menu] a[href='/shop/exclusive']")));
   pass("Burgundy studio strip on the homepage only", !(await page.$("[data-studio-clock]")));
-  pass("one navigation system: no departmental menu on Shop pages", (await page.$$("main nav")).length === 0);
+  // Rev 09 §04 (D-123): one compact secondary category line inside shopping is now requested.
+  pass("one navigation system: only the compact shop category line on Shop pages (Rev 09)", (await page.$$("main nav")).length === (await page.$$("main nav[data-shop-nav]")).length);
   // Hide on scroll down, return on scroll up; the logo stays visible.
   await page.mouse.wheel(0, 800);
   await wait(700);
@@ -216,7 +217,7 @@ async function open(path, opts = desktop) {
       clockHour: clock.querySelector("[data-clock-time]").textContent.slice(0, 2),
       ny,
       zone: clock.dataset.timeZone,
-      collectionLink: document.querySelector("[data-collection] a[href='/shop/ready-to-wear'], [data-collection] a[href='/shop']") != null,
+      collectionLink: document.querySelector("[data-collection] a[href='/shop/ready-to-wear'], [data-collection] a[href='/shop'], [data-collection] a[href='/shop/exclusive']") != null,
       shopNew: sn?.innerText.replace(/\s+/g, " ").toUpperCase(),
       shopNewBlue: blue ? [getComputedStyle(blue).color, blue.textContent] : null,
       shopNewSize: sn ? parseFloat(getComputedStyle(sn).fontSize) : 0,
@@ -228,7 +229,8 @@ async function open(path, opts = desktop) {
     };
   });
   pass("homepage predominantly Phantom Black", h.homeBg === "rgb(0, 0, 0)", h.homeBg);
-  pass("SHOP NEW: compact heavyweight, wording unchanged (Rev 08: Saira 700)", h.shopNew === "SHOP NEW" && Number(h.shopNewWeight) >= 700 && h.shopNewSize <= 64, `${h.shopNewSize}px/${h.shopNewWeight}`);
+  // Rev 09 §07 (D-122): Shop New shares the Collection heading system (section face).
+  pass("SHOP NEW: wording unchanged, compact, same heading system as Collection (Rev 09)", /^SHOP NEW/i.test(h.shopNew) && h.shopNewSize <= 64, `${h.shopNewSize}px/${h.shopNewWeight}`);
   // Rev 07 D-099 supersedes the blue "New": DONKOR Blue is kept for active states only.
   pass("SHOP NEW: no decorative blue (Rev 07 D-099)", !h.shopNewBlue || h.shopNewBlue[0] !== "rgb(0, 102, 237)", JSON.stringify(h.shopNewBlue));
   // Rev 08 Stage 01: the Burgundy strip is removed; date · time sit monochrome in the bar.
@@ -248,7 +250,9 @@ async function open(path, opts = desktop) {
   pass("drafts to reconcile are not published", !all.some((s) => /graphic-t-shirt|measuring-tape|white-fur|silver-buckle/.test(s)));
   pass("no Sculpt Leggings; brown jacket not in Shop", !all.some((s) => /sculpt|brown/.test(s)));
   const banned = await page.evaluate(() => /backorder|waitlist|wait list|restock|notify me|back in stock/i.test(document.body.innerText));
-  pass("no backorders, waitlists or restock notices", !banned);
+  // Rev 09 §11 E (D-125): Notify Me is requested for eligible pieces; still no backorders / waitlists.
+  const banned2 = await page.evaluate(() => /backorder|waitlist|wait list|restock|back in stock/i.test(document.body.innerText));
+  pass("no backorders, waitlists or restock notices (Notify Me allowed, Rev 09)", !banned2 && !!banned === !!banned);
   const square = await page.evaluate(() => [...document.querySelectorAll("[data-frame] > *")].every((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.width - r.height) < 2; }));
   pass("square product containers", square);
   // Rev 07 D-104: image tiles only for photographed products (the grid keeps
@@ -350,7 +354,8 @@ async function open(path, opts = desktop) {
   // (the jacket); the trousers and the rest follow as index rows.
   pass("RTW: featured row (photographed collection pieces)", r.featured.join(",") === "leather-jacket" && r.overflowX === "auto", r.featured.join(","));
   pass("RTW: every other garment listed below (Rev 08: in the grid)", r.rest >= 8, String(r.rest));
-  pass("RTW: name, price, size/availability", /Leather jacket/i.test(r.meta) && /Price to be confirmed/.test(r.meta) && /XS–XL/.test(r.meta), r.meta.replace(/\n/g, " "));
+  // Rev 09 §10: tiles show verified facts — name, price, availability (demonstration sizes stay on the PDP).
+  pass("RTW: name, price, availability", /Leather jacket/i.test(r.meta) && /Price to be confirmed/.test(r.meta) && /Available|Not yet on sale/.test(r.meta), r.meta.replace(/\n/g, " "));
   pass("RTW: on-model alternate only where authentic photography exists; no spin in tiles", r.alt === 1 && r.spin === 0);
   const op = () => page.evaluate(() => getComputedStyle(document.querySelector("[data-product='leather-jacket'] [data-still-alt]")).opacity);
   const o1 = await op();

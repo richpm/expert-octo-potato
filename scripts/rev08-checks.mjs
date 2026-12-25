@@ -265,7 +265,7 @@ for (const [w, cols] of [[1440, 4], [1024, 4], [900, 3], [390, 2], [320, 2]]) {
     };
   });
   pass("shop: every listed product in one uniform grid, name + price/status under each", g.n >= 15 && g.uniform && g.captions, `${g.n} tiles`);
-  pass("shop: filters ALL OUTERWEAR PANTS TOPS KNITWEAR SHORTS ACCESSORIES", g.filters.join(" ") === "ALL OUTERWEAR PANTS TOPS KNITWEAR SHORTS ACCESSORIES", g.filters.join(" "));
+  pass("shop: filters ALL TYPES OUTERWEAR PANTS TOPS KNITWEAR SHORTS ACCESSORIES (Rev 09 label)", g.filters.join(" ") === "ALL TYPES OUTERWEAR PANTS TOPS KNITWEAR SHORTS ACCESSORIES", g.filters.join(" "));
   pass("shop: no Home Supply, no placeholder wording", !/Home Supply|Awaiting photography|Layout demonstration/i.test(g.text));
   await page.click("[data-filter='pants']");
   await wait(700);
@@ -389,7 +389,8 @@ for (const [w, cols] of [[1440, 4], [1024, 4], [900, 3], [390, 2], [320, 2]]) {
   await ctx.close();
 }
 {
-  const { ctx, page } = await open("/archive/test");
+  // Rev 09 (D-119): the interaction test page is retired — the real Archive carries it.
+  const { ctx, page } = await open("/archive");
   const vp = await page.locator("[data-archive-canvas]").boundingBox();
   const tx = vp.x + vp.width * 0.7, ty = vp.y + Math.min(vp.height, 600) * 0.5;
   const at = () => page.evaluate(([x, y]) => { const t = document.elementFromPoint(x, y)?.closest("[data-kind]"); if (!t) return null; const r = t.getBoundingClientRect(); return [(x - r.left) / r.width, (y - r.top) / r.height]; }, [tx, ty]);
@@ -400,23 +401,19 @@ for (const [w, cols] of [[1440, 4], [1024, 4], [900, 3], [390, 2], [320, 2]]) {
   await page.keyboard.up("Control");
   await wait(500);
   const p1 = await at();
-  pass("archive test: ≥ 5 photographs on the canvas", (await page.locator("[data-kind='photo']").count()) >= 5);
-  pass("archive test: zoom stays centred on the cursor", !!p0 && !!p1 && Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 0.02, JSON.stringify([p0, p1]));
+  pass("archive (Rev 09 on /archive): ≥ 5 photographs on the canvas", (await page.locator("[data-kind='photo']").count()) >= 5);
+  pass("archive (Rev 09 on /archive): zoom stays centred on the cursor", !!p0 && !!p1 && Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) < 0.02, JSON.stringify([p0, p1]));
   const m0 = await page.evaluate(() => new DOMMatrix(document.querySelector("[data-archive-map]").style.transform).m41);
   await page.mouse.down();
   await page.mouse.move(tx - 300, ty, { steps: 10 });
   await page.mouse.up();
   await wait(300);
   const m1 = await page.evaluate(() => new DOMMatrix(document.querySelector("[data-archive-map]").style.transform).m41);
-  pass("archive test: drag pans between photographs", Math.round(m0 - m1) === 300, `${Math.round(m0 - m1)}px`);
+  pass("archive (Rev 09 on /archive): drag pans between photographs", Math.round(m0 - m1) === 300, `${Math.round(m0 - m1)}px`);
   await page.focus("[data-archive-canvas]");
   await page.keyboard.press("0");
   await wait(800);
-  pass("archive test: 0 returns to the overview", /scale\(1\)/.test(await page.evaluate(() => document.querySelector("[data-archive-map]").style.transform)));
-  const robots = await page.getAttribute("meta[name=robots]", "content");
-  pass("archive test: separate, not indexed", /noindex/.test(robots ?? ""), robots);
-  await page.goto(BASE + "/archive", { waitUntil: "networkidle" });
-  pass("archive: the real Archive still shows supplied archive material only", !/Interaction test/.test(await page.innerText("main")));
+  pass("archive (Rev 09 on /archive): 0 returns to the overview", /scale\(1\)/.test(await page.evaluate(() => document.querySelector("[data-archive-map]").style.transform)));
   await ctx.close();
 }
 

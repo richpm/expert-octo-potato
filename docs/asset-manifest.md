@@ -81,7 +81,19 @@ Verified on disk, not assumed: film X8fhT (in use), SSQQD (superseded, original 
 | `public/media/campaign/stills/film-01-f000-{960,640}.webp`, `film-01-f108-{960,640}.webp`, `film-02-f084-{1280,800}.webp` (384 KB) | Film 01 frames 0 and 108; film 02 frame 84 | Single frames, unaltered (Lanczos for the smaller copy), WebP q86–88 — homepage Slide Swipe and Archive test (D-113) | Supplied (approved films) |
 | `public/media/products/jacket-001/rotation-cutout/{lg,sm}/000–119.webp` (re-run) | As Rev 07 | `rotation-cutout.py` re-run with the enclosed-hole rule (D-116): only ground-coloured holes ≥ 40 px stay transparent; frame 0 alpha identical; garment pixels not edited | Temporary, as Rev 07 |
 
+## Revision 09 assets (2026-12-25)
+
+| Served file | Source (read-only original) | Treatment | Status / licence |
+| --- | --- | --- | --- |
+| `public/media/archive/preview/film-02-f{000,036,072,108,144}-{1280,640}.webp` | `assets/campaign/originals/campaign-film-02-widescreen.mp4`, frames 0, 36, 72, 108, 144 | Single-frame extraction, unaltered (Lanczos for the 640 copy), WebP q84–86 | Supplied (approved film) — Archive private-preview sample only (D-119) |
+| `public/media/archive/preview/film-01-f{000,036,072,108,144}-{960,480}.webp` | `assets/campaign/originals/campaign-film-01.mp4`, same frames | As above (480 copy Lanczos) | Supplied (approved film) — Archive sample only |
+| (reused, no new file) IMG_9849, its approved close-up, rotation-cutout angles 0/15/30/45/60/75/90/105 | existing served copies | Shown whole in the Archive sample (rotation angles `object-fit: contain`) | As before |
+
+No new fonts (System B uses the bundled Archivo). `/archive/test` removed (its stills remain served for the Archive sample / landing where used).
+
 ## Missing assets
+
+- **Revision 09:** see the photography shoot list in `docs/revision-09-record.md` §09 (Slide Swipe garments, product stills + on-model alternates, 1/1 editorial, daylight environment) and archive photography with verified dates / locations to replace the preview sample.
 
 - **Revision 08:** editorial photography of the wider collection for the Slide Swipe (today: leather look only); isolated + on-model photography for the 16 products shown as typographic plates; editorial photography for the four 1/1 pieces; the garage crossed-arms still and white-outfit photograph (awaiting); a jacket-closed or arms-down on-model frame, or a higher-resolution film master, for a sharper landing meeting point; licensed Eurostile Extended / Medium, Cenzo Flare and GT America webfonts if they are to replace the preview substitutes.
 - **Revision 07 landing:** a frontal on-model photograph of the jacket with arms down (matching rotation frame 0), or the same shot with a layered/matte garment file, or a 360° turntable of the jacket worn in location; higher-resolution original of the garage frame (current 1280×720). Any of these allows a true seamless garment-to-photograph match (D-101).

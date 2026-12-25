@@ -6,14 +6,14 @@
   --landing-top: var(--space-5);
   --landing-bottom: 6rem;
   position: relative;
-  height: 540svh;
+  height: 420svh; /* Rev 09 §05: shorter (was 540svh) */
   background: var(--c-black);
   color: var(--c-chalk);
 }
 
 @media (max-width: 767px) {
   .landing {
-    height: 400svh;
+    height: 300svh; /* Rev 09 §05: lighter phone version (was 400svh) */
     --landing-bottom: 7.5rem;
   }
 }

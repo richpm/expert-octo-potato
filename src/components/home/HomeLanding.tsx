@@ -259,7 +259,7 @@ export function HomeLanding({ manifest, name, kicker }: Props) {
       intro.style.opacity = String(1 - proxy.intro);
       // Depth of field: blur in screen px (the canvas is scaled by S).
       // Phones: lighter, and only while the two images cross.
-      const dof = lite ? 6 : 14;
+      const dof = lite ? 3 : 8; // Rev 09 §05: less blur, sharper meeting (was 6 / 14)
       const b1 = proxy.soften * dof;
       const b2 = (1 - proxy.focus) * dof;
       rot.style.filter = b1 > 0.05 ? `blur(${(b1 / S).toFixed(2)}px)` : "";
@@ -285,7 +285,7 @@ export function HomeLanding({ manifest, name, kicker }: Props) {
         trigger: root,
         start: "top top",
         end: "bottom bottom",
-        scrub: true,
+        scrub: 0.5, // Rev 09 §05: weighted smoothing, continuous in reverse
         invalidateOnRefresh: true,
         onRefreshInit: layout,
         onRefresh: () => {

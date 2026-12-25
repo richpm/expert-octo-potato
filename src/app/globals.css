@@ -284,3 +284,35 @@ h1, h2, h3, h4 {
     --header-height: calc(var(--header-bar-height) + var(--strip-height));
   }
 }
+
+/* ---- Revision 09 §07 — ONE typography comparison (private) ---------------
+   `?type=b` (session; `?type=a` returns): the same pages, content and
+   imagery set in a single family — Archivo (SIL OFL, already bundled) on
+   its own width axis — replacing Saira (headings, names) and Marcellus
+   (section headlines, plates). Answers "are all three families needed?".
+   Never on by default; System A (Rev 08 D-109) remains the site. */
+html[data-type="b"] {
+  --font-heading: var(--font-primary);
+  --font-editorial-display: var(--font-primary);
+  --wd-display: 125%;
+  --wd-name: 100%;
+  --wd-section: 100%;
+  --fw-black: 800;
+  --fw-name: 500;
+  --fw-section: 300;
+  --tracking-section: -0.025em;
+}
+
+html[data-type] body[data-type-label]::after {
+  content: "Typography " attr(data-type-label);
+  position: fixed;
+  left: var(--space-2);
+  bottom: var(--space-2);
+  z-index: 90;
+  padding: 2px 6px;
+  background: var(--c-black);
+  color: var(--c-chalk);
+  font: 500 0.75rem/1.4 var(--font-primary);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}

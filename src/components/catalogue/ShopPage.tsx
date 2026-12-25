@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ShopView } from "@/content/shopViews";
 import { shopDepartments } from "@/content/navigation";
 import { Catalogue } from "./Catalogue";
+import { ShopNav } from "./ShopNav";
 import { SlideSwipe, type SlideItem } from "@/components/swipe/SlideSwipe";
 import { ProductStill } from "@/components/product/ProductStill";
 import { AuctionPhaseLabel } from "@/components/auction/AuctionSummary";
@@ -27,6 +28,7 @@ export function ShopPage({ view }: { view: ShopView }) {
         ) : null}
         <h1 className={`${styles.title} t-display`}>{view.title}</h1>
       </header>
+      <ShopNav />
       {view.path.join("/") === "exclusive/one-of-one" ? <OneOfOneExhibition view={view} /> : null}
       <Catalogue products={view.items} layout={view.layout} featured={view.featured} label={view.title} />
     </div>

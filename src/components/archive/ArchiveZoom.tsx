@@ -416,7 +416,13 @@ export function ArchiveZoom({ entries }: { entries: ArchiveEntry[] }) {
                     }}
                   >
                     {label(e) ? (
-                      <span id={`loc-${e.id}`} className={styles.locationTag} data-location-tag>
+                      <span
+                        id={`loc-${e.id}`}
+                        className={styles.locationTag}
+                        // Verified locations only carry data-location-tag; sample provenance is a separate label.
+                        data-location-tag={e.location ? "" : undefined}
+                        data-archive-label={e.location ? undefined : ""}
+                      >
                         {label(e)}
                       </span>
                     ) : null}

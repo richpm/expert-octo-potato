@@ -3,7 +3,17 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
-  gap: var(--space-6);
+  gap: var(--space-3);
+}
+
+/* Room beneath the last row so the floating Filter never rests on it. */
+.catalogue:has(> .floating) {
+  padding-bottom: calc(var(--touch-target) + var(--space-6));
+}
+
+/* Without controls (homepage), the grid's top hairline opens the section. */
+.catalogue > .group + .group {
+  margin-top: var(--space-6);
 }
 
 /* ---- Style filters -------------------------------------------------------- */
@@ -67,7 +77,6 @@
   align-items: flex-end;
   min-width: 0;
   gap: var(--space-4);
-  border-bottom: 1px solid var(--c-rule-dark);
 }
 
 .views {
@@ -99,21 +108,42 @@
   padding: 0;
 }
 
-/* Every view (Rev 08 Stage 05): four per row, one gap system. */
+/* Every view (Rev 08 Stage 05): four per row.
+   Rev 09 §10: one continuous hairline grid — the grid draws the top and
+   left line, each cell its right and bottom line, so every line is drawn
+   once (no doubled borders), no cards, no rounding, no shadows. */
 .grid {
   display: grid;
-  gap: var(--space-7) clamp(1rem, 2vw, 2rem);
+  gap: 0;
   grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--c-rule-dark);
+  border-left: 1px solid var(--c-rule-dark);
+}
+
+.grid > .tile {
+  border-right: 1px solid var(--c-rule-dark);
+  border-bottom: 1px solid var(--c-rule-dark);
+}
+
+/* Large density: two per row on desktop (one on phones, below). */
+[data-density="large"]:not([data-layout="exclusive"]) .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* Exclusive (1/1, Limited): vertical editorial entries — one piece per
    row, the image large, its name and status set beside it (Rev 08 Stage 06). */
 [data-layout="exclusive"] .grid {
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-8);
+  gap: 0;
   max-width: 68rem;
   margin-inline: auto;
   width: 100%;
+  border-left: 0;
+}
+
+[data-layout="exclusive"] .grid > .tile {
+  border-right: 0;
+  padding-block: var(--space-6);
 }
 
 @media (min-width: 768px) {
@@ -191,6 +221,9 @@
   .grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  [data-density="large"]:not([data-layout="exclusive"]) .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .featured {
     grid-auto-columns: minmax(14rem, 42%);
   }
@@ -216,18 +249,25 @@
   }
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-5) var(--space-3);
   }
-  [data-layout="exclusive"] .grid {
-    gap: var(--space-6);
+  [data-density="large"]:not([data-layout="exclusive"]) .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-layout="exclusive"] .grid > .tile {
+    padding-block: var(--space-5);
   }
   .controls {
     flex-direction: column;
     align-items: stretch;
     gap: 0;
   }
-  .views {
-    justify-content: flex-end;
+  .tools {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--space-3);
+  }
+  .filterInline {
+    padding: 0;
   }
   .featured.featured {
     grid-auto-columns: 80%; /* the next item stays visibly previewed */
@@ -244,7 +284,7 @@
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: var(--space-2);
+  grid-template-rows: auto 1fr;
 }
 
 .link {
@@ -276,11 +316,38 @@
   filter: none;
 }
 
+/* Caption: one aligned block in every cell (name, price, availability). */
 .caption {
   display: grid;
-  gap: 2px;
-  padding-top: var(--space-3);
+  align-content: start;
+  gap: 3px;
+  padding: var(--space-3) var(--space-3) var(--space-4);
   min-width: 0;
+}
+
+[data-layout="exclusive"] .caption {
+  padding-inline: 0;
+}
+
+/* Notify me sits under the caption, aligned with it. */
+.notify {
+  display: block;
+  padding: 0 var(--space-3) var(--space-3);
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--c-chalk);
+}
+
+[data-layout="exclusive"] .notify {
+  padding-inline: 0;
+}
+
+@media (max-width: 767px) {
+  .caption {
+    padding: var(--space-2) var(--space-2) var(--space-3);
+  }
+  .notify {
+    padding-inline: var(--space-2);
+  }
 }
 
 .name {
@@ -301,14 +368,8 @@
   text-underline-offset: 0.35em;
 }
 
-/* Subtle hover: the still lifts a few pixels; hairline appears beneath. */
-.frame {
-  transition: transform var(--dur-panel) var(--ease-settle);
-}
-
-.link:hover .frame {
-  transform: translateY(-3px);
-}
+/* Hairline grid: the image never moves out of its cell on hover; the
+   alternate photograph (ProductStill) is the hover response. */
 
 .meta {
   display: flex;
@@ -316,6 +377,11 @@
   gap: 0 var(--space-3);
   font-size: var(--fs-annotation);
   color: var(--c-grey-mist);
+}
+
+.price {
+  color: var(--c-chalk);
+  font-variant-numeric: tabular-nums;
 }
 
 .add {
@@ -331,7 +397,184 @@
 }
 
 .empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  padding: var(--space-6) 0;
   font-size: var(--fs-small);
+}
+
+.empty p {
+  margin: 0;
+}
+
+/* ---- Tools: count · filter · density · view ------------------------------ */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+}
+
+.total {
+  margin: 0;
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-grey-mist);
+}
+
+.filterInline,
+.clear {
+  min-height: var(--touch-target);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--c-chalk);
+}
+
+.clear {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+.clear:disabled {
+  color: var(--c-grey-ink);
+  text-decoration: none;
+}
+
+.density {
+  display: flex;
+}
+
+.density button {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  min-height: var(--touch-target);
+  color: var(--c-grey-mist);
+}
+
+.density button[aria-pressed="true"] {
+  color: var(--c-chalk);
+}
+
+/* ---- Floating filter (Airbnb-map pattern) -------------------------------- */
+.floating {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding-inline: var(--space-5);
+  border-radius: 999px;
+  background: var(--c-chalk);
+  color: var(--c-black);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.12);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 1rem);
+  transition:
+    opacity var(--dur-feedback) var(--ease-settle),
+    transform var(--dur-panel) var(--ease-settle);
+}
+
+.floating[data-show] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.floating:focus-visible {
+  outline: 2px solid var(--c-donkor-blue);
+  outline-offset: 3px;
+}
+
+/* Desktop with a pointer: the inline Filter in the tools row is enough
+   while the controls are on screen; the floating button returns once the
+   customer is deep in the grid. */
+
+/* ---- Filter drawer ------------------------------------------------------- */
+.facet {
+  border: 0;
+  margin: 0 0 var(--space-5);
+  padding: 0;
+}
+
+.facet legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
+  color: var(--c-grey-mist);
+}
+
+.options {
+  display: grid;
+  border-top: 1px solid var(--c-rule-dark);
+}
+
+.option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: var(--touch-target);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--c-rule-dark);
+  font-size: var(--fs-small);
+  color: var(--c-chalk);
+  text-align: left;
+}
+
+.option[aria-pressed="true"] {
+  box-shadow: inset 3px 0 0 var(--c-donkor-blue);
+  padding-left: var(--space-3);
+}
+
+.option:disabled {
+  color: var(--c-grey-ink);
+}
+
+.optionCount {
+  font-size: var(--fs-annotation);
+  color: var(--c-grey-mist);
+  font-variant-numeric: tabular-nums;
+}
+
+.facetNote {
+  font-size: var(--fs-annotation);
+  color: var(--c-grey-mist);
+}
+
+.drawerFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.apply {
+  min-height: var(--touch-target);
+  padding-inline: var(--space-5);
+  background: var(--c-chalk);
+  color: var(--c-black);
+  font-size: var(--fs-nav);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--tracking-nav);
+  text-transform: uppercase;
 }
 
 @media (prefers-reduced-motion: reduce) {

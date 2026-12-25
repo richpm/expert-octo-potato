@@ -14,6 +14,8 @@ import { CloseUp } from "@/components/product/CloseUp";
 import { ProductInformation, type InfoGroup } from "@/components/product/ProductInformation";
 import { WorldSections, type WorldSection } from "@/components/product/WorldSections";
 import { AddToBagPanel } from "@/components/product/AddToBagPanel";
+import { SaveButton } from "@/components/shop/SaveButton";
+import { NotifyMe } from "@/components/shop/NotifyMe";
 import { ProductStill } from "@/components/product/ProductStill";
 import { CompactPurchase } from "@/components/product/CompactPurchase";
 import { AuctionPanel } from "@/components/auction/AuctionPanel";
@@ -119,6 +121,7 @@ function Exclusive({ p }: { p: Product }) {
             <p className="t-annotation">Not yet available to purchase in this preview.</p>
           </details>
         )}
+        <Actions p={p} />
         <ProductInformation groups={information(p)} />
         <p className={page.back}>
           <Link href={p.edition === "one-of-one" ? "/shop/exclusive/one-of-one" : "/shop/exclusive/limited"}>
@@ -127,6 +130,16 @@ function Exclusive({ p }: { p: Product }) {
         </p>
       </aside>
     </article>
+  );
+}
+
+/** Rev 09 §11–§12: Save (this device) and, for eligible pieces, Notify me. 1/1: Save only. */
+function Actions({ p }: { p: Product }) {
+  return (
+    <div className={page.actions} data-product-actions>
+      <SaveButton slug={p.slug} name={displayName(p)} variant="inline" />
+      <NotifyMe product={p} variant="button" />
+    </div>
   );
 }
 
@@ -229,12 +242,14 @@ function ReadyToWear({ p }: { p: Product }) {
               hasPhotography(p) ? (
                 <ProductStill product={p} priority className={page.rtwStill} />
               ) : (
-                <Plate kicker={p.style ? `Ready-to-wear · ${styleLabel[p.style]}` : "Ready-to-wear"} name={name} meta={saleState(p).label} />
+                <Plate kicker="Ready-to-wear" name={p.style ? styleLabel[p.style] : name} meta={saleState(p).label} />
               )
             )}
           </div>
           <div className={styles.buy}>
-            <AddToBagPanel product={summary} layout="inline" nameAs="h1" kicker={saleState(p).canBuy ? "Ready-to-wear" : saleState(p).label} />
+            <AddToBagPanel product={summary} layout="inline" nameAs="h1" kicker={saleState(p).canBuy ? "Ready-to-wear" : saleState(p).label}>
+              <Actions p={p} />
+            </AddToBagPanel>
           </div>
         </section>
 
