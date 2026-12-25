@@ -57,6 +57,14 @@
   opacity: 1;
 }
 
+/* Rev 09 §02: one jacket only — the poster is a loading image, never a
+   layer behind the transparent rotation. React sets data-hidden after the
+   first drawn frame; the :has() rule is the CSS guard requested in the brief. */
+.poster[data-hidden="true"],
+[data-rotation-viewer][data-ground="transparent"] .stage[data-rotation-stage]:has(> canvas[data-ready="true"]) > img {
+  display: none;
+}
+
 .controls {
   display: flex;
   align-items: center;

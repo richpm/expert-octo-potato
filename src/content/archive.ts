@@ -8,7 +8,10 @@
  * Labelled placeholders demonstrate density until more archive material is
  * supplied; they carry no titles or dates.
  */
-import { brownJacket, filmFullLength, filmMid, filmPortrait, leatherProfile, srcSet } from "./campaign";
+import { brownJacket, leatherProfile, srcSet } from "./campaign";
+
+export type ArchiveCategory = "campaign" | "garments";
+export const archiveCategoryLabel: Record<ArchiveCategory, string> = { campaign: "Campaign", garments: "Garments" };
 
 export type ArchiveEntry = {
   id: string;
@@ -21,6 +24,18 @@ export type ArchiveEntry = {
   height?: number;
   /** Accessible description (no visible captions under tiles). */
   alt: string;
+  /** Archive category for the optional filter (Rev 09 §01). */
+  category?: ArchiveCategory;
+  /** Object-fit inside the square: photographs fill, isolated garments are shown whole. */
+  fit?: "cover" | "contain";
+  /**
+   * Rev 09 §01: PRIVATE-PREVIEW SAMPLE — approved campaign / product material
+   * shown only to demonstrate the Archive's density and interaction. Never
+   * archival history: no date, no location, labelled on the page.
+   */
+  sample?: boolean;
+  /** Verified provenance shown in the floating label and selection details. */
+  source?: string;
   /**
    * Where the photograph was taken (Rev 05 §11) — VERIFIED metadata only
    * (founder-confirmed or embedded capture GPS). null = unknown: no tag is
@@ -44,6 +59,8 @@ export const archiveEntries: ArchiveEntry[] = [
           width: brown.width,
           height: brown.height,
           alt: `${brown.alt} (discontinued)`,
+          category: "garments" as const,
+          source: "Discontinued",
           location: null,
         },
       ]
@@ -78,28 +95,105 @@ export function groupArchive(entries: ArchiveEntry[]): ArchiveGroup[] {
 }
 
 /**
- * Rev 08 Stage 06 — Archive interaction TEST SET (separate preview route
- * /archive/test only, never the Archive itself). Reuses approved campaign
- * photographs and unaltered film stills purely to exercise zoom, pan, drag
- * between photographs, pinch and overview with several images. Not archive
- * content; nothing here is dated or located.
+ * Rev 09 §01 — Archive density restored on /archive itself. Until the
+ * archive photography is supplied, approved campaign and product material is
+ * shown as a CLEARLY LABELLED PRIVATE-PREVIEW SAMPLE (`sample: true`; the
+ * page states it is not archival history). Film frames are unaltered single
+ * extractions (`public/media/archive/preview/`); rotation angles are the
+ * approved cutout frames. Nothing is dated or located. Set
+ * ARCHIVE_PREVIEW_SAMPLE to false (or supply archive entries) to remove it.
  */
-const testPhoto = (img: typeof leatherProfile): ArchiveEntry =>
-  img.status === "supplied"
-    ? { id: `test-${img.id}`, date: null, kind: "photo", src: img.src[img.src.length - 1].url, srcSet: srcSet(img), width: img.width, height: img.height, alt: img.alt, location: null }
-    : { id: `test-${img.id}`, date: null, kind: "placeholder", alt: img.subject, location: null };
+export const ARCHIVE_PREVIEW_SAMPLE = true;
 
-export const archiveTestEntries: ArchiveEntry[] = [
-  ...archiveEntries.filter((e) => e.kind === "photo"),
-  ...[leatherProfile, filmFullLength, filmMid, filmPortrait].map(testPhoto),
-  {
-    id: "test-closeup",
+const filmFrame = (film: "01" | "02", f: number): ArchiveEntry => {
+  const n = String(f).padStart(3, "0");
+  const [lg, sm, w, h] = film === "02" ? [1280, 640, 1280, 720] : [960, 480, 960, 960];
+  const base = `/media/archive/preview/film-${film}-f${n}`;
+  return {
+    id: `sample-film-${film}-${n}`,
     date: null,
-    kind: "photo" as const,
+    kind: "photo",
+    src: `${base}-${sm}.webp`,
+    srcSet: `${base}-${sm}.webp ${sm}w, ${base}-${lg}.webp ${lg}w`,
+    width: w,
+    height: h,
+    alt: "Campaign film still — the leather jacket worn in a garage at night",
+    category: "campaign",
+    sample: true,
+    source: `Film ${film} · frame ${f}`,
+    location: null,
+  };
+};
+
+const rotationAngle = (i: number): ArchiveEntry => {
+  const n = String(i).padStart(3, "0");
+  return {
+    id: `sample-rotation-${n}`,
+    date: null,
+    kind: "photo",
+    src: `/media/products/jacket-001/rotation-cutout/sm/${n}.webp`,
+    srcSet: `/media/products/jacket-001/rotation-cutout/sm/${n}.webp 640w, /media/products/jacket-001/rotation-cutout/lg/${n}.webp 910w`,
+    width: 910,
+    height: 512,
+    alt: `The leather jacket, isolated — approximately ${i * 3}°`,
+    category: "garments",
+    fit: "contain",
+    sample: true,
+    source: `Rotation · ≈${i * 3}°`,
+    location: null,
+  };
+};
+
+const sampleSet: ArchiveEntry[] = [
+  filmFrame("02", 0),
+  rotationAngle(0),
+  {
+    id: "sample-tiled-wall",
+    date: null,
+    kind: "photo",
+    src: leatherProfile.status === "supplied" ? leatherProfile.src[0].url : "",
+    srcSet: leatherProfile.status === "supplied" ? srcSet(leatherProfile) : undefined,
+    width: 910,
+    height: 1418,
+    alt: "The leather jacket worn — model in profile against a white tiled wall",
+    category: "campaign",
+    sample: true,
+    source: "Photograph · IMG_9849",
+    location: null,
+  },
+  filmFrame("01", 0),
+  rotationAngle(30),
+  filmFrame("02", 36),
+  filmFrame("01", 36),
+  rotationAngle(15),
+  {
+    id: "sample-sleeve-detail",
+    date: null,
+    kind: "photo",
     src: "/media/campaign/campaign-photo-01-closeup-460.webp",
     width: 460,
     height: 460,
     alt: "Close-up of the leather jacket's sleeve zip, mesh opening and pocket",
+    category: "garments",
+    sample: true,
+    source: "Detail · IMG_9849",
     location: null,
   },
-].filter((e) => e.kind === "photo");
+  filmFrame("02", 72),
+  rotationAngle(60),
+  filmFrame("01", 72),
+  rotationAngle(45),
+  filmFrame("02", 108),
+  filmFrame("01", 108),
+  rotationAngle(90),
+  filmFrame("02", 144),
+  rotationAngle(75),
+  filmFrame("01", 144),
+  rotationAngle(105),
+];
+
+/** What /archive shows: supplied archive photographs, then the labelled sample. */
+export const archiveShown: ArchiveEntry[] = [
+  ...archiveEntries.filter((e) => e.kind === "photo"),
+  ...(ARCHIVE_PREVIEW_SAMPLE ? sampleSet.filter((e) => e.src) : []),
+];

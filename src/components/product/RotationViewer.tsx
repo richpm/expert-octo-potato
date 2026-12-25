@@ -111,8 +111,17 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
       const ctx = c?.getContext("2d");
       const img = imgs[pick];
       if (!c || !ctx || !img) return;
-      if (transparent) ctx.clearRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
+      try {
+        // Transparent frames: clear the previous frame first, or edges of the
+        // last angle would remain visible behind the new one.
+        if (transparent) ctx.clearRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+      } catch {
+        // Rendering failed: show the approved poster again (Rev 09 §02).
+        drawnRef.current = -1;
+        setCanvasReady(false);
+        return;
+      }
       drawnRef.current = pick;
       setCanvasReady(true);
     },
@@ -206,9 +215,22 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
       }
     };
     const workers = Array.from({ length: 4 }, worker);
-    void Promise.all(workers);
+    void Promise.all(workers).then(() => {
+      // Nothing decoded: keep / restore the poster as the only image.
+      if (!cancelled && count === 0) setCanvasReady(false);
+    });
+    // A lost canvas context (GPU reset) shows the poster until redrawn.
+    const lost = () => {
+      drawnRef.current = -1;
+      setCanvasReady(false);
+    };
+    const restored = () => draw(indexFromAngle(angleRef.current));
+    c.addEventListener("contextlost", lost);
+    c.addEventListener("contextrestored", restored);
     return () => {
       cancelled = true;
+      c.removeEventListener("contextlost", lost);
+      c.removeEventListener("contextrestored", restored);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [manifest, n, loadOrder, src]);
@@ -346,10 +368,17 @@ export function RotationViewer({ manifest, alt, environment, statusLabel, classN
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
-        {/* Frame 0 — the approved loading image (D-028); LCP element. */}
+        {/* Frame 0 — the approved loading image (D-028); LCP element. It is
+            shown ONLY until the first canvas frame is drawn, then hidden while
+            the jacket plays, pauses, is dragged or swiped; it returns only if
+            the canvas fails (Rev 09 §02 — with transparent frames, a visible
+            poster showed a second, static jacket behind the rotating one). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           className={styles.poster}
+          data-poster
+          data-hidden={canvasReady ? "true" : undefined}
+          aria-hidden="true"
           src={first}
           srcSet={`${firstSm} ${manifest.sizes.sm[0]}w, ${first} ${manifest.sizes.lg[0]}w`}
           sizes={sizes}
